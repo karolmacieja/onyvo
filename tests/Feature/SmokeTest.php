@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Module;
 use App\Models\Company;
 use App\Models\CompanyMembership;
 use App\Models\PanelUser;
@@ -39,6 +40,15 @@ class SmokeTest extends TestCase
         }
         $this->post($this->host().'/demo', ['name' => 'A', 'email' => 'a@b.pl', 'consent' => 1])->assertRedirect();
         $this->assertDatabaseHas('demo_requests', ['email' => 'a@b.pl']);
+    }
+
+    public function test_landing_page_presents_every_module_under_its_name(): void
+    {
+        $page = $this->get($this->host().'/')->assertOk()->assertSee('Every interaction creates value.');
+        foreach (Module::cases() as $module) {
+            $page->assertSee('id="m-'.$module->value.'"', false);
+        }
+        $page->assertSeeInOrder(['Vouchers', 'Rewards', 'Reviews', 'Bookings', 'CRM', 'Marketing', 'Analytics', 'Payments', 'Integrations']);
     }
 
     public function test_company_panel_pages_as_owner(): void

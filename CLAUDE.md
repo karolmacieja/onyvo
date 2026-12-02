@@ -58,6 +58,10 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
   to users: use `App\Support\Labels` (statuses via `<x-status>`, voucher/loyalty tx, events, audit actions, channels).
 - Guest app bottom bar (`layouts/tenant.blade.php`): max 5 items, the loyalty card (`/karta`) always in the middle; extra
   sections live in segmented tabs (`tenant/_tabs-*.blade.php`) or the `/konto` menu.
+  The native app follows the same rule (`mobile/src/tabbar.tsx`: company screen tabs, shared-app `AppBar` with own QR
+  in the middle).
+- Marketing site and decks present the platform through all nine modules under their English names (Vouchers, Rewards,
+  Reviews, Bookings, CRM, Marketing, Analytics, Payments, Integrations); tagline "Every interaction creates value.".
 - Blade gotcha: a directive glued to a word (`zł@endif`) is not parsed — always put a space before `@`.
 
 ## Layout
