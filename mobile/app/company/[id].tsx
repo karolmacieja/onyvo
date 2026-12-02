@@ -68,8 +68,13 @@ export default function CompanyScreen() {
             {([['card', 'Karta'], ['rewards', 'Nagrody'], ['vouchers', 'Vouchery'], ['missions', 'Misje'], ['account', 'Zgody']] as [Tab, string][])
               .filter(([t]) => (t !== 'rewards' && t !== 'missions') || profile.modules.rewards).filter(([t]) => t !== 'vouchers' || profile.modules.vouchers)
               .map(([t, label]) => (
-                <Text key={t} onPress={() => setTab(t)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, overflow: 'hidden',
-                  backgroundColor: tab === t ? profile.colors.primary : '#E9F3EE', color: tab === t ? '#fff' : '#14232B', fontWeight: '600' }}>{label}</Text>
+                <Text key={t} onPress={() => setTab(t)} accessibilityRole="button" style={t === 'card'
+                  // The loyalty card is the main action: always highlighted, larger and in the accent colour.
+                  ? { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, overflow: 'hidden', fontSize: 16, fontWeight: '800',
+                      backgroundColor: tab === t ? profile.colors.primary : profile.colors.accent, color: tab === t ? '#fff' : '#14232B' }
+                  : { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, overflow: 'hidden',
+                      backgroundColor: tab === t ? profile.colors.primary : '#E9F3EE', color: tab === t ? '#fff' : '#14232B', fontWeight: '600' }}>
+                  {label}</Text>
               ))}
           </View>
 

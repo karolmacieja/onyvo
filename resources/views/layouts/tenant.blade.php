@@ -30,7 +30,7 @@
 <nav class="app-nav">
     <a href="/" class="{{ request()->is('/') ? 'active' : '' }}"><x-icon name="house" size="22" />Start</a>
     @if ($f('vouchers.online'))<a href="/sklep" class="{{ request()->is('sklep*') ? 'active' : '' }}"><x-icon name="gift" size="22" />Vouchery</a>@endif
-    @if ($f('rewards'))<a href="/karta" class="{{ request()->is('karta') ? 'active' : '' }}"><x-icon name="qr-code" size="22" />Karta</a><a href="/nagrody" class="{{ request()->is('nagrody*') ? 'active' : '' }}"><x-icon name="award" size="22" />Nagrody</a>@endif
+    @if ($f('rewards'))<a href="/karta" class="nav-card {{ request()->is('karta') ? 'active' : '' }}" aria-label="Moja karta"><span class="nav-card-btn"><x-icon name="qr-code" size="26" /></span>Karta</a><a href="/nagrody" class="{{ request()->is('nagrody*') ? 'active' : '' }}"><x-icon name="award" size="22" />Nagrody</a>@endif
     @if ($f('vouchers'))<a href="/vouchery" class="{{ request()->is('vouchery') ? 'active' : '' }}"><x-icon name="wallet" size="22" />Portfel</a>@endif
     @if ($f('bookings'))<a href="/rezerwacje" class="{{ request()->is('rezerwacje') ? 'active' : '' }}"><x-icon name="calendar-days" size="22" />Rezerwuj</a>@endif
 </nav>

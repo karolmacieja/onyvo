@@ -248,3 +248,13 @@ footer.site { border-top: 1px solid var(--border); padding: 28px 0; color: var(-
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .receipt-80 { width: 72mm; font-family: ui-monospace, monospace; font-size: 11px; }
+/* Guest app: the loyalty card is the main action, raised above the bar */
+.app-nav { overflow: visible; }
+.app-nav a.nav-card { color: var(--primary); position: relative; margin-top: -30px; }
+.app-nav .nav-card-btn { width: 60px; height: 60px; border-radius: 20px; display: grid; place-items: center; background: linear-gradient(140deg, var(--mint), #2FBF98); color: var(--navy); box-shadow: 0 10px 24px -6px rgba(69,214,175,.65), 0 0 0 5px var(--surface); transition: transform .15s; }
+.app-nav .nav-card-btn .icon { color: var(--navy) !important; }
+.app-nav a.nav-card:hover .nav-card-btn, .app-nav a.nav-card.active .nav-card-btn { transform: translateY(-2px); }
+.app-nav a.nav-card.active .nav-card-btn { background: linear-gradient(140deg, var(--navy), var(--navy-2, #1F3843)); color: var(--mint); }
+.app-nav a.nav-card.active .nav-card-btn .icon { color: var(--mint) !important; }
+.app-nav a { padding-inline: 4px; min-width: 0; flex: 1 1 0; }
+.app-nav a.nav-card { flex: 0 0 auto; padding-inline: 8px; }
