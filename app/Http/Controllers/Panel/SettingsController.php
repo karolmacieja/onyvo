@@ -15,6 +15,7 @@ use App\Services\Billing\PricingCalculator;
 use App\Services\Payments\PaymentService;
 use App\Services\Tenancy\DomainService;
 use App\Services\Tenancy\Features;
+use App\Services\Wallet\GoogleWalletService;
 use App\Support\Hosts;
 use App\Support\Qr;
 use Illuminate\Http\Request;
@@ -69,6 +70,8 @@ class SettingsController extends PanelController
         $c->update(['name' => $data['name'], 'contact_email' => $data['contact_email'] ?? null, 'branding' => $branding, 'settings' => $settings,
             'in_ovyly_app' => (bool) ($data['in_ovyly_app'] ?? false)]);
         Audit::log($this->ctx($request), 'settings.saved', $c);
+        // Cards already saved in Google Wallet keep the class look until the class itself is updated.
+        app(GoogleWalletService::class)->syncClasses($c->fresh());
 
         return back()->with('ok', 'Ustawienia zapisane.');
     }

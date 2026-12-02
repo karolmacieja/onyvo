@@ -20,7 +20,7 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-14 | Raport kasowy zamknięcia zmiany | ✅ | `ShiftCashReport`, skaner `/zmiana` |
 | F-15 | Skaner: podgląd/realizacja, banery fiskalne, nr POS, kalkulator, storno, korekty | ✅ | |
 | F-16 | PWA per sieć (manifest, SW, Web Push, instrukcja iOS) | ✅ 🟡 VAPID w `.env` | tenant host |
-| F-17 | Apple Wallet / Google Wallet | ✅ generowanie .pkpass i linków JWT, web service Apple (rejestracja urządzeń, lista zmian, pobieranie nowej wersji), automatyczna aktualizacja salda po każdej operacji (APNs / PATCH Google) 🟡 wymaga certyfikatu Apple i konta Google Wallet | `app/Services/Wallet`, `/v1/wallet/apple/v1/*` |
+| F-17 | Apple Wallet / Google Wallet | ✅ generowanie .pkpass i linków JWT, web service Apple (rejestracja urządzeń, lista zmian, pobieranie nowej wersji), automatyczna aktualizacja salda po każdej operacji (APNs / PATCH Google); karty Google w barwach sieci (logo/ikona, kolor, link do aplikacji), zmiana brandingu aktualizuje klasy w Google 🟡 wymaga certyfikatu Apple i konta Google Wallet | `app/Services/Wallet`, `/v1/wallet/apple/v1/*` |
 | F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |
 | F-19 | Katalog nagród z wyborem lokali | ✅ | |
 | F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |

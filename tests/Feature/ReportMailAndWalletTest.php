@@ -11,8 +11,10 @@ use App\Reports\ReportMailer;
 use App\Services\Customers\CustomerDirectory;
 use App\Services\Loyalty\LoyaltyService;
 use App\Services\Vouchers\VoucherIssuer;
+use App\Services\Wallet\GoogleWalletService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\Fixtures;
 use Tests\TestCase;
@@ -82,5 +84,37 @@ class ReportMailAndWalletTest extends TestCase
 
         $this->deleteJson($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty/SER-1', [], ['Authorization' => 'ApplePass secret-token'])->assertOk();
         $this->assertSame(0, WalletRegistration::count());
+    }
+
+    public function test_google_wallet_cards_carry_the_company_branding_and_classes_follow_branding_changes(): void
+    {
+        $pkey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($pkey, $pem);
+        $keyPath = tempnam(sys_get_temp_dir(), 'gw');
+        file_put_contents($keyPath, json_encode(['client_email' => 'wallet@demo.iam.gserviceaccount.com', 'private_key' => $pem]));
+        config(['ovyly.google_wallet.issuer_id' => '3388000000012345678', 'ovyly.google_wallet.key_path' => $keyPath]);
+        $this->company->update(['branding' => ['primary_color' => '#7A1F2B', 'icon_path' => 'brand/1/icon.png', 'app_name' => 'Bistro Club']]);
+        $dir = app(CustomerDirectory::class);
+        $m = $dir->ensureMembership($dir->findOrCreate('600777888', null), $this->company->fresh());
+
+        $link = app(GoogleWalletService::class)->membershipLink($m->fresh());
+        $this->assertStringStartsWith('https://pay.google.com/gp/v/save/', $link);
+        [$h, $body, $sig] = explode('.', substr($link, strlen('https://pay.google.com/gp/v/save/')));
+        $this->assertSame(1, openssl_verify($h.'.'.$body, base64_decode(strtr($sig, '-_', '+/')), openssl_pkey_get_details($pkey)['key'], OPENSSL_ALGO_SHA256));
+        $claims = json_decode(base64_decode(strtr($body, '-_', '+/')), true);
+        $class = $claims['payload']['loyaltyClasses'][0];
+        $this->assertSame('Bistro Club', $class['issuerName']);
+        $this->assertSame('#7A1F2B', $class['hexBackgroundColor']);
+        $this->assertStringEndsWith('/storage/brand/1/icon.png', $class['programLogo']['sourceUri']['uri']);
+        $this->assertStringContainsString($this->company->slug.'.', $class['linksModuleData']['uris'][0]['uri']);
+        $this->assertSame($class['id'], $claims['payload']['loyaltyObjects'][0]['classId']);
+
+        Http::fake(['oauth2.googleapis.com/*' => Http::response(['access_token' => 'tok']), 'walletobjects.googleapis.com/*' => Http::response([], 200)]);
+        $this->company->update(['branding' => ['primary_color' => '#0B6E4F', 'app_name' => 'Bistro Club']]);
+        app(GoogleWalletService::class)->syncClasses($this->company->fresh());
+        Http::assertSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), 'loyaltyClass/3388000000012345678.') && $r['hexBackgroundColor'] === '#0B6E4F'
+            && str_ends_with($r['programLogo']['sourceUri']['uri'], '/icons/ovyly-512.png'));
+        Http::assertSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), 'giftCardClass/'));
+        @unlink($keyPath);
     }
 }

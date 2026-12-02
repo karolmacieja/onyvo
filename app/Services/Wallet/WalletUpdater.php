@@ -7,7 +7,6 @@ use App\Models\IntegrationLog;
 use App\Models\Voucher;
 use App\Models\WalletPass;
 use App\Models\WalletRegistration;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -95,23 +94,7 @@ final class WalletUpdater
             $body = ['balance' => ['micros' => (int) $v->balance * 10000, 'currencyCode' => 'PLN'], 'balanceUpdateTime' => ['date' => now()->toIso8601String()],
                 'state' => $v->status->isRedeemable() ? 'ACTIVE' : 'INACTIVE'];
         }
-        $res = Http::withToken($this->googleToken())->timeout(15)->patch($url, $body);
+        $res = Http::withToken(GoogleWalletService::accessToken())->timeout(15)->patch($url, $body);
         IntegrationLog::create(['company_id' => $pass->company_id, 'integration' => 'wallet', 'direction' => 'out', 'event' => 'google.patch', 'success' => $res->successful(), 'http_status' => $res->status()]);
-    }
-
-    /** OAuth2 access token for the Wallet API from the service account key (JWT bearer grant). */
-    private function googleToken(): string
-    {
-        return Cache::remember('google-wallet-token', 3000, function () {
-            $key = json_decode((string) file_get_contents(config('ovyly.google_wallet.key_path')), true);
-            $b64 = fn ($d) => rtrim(strtr(base64_encode($d), '+/', '-_'), '=');
-            $now = now()->getTimestamp();
-            $jwt = $b64(json_encode(['alg' => 'RS256', 'typ' => 'JWT'])).'.'.$b64(json_encode(['iss' => $key['client_email'],
-                'scope' => 'https://www.googleapis.com/auth/wallet_object.issuer', 'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3600]));
-            openssl_sign($jwt, $sig, $key['private_key'], OPENSSL_ALGO_SHA256);
-            $res = Http::asForm()->post('https://oauth2.googleapis.com/token', ['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => $jwt.'.'.$b64($sig)]);
-
-            return (string) $res->json('access_token');
-        });
     }
 }
