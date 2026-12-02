@@ -311,3 +311,4 @@ table.t .mono, table.t td a.mono { white-space: nowrap; }
 .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
 .scanner .btn .icon { flex: none; }
 @media (max-width: 980px) { .shell { background: none; } }
+.loyalty-card .stamps { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; gap: 10px; }
