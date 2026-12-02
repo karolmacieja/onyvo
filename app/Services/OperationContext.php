@@ -24,7 +24,15 @@ final class OperationContext
         public readonly ?string $ip = null,
         /** Manager who authorised this operation with their PIN (escalation). */
         public readonly ?LocationStaff $authorizedBy = null,
+        /** Operations started by the platform itself (automations, contests) with management-level rights. */
+        public readonly bool $systemAuthorized = false,
     ) {}
+
+    /** System actor with manager rights (e.g. marketing automations issuing promo vouchers). */
+    public static function automation(Company $company, ?Location $location = null): self
+    {
+        return new self($company, $location, systemAuthorized: true);
+    }
 
     public static function system(Company $company): self
     {
@@ -39,13 +47,13 @@ final class OperationContext
     public function withAuthorization(?LocationStaff $manager): self
     {
         return new self($this->company, $this->location, $this->device, $this->staff, $this->staffRole,
-            $this->panelUser, $this->shift, $this->ip, $manager);
+            $this->panelUser, $this->shift, $this->ip, $manager, $this->systemAuthorized);
     }
 
     /** Manager-level rights: a manager PIN on the floor, a manager's PIN escalation, or any panel user. */
     public function isManager(): bool
     {
-        return $this->panelUser !== null
+        return $this->panelUser !== null || $this->systemAuthorized
             || ($this->staffRole?->isManager() ?? false)
             || ($this->authorizedBy?->isManager() ?? false);
     }

@@ -59,7 +59,7 @@
                 @if ($f('bookings') || $f('marketing'))
                     <div class="group">Rozwój</div>
                     @if ($f('bookings'))<a class="{{ $is('/rezerwacje') }}" href="/rezerwacje">Rezerwacje</a>@if ($admin)<a class="{{ $is('/zasoby/stanowiska') }}" href="/zasoby/stanowiska">Stoliki / stanowiska</a>@endif @endif
-                    @if ($f('marketing') && $admin)<a class="{{ $is('/kampanie') }}" href="/kampanie">Kampanie</a>@endif
+                    @if ($f('marketing') && $admin)<a class="{{ $is('/kampanie') }}" href="/kampanie">Kampanie</a><a class="{{ $is('/automatyzacje') }}" href="/automatyzacje">Automatyzacje</a>@endif
                 @endif
                 <div class="group">Analityka</div>
                 <a class="{{ $is('/raporty') }}" href="/raporty">Raporty</a>

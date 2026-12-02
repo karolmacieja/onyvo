@@ -121,6 +121,9 @@ Route::middleware('panel.auth')->group(function () {
             Route::get('/kampanie', [Panel\EngagementController::class, 'campaigns']);
             Route::post('/kampanie', [Panel\EngagementController::class, 'storeCampaign']);
             Route::post('/kampanie/{id}/wyslij', [Panel\EngagementController::class, 'sendCampaign'])->whereNumber('id');
+            Route::get('/automatyzacje', [Panel\EngagementController::class, 'automations']);
+            Route::post('/automatyzacje/{kind}', [Panel\EngagementController::class, 'saveAutomation'])->whereIn('kind', ['WELCOME', 'BIRTHDAY', 'REACTIVATION']);
+            Route::post('/automatyzacje/{kind}/podglad', [Panel\EngagementController::class, 'previewAutomation'])->whereIn('kind', ['WELCOME', 'BIRTHDAY', 'REACTIVATION']);
         });
 
         Route::get('/personel', [Panel\StructureController::class, 'staff']);

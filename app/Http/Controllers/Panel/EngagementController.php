@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers\Panel;
 
+use App\Models\Automation;
+use App\Models\AutomationRun;
 use App\Models\Booking;
 use App\Models\BookingResource;
 use App\Models\Campaign;
 use App\Models\FeedbackMessage;
 use App\Models\Location;
 use App\Models\RatingSnapshot;
+use App\Models\Reward;
+use App\Models\VoucherTemplate;
 use App\Services\Audit;
 use App\Services\Bookings\BookingService;
 use App\Services\Crm\Segments;
+use App\Services\Marketing\AutomationService;
 use App\Services\Marketing\CampaignService;
 use App\Support\Hosts;
 use App\Support\Qr;
@@ -130,6 +135,57 @@ class EngagementController extends PanelController
         }
 
         return back()->with('ok', "Zapisano. Odbiorcy ze zgodą: {$targets->count()}, bez zgody: {$skipped->count()}.");
+    }
+
+    public function automations()
+    {
+        $this->requireAdmin();
+        $items = [];
+        foreach (array_keys(Automation::KINDS) as $kind) {
+            $items[$kind] = Automation::forCompany($this->company())->where('kind', $kind)->first()
+                ?? new Automation(['kind' => $kind] + Automation::defaults($kind));
+        }
+
+        return view('panel.campaigns.automations', [
+            'items' => $items,
+            'stats' => AutomationRun::query()->join('automations', 'automations.id', '=', 'automation_runs.automation_id')
+                ->where('automations.company_id', $this->company()->id)->where('automation_runs.created_at', '>=', now()->subDays(30))
+                ->groupBy('automations.kind')->selectRaw('automations.kind, COUNT(*) as runs, SUM(delivered) as delivered')->get()->keyBy('kind'),
+            'rewards' => Reward::forCompany($this->company())->where('active', true)->pluck('name', 'id')->all(),
+            'templates' => VoucherTemplate::forCompany($this->company())->where('tax_mode', 'PROMO')->where('active', true)->pluck('name', 'id')->all(),
+        ]);
+    }
+
+    public function saveAutomation(Request $request, string $kind)
+    {
+        $this->requireAdmin();
+        abort_unless(array_key_exists($kind, Automation::KINDS), 404);
+        $data = $request->validate([
+            'active' => ['nullable', 'boolean'], 'channel' => ['required', 'in:email,sms,push'], 'subject' => ['nullable', 'string', 'max:150'],
+            'body' => ['required', 'string', 'max:2000'], 'inactive_days' => ['nullable', 'integer', 'min:7', 'max:730'],
+            'cooldown_days' => ['required', 'integer', 'min:1', 'max:3650'], 'bonus_points' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'reward_id' => ['nullable', 'integer'], 'voucher_template_id' => ['nullable', 'integer'],
+        ]);
+        if (! empty($data['reward_id']) && ! Reward::forCompany($this->company())->whereKey($data['reward_id'])->exists()
+            || ! empty($data['voucher_template_id']) && ! VoucherTemplate::forCompany($this->company())->where('tax_mode', 'PROMO')->whereKey($data['voucher_template_id'])->exists()) {
+            abort(404);
+        }
+        $a = Automation::updateOrCreate(['company_id' => $this->company()->id, 'kind' => $kind], [
+            'active' => (bool) ($data['active'] ?? false), 'channel' => $data['channel'], 'subject' => $data['subject'] ?? null, 'body' => $data['body'],
+            'inactive_days' => $kind === 'REACTIVATION' ? ($data['inactive_days'] ?? 60) : null, 'cooldown_days' => $data['cooldown_days'],
+            'bonus_points' => (int) ($data['bonus_points'] ?? 0), 'reward_id' => ($data['reward_id'] ?? null) ?: null, 'voucher_template_id' => ($data['voucher_template_id'] ?? null) ?: null,
+        ]);
+        Audit::log($this->ctx($request), 'automation.saved', $a, null, ['kind' => $kind, 'active' => $a->active]);
+
+        return back()->with('ok', 'Automatyzacja zapisana.');
+    }
+
+    public function previewAutomation(string $kind, AutomationService $svc)
+    {
+        $this->requireAdmin();
+        $a = Automation::forCompany($this->company())->where('kind', $kind)->firstOrFail();
+
+        return back()->with('info', 'Dziś zakwalifikowałoby się: '.$svc->candidates($a)->count().' klientów (przed sprawdzeniem zgód).');
     }
 
     public function sendCampaign(Request $request, int $id, CampaignService $svc)

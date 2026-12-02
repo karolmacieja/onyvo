@@ -55,6 +55,7 @@ class SmokeTest extends TestCase
         }
         $customer = CompanyMembership::where('company_id', $owner->company_id)->first();
         $pages[] = '/klienci/'.$customer->id;
+        $pages[] = '/automatyzacje';
         foreach ($pages as $p) {
             $this->actingAs($owner, 'panel')->get($this->host('panel').$p)->assertOk();
         }
