@@ -11,6 +11,8 @@ class VoucherDesign extends Model
 {
     use BelongsToCompany;
 
+    protected $attributes = ['active' => true];
+
     public const ELEMENTS = ['logo', 'title', 'amount', 'qr', 'code', 'expiry', 'dedication', 'recipient', 'locations', 'footer'];
 
     protected function casts(): array

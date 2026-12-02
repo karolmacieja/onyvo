@@ -13,6 +13,8 @@ class Location extends Model
 {
     use BelongsToCompany;
 
+    protected $attributes = ['active' => true];
+
     protected function casts(): array
     {
         return ['is_virtual' => 'boolean', 'active' => 'boolean'];

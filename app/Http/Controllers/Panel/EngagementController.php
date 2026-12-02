@@ -68,6 +68,18 @@ class EngagementController extends PanelController
         ]);
     }
 
+    public function saveBookingSettings(Request $request)
+    {
+        $this->requireAdmin();
+        $data = $request->validate(['auto_confirm' => ['nullable', 'boolean'], 'reminder_hours' => ['required', 'integer', 'min:0', 'max:168'],
+            'cancel_hours' => ['required', 'integer', 'min:0', 'max:168']]);
+        $s = $this->company()->settings ?? [];
+        $s['bookings'] = ['auto_confirm' => (bool) ($data['auto_confirm'] ?? false), 'reminder_hours' => (int) $data['reminder_hours'], 'cancel_hours' => (int) $data['cancel_hours']];
+        $this->company()->update(['settings' => $s]);
+
+        return back()->with('ok', 'Ustawienia rezerwacji zapisane.');
+    }
+
     public function storeBooking(Request $request, BookingService $svc)
     {
         $data = $request->validate(['resource_id' => ['required', 'integer'], 'date' => ['required', 'date'], 'time' => ['required', 'date_format:H:i'],

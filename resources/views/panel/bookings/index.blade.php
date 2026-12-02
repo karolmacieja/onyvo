@@ -15,4 +15,11 @@
     <x-field name="party_size" label="Osoby" type="number" value="2" required />
     <x-field name="name" label="Gość" required /><x-field name="phone" label="Telefon" /><x-field name="email" label="E-mail" type="email" /><x-field name="note" label="Uwagi" />
 </div><button class="btn">Dodaj</button></form>
+<form method="post" action="/rezerwacje/ustawienia" class="card row">@csrf
+    <label class="check"><input type="hidden" name="auto_confirm" value="0"><input type="checkbox" name="auto_confirm" value="1" @checked($company->setting('bookings.auto_confirm'))> Potwierdzaj automatycznie</label>
+    <label style="margin:0">Przypomnienie (h przed)</label><input type="number" name="reminder_hours" value="{{ $company->setting('bookings.reminder_hours', 24) }}" style="max-width:90px">
+    <label style="margin:0">Odwołanie online do (h przed)</label><input type="number" name="cancel_hours" value="{{ $company->setting('bookings.cancel_hours', 2) }}" style="max-width:90px">
+    <button class="btn small">Zapisz</button>
+    <span class="muted">Gość dostaje SMS / e-mail: przyjęcie, potwierdzenie, przypomnienie i link do odwołania.</span>
+</form>
 @endsection

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\BookingResource;
 use App\Models\Company;
 use App\Models\CompanyMembership;
@@ -462,8 +463,23 @@ class TenantController extends Controller
             'name' => ['required', 'string', 'max:120'], 'phone' => ['required', 'string', 'max:20'], 'email' => ['nullable', 'email'],
             'party_size' => ['required', 'integer', 'min:1'], 'note' => ['nullable', 'string', 'max:500']]);
         $resource = BookingResource::forCompany($this->company())->findOrFail($data['resource_id']);
-        $svc->book($this->company(), $resource, Carbon::parse($data['date'].' '.$data['time']), $data, $this->user());
+        $b = $svc->book($this->company(), $resource, Carbon::parse($data['date'].' '.$data['time']), $data, $this->user());
 
-        return redirect('/rezerwacje')->with('ok', 'Rezerwacja przyjęta. Potwierdzimy ją SMS-em.');
+        return redirect('/rezerwacja/'.$b->manage_token)->with('ok', $b->status === 'CONFIRMED' ? 'Rezerwacja potwierdzona.' : 'Rezerwacja przyjęta — potwierdzimy ją SMS-em.');
+    }
+
+    public function booking(string $token)
+    {
+        $b = Booking::forCompany($this->company())->where('manage_token', $token)->with('location', 'resource')->firstOrFail();
+
+        return view('tenant.booking', ['b' => $b, 'cancelHours' => (int) $this->company()->setting('bookings.cancel_hours', 2)]);
+    }
+
+    public function cancelBooking(string $token, BookingService $svc)
+    {
+        $b = Booking::forCompany($this->company())->where('manage_token', $token)->firstOrFail();
+        $svc->cancelByGuest($b);
+
+        return back()->with('ok', 'Rezerwacja odwołana.');
     }
 }

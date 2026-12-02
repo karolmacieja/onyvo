@@ -59,7 +59,7 @@ final class BookingService
             $user = app(CustomerDirectory::class)->findOrCreate($phone, $email, $guest['name'] ?? null);
         }
 
-        return DB::transaction(function () use ($company, $resource, $startsAt, $guest, $user, $source, $party, $phone, $email) {
+        $booking = DB::transaction(function () use ($company, $resource, $startsAt, $guest, $user, $source, $party, $phone, $email) {
             BookingResource::whereKey($resource->id)->lockForUpdate()->first();
             if (! in_array($startsAt->format('H:i'), $this->freeSlots($resource, $startsAt), true)) {
                 throw DomainException::make('booking.slot_taken', 'Ten termin właśnie został zajęty.');
@@ -69,15 +69,36 @@ final class BookingService
                 'user_id' => $user?->id, 'guest_name' => $guest['name'] ?? ($user?->displayName() ?? 'Gość'),
                 'guest_phone' => $phone, 'guest_email' => $email, 'party_size' => $party,
                 'starts_at' => $startsAt, 'ends_at' => $startsAt->copy()->addMinutes($resource->slot_minutes),
-                'note' => $guest['note'] ?? null, 'source' => $source,
+                'note' => $guest['note'] ?? null, 'source' => $source, 'status' => 'PENDING',
             ]);
             if ($user) {
                 app(CustomerDirectory::class)->ensureMembership($user, $company, $resource->location, 'booking');
             }
             EventHistory::record($company, $user?->id, 'BOOKING_CREATED', $resource->location, $b);
+            if ($company->setting('bookings.auto_confirm', false)) {
+                $b->status = 'CONFIRMED';
+                $b->save();
+            }
 
             return $b;
         });
+        app(BookingNotifier::class)->send($booking, $booking->status === 'CONFIRMED' ? 'confirmed' : 'created');
+
+        return $booking;
+    }
+
+    /** Guest cancels with the link from the confirmation (until `bookings.cancel_hours` before the visit). */
+    public function cancelByGuest(Booking $booking): Booking
+    {
+        $hours = (int) $booking->company->setting('bookings.cancel_hours', 2);
+        if (! in_array($booking->status, ['PENDING', 'CONFIRMED'], true)) {
+            throw DomainException::make('booking.not_cancellable', 'Tej rezerwacji nie można już odwołać.');
+        }
+        if ($booking->starts_at->lt(now()->addHours($hours))) {
+            throw DomainException::make('booking.too_late', "Odwołanie online jest możliwe najpóźniej {$hours} h przed wizytą — zadzwoń do lokalu.");
+        }
+
+        return $this->setStatus($booking, 'CANCELLED');
     }
 
     public function setStatus(Booking $booking, string $status): Booking
@@ -85,9 +106,14 @@ final class BookingService
         if (! in_array($status, ['PENDING', 'CONFIRMED', 'COMPLETED', 'NO_SHOW', 'CANCELLED'], true)) {
             throw DomainException::make('booking.status', 'Nieznany status.');
         }
+        $previous = $booking->status;
         $booking->status = $status;
+        $booking->cancelled_at = $status === 'CANCELLED' ? now() : $booking->cancelled_at;
         $booking->save();
         EventHistory::record($booking->company, $booking->user_id, 'BOOKING_'.$status, $booking->location, $booking);
+        if ($previous !== $status && in_array($status, ['CONFIRMED', 'CANCELLED'], true)) {
+            app(BookingNotifier::class)->send($booking, strtolower($status));
+        }
 
         return $booking;
     }

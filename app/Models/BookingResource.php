@@ -10,6 +10,8 @@ class BookingResource extends Model
 {
     use BelongsToCompany;
 
+    protected $attributes = ['active' => true];
+
     protected function casts(): array
     {
         return ['opening_hours' => 'array', 'active' => 'boolean'];

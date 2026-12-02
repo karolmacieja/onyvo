@@ -28,6 +28,8 @@ Route::post('/kontakt/{location}', [T::class, 'contact'])->whereNumber('location
 
 Route::get('/rezerwacje', [T::class, 'bookingForm']);
 Route::post('/rezerwacje', [T::class, 'book'])->middleware('throttle:public-forms');
+Route::get('/rezerwacja/{token}', [T::class, 'booking']);
+Route::post('/rezerwacja/{token}/odwolaj', [T::class, 'cancelBooking']);
 
 Route::get('/logowanie', [T::class, 'loginForm']);
 Route::post('/logowanie', [T::class, 'requestCode'])->middleware('throttle:otp');

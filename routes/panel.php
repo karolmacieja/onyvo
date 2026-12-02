@@ -114,6 +114,7 @@ Route::middleware('panel.auth')->group(function () {
         Route::middleware('feature:bookings')->group(function () {
             Route::get('/rezerwacje', [Panel\EngagementController::class, 'bookings']);
             Route::post('/rezerwacje', [Panel\EngagementController::class, 'storeBooking']);
+            Route::post('/rezerwacje/ustawienia', [Panel\EngagementController::class, 'saveBookingSettings']);
             Route::post('/rezerwacje/{id}/status', [Panel\EngagementController::class, 'bookingStatus'])->whereNumber('id');
         });
         Route::middleware('feature:marketing')->group(function () {

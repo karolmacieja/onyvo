@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Addon extends Model
 {
+    protected $attributes = ['active' => true];
+
     public const CUSTOM_DOMAIN = 'custom_domain';
 
     public const IDPOS = 'idpos_integration';

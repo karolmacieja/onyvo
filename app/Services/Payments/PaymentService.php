@@ -91,6 +91,7 @@ final class PaymentService
         return Order::create([
             'company_id' => $company->id,
             'payment_gateway_id' => $gateway->id,
+            'status' => 'PENDING',
             'location_id' => $online->id,
             'user_id' => $user?->id,
             'amount' => $total,

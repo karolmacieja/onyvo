@@ -10,6 +10,8 @@ class Mission extends Model
 {
     use BelongsToCompany;
 
+    protected $attributes = ['active' => true];
+
     /** Google forbids rewarding reviews, so there is deliberately no "write a review" mission kind. */
     public const KINDS = [
         'VISITS' => 'Liczba wizyt',

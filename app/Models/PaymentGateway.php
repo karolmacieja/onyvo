@@ -11,6 +11,8 @@ class PaymentGateway extends Model
 {
     use BelongsToCompany;
 
+    protected $attributes = ['active' => true];
+
     protected $hidden = ['credentials'];
 
     protected function casts(): array

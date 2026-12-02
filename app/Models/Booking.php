@@ -13,12 +13,15 @@ class Booking extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'ends_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'reminder_sent_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     protected static function booted(): void
     {
-        static::creating(fn (self $b) => $b->uuid ??= (string) Str::uuid());
+        static::creating(function (self $b) {
+            $b->uuid ??= (string) Str::uuid();
+            $b->manage_token ??= Str::random(32);
+        });
     }
 
     public function resource(): BelongsTo
