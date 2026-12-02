@@ -7,7 +7,7 @@ final class Hosts
 {
     public static function root(): string
     {
-        return (string) config('oryvo.root_domain');
+        return (string) config('ovyly.root_domain');
     }
 
     public static function panel(): string
@@ -32,8 +32,8 @@ final class Hosts
 
     public static function url(string $host, string $path = '/'): string
     {
-        $port = config('oryvo.url_port');
-        $scheme = config('oryvo.url_scheme', 'https');
+        $port = config('ovyly.url_port');
+        $scheme = config('ovyly.url_scheme', 'https');
 
         return $scheme.'://'.$host.($port ? ':'.$port : '').'/'.ltrim($path, '/');
     }

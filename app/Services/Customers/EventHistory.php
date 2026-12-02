@@ -7,7 +7,7 @@ use App\Models\CustomerEvent;
 use App\Models\Location;
 use Illuminate\Database\Eloquent\Model;
 
-/** ORYVO Core shared event history: every interaction is recorded the same way. */
+/** OVYLY Core shared event history: every interaction is recorded the same way. */
 final class EventHistory
 {
     public static function record(Company $company, ?int $userId, string $type, ?Location $location = null, ?Model $subject = null, ?int $amount = null, array $data = []): CustomerEvent

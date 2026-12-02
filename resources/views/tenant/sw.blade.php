@@ -1,6 +1,6 @@
 // Service worker of {{ app('tenant')->displayName() }} (one per origin = one per company).
-const CACHE = 'oryvo-{{ app('tenant')->id }}-v1';
-const SHELL = ['/', '/css/oryvo.css?v=1', '/js/app.js?v=1'];
+const CACHE = 'ovyly-{{ app('tenant')->id }}-v1';
+const SHELL = ['/', '/css/ovyly.css?v=1', '/js/app.js?v=1'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -14,6 +14,6 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   const d = e.data ? e.data.json() : {};
-  e.waitUntil(self.registration.showNotification(d.title || '{{ app('tenant')->displayName() }}', { body: d.body || '', data: { url: d.url || '/' }, icon: '/icons/oryvo-192.png' }));
+  e.waitUntil(self.registration.showNotification(d.title || '{{ app('tenant')->displayName() }}', { body: d.body || '', data: { url: d.url || '/' }, icon: '/icons/ovyly-192.png' }));
 });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.openWindow(e.notification.data.url)); });

@@ -11,7 +11,7 @@
     <meta name="theme-color" content="{{ $primary }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ $c->brand('short_name') ?: $c->displayName() }}">
-    <link rel="apple-touch-icon" href="{{ $c->brand('icon_path') ? '/storage/'.$c->brand('icon_path') : '/icons/oryvo-192.png' }}">
+    <link rel="apple-touch-icon" href="{{ $c->brand('icon_path') ? '/storage/'.$c->brand('icon_path') : '/icons/ovyly-192.png' }}">
     <style>:root{--primary: {{ $primary }}; --accent: {{ $accent }};}</style>
 @endpush
 @section('body')
@@ -24,7 +24,7 @@
     @yield('content')
     <footer class="muted" style="margin-top:28px;font-size:.78rem;text-align:center">
         {{ $c->name }} · <a href="/regulamin">Regulamin</a> · <a href="/lokale">Lokale</a><br>
-        Obsługiwane przez ORYVO — administrator danych: {{ config('oryvo.owner.name') }} ({{ config('oryvo.owner.iod_email') }}) wraz z {{ $c->name }} w zakresie programu.
+        Obsługiwane przez OVYLY — administrator danych: {{ config('ovyly.owner.name') }} ({{ config('ovyly.owner.iod_email') }}) wraz z {{ $c->name }} w zakresie programu.
     </footer>
 </main>
 <nav class="app-nav">
@@ -34,6 +34,6 @@
     @if ($f('vouchers'))<a href="/vouchery" class="{{ request()->is('vouchery') ? 'active' : '' }}">Vouchery</a>@endif
     @if ($f('bookings'))<a href="/rezerwacje" class="{{ request()->is('rezerwacje') ? 'active' : '' }}">Rezerwuj</a>@endif
 </nav>
-<script>window.ORYVO = { vapid: @json(config('oryvo.vapid.public')), loggedIn: {{ $me ? 'true' : 'false' }} };</script>
+<script>window.OVYLY = { vapid: @json(config('ovyly.vapid.public')), loggedIn: {{ $me ? 'true' : 'false' }} };</script>
 <script src="/js/app.js?v=1"></script>
 @endsection

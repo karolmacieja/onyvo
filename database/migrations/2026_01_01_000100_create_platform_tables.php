@@ -37,7 +37,7 @@ return new class extends Migration
 
         Schema::create('addons', function (Blueprint $table) {
             $table->id();
-            $table->string('slug')->unique(); // custom_domain | idpos_integration | oryvo_app | enterprise_app
+            $table->string('slug')->unique(); // custom_domain | idpos_integration | ovyly_app | enterprise_app
             $table->string('name');
             $table->unsignedBigInteger('monthly_fee');
             $table->unsignedBigInteger('setup_fee')->default(0);
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->json('pricing')->nullable(); // {base_fee?, per_user_fee?, discount_percent?}
             $table->json('branding')->nullable(); // colors, logo path, app name, short name
             $table->json('settings')->nullable(); // receipt regex, POS payment name, reply-to, sender name, loyalty rules...
-            $table->boolean('in_oryvo_app')->default(true); // presence in the shared ORYVO App
+            $table->boolean('in_ovyly_app')->default(true); // presence in the shared OVYLY App
             $table->string('contact_email')->nullable();
             $table->timestamp('trial_ends_at')->nullable();
             $table->timestamp('cancelled_at')->nullable();

@@ -42,7 +42,7 @@
 </div>
 <div class="card"><h3>Vouchery klienta</h3>@forelse ($vouchers as $v)<div><a href="/vouchery/{{ $v->id }}" class="mono">{{ $v->code }}</a> · {{ Money::format((int) $v->balance) }} · <x-status :status="$v->status" /></div>@empty<p class="muted">Brak.</p>@endforelse</div>
 </div>
-<div class="card table-wrap"><h3>Historia zdarzeń (ORYVO Core)</h3>
+<div class="card table-wrap"><h3>Historia zdarzeń (OVYLY Core)</h3>
 <table class="t"><tbody>@foreach ($events as $e)<tr><td>{{ $e->occurred_at->format('d.m.Y H:i') }}</td><td>{{ $e->type }}</td><td>{{ $e->location?->name }}</td><td class="num">{{ $e->amount !== null ? Money::format((int) $e->amount) : '' }}</td></tr>@endforeach</tbody></table></div>
 <div class="card"><h3>Historia zgód</h3>@forelse ($consents as $c)<div><small>{{ $c->created_at }}</small> {{ $c->channel }}: {{ $c->granted ? 'udzielona' : 'wycofana' }} ({{ $c->source }})</div>@empty<p class="muted">Brak zmian.</p>@endforelse</div>
 @endsection

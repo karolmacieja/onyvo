@@ -20,7 +20,7 @@ class AppleWalletController extends Controller
 {
     private function pass(Request $r, string $passType, string $serial): WalletPass
     {
-        abort_unless($passType === config('oryvo.apple_wallet.pass_type_id'), 404);
+        abort_unless($passType === config('ovyly.apple_wallet.pass_type_id'), 404);
         $pass = WalletPass::where('platform', 'apple')->where('serial', $serial)->firstOrFail();
         abort_unless(hash_equals($pass->auth_token, (string) preg_replace('/^ApplePass\s+/', '', (string) $r->header('Authorization'))), 401);
 
@@ -47,7 +47,7 @@ class AppleWalletController extends Controller
 
     public function serials(Request $r, string $device, string $passType)
     {
-        abort_unless($passType === config('oryvo.apple_wallet.pass_type_id'), 404);
+        abort_unless($passType === config('ovyly.apple_wallet.pass_type_id'), 404);
         $since = $r->query('passesUpdatedSince');
         $passes = WalletPass::whereIn('id', WalletRegistration::where('device_library_id', $device)->pluck('wallet_pass_id'))
             ->when($since, fn ($q) => $q->where('last_updated_at', '>', Carbon::createFromTimestamp((int) $since)))->get();

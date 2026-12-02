@@ -124,7 +124,7 @@ export default function CompanyScreen() {
           {tab === 'account' && card && (
             <Card>
               <Text style={s.h2}>Zgody marketingowe — tylko {profile.name}</Text>
-              <Muted>Każda firma ma osobne zgody. ORYVO nie udostępnia Twoich danych innym firmom.</Muted>
+              <Muted>Każda firma ma osobne zgody. OVYLY nie udostępnia Twoich danych innym firmom.</Muted>
               {(['email', 'sms', 'push'] as const).map((ch) => (
                 <View key={ch} style={[s.row, { justifyContent: 'space-between', marginTop: 10 }]}>
                   <Text>{{ email: 'Oferty e-mailem', sms: 'Oferty SMS', push: 'Powiadomienia push' }[ch]}</Text>

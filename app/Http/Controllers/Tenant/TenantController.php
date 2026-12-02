@@ -41,7 +41,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Tenant host ({slug}.{root} or custom domain): voucher shop + ORYVO App Individual (PWA) for the guests of ONE
+ * Tenant host ({slug}.{root} or custom domain): voucher shop + OVYLY App Individual (PWA) for the guests of ONE
  * company. Full white-label (brand, manifest, service worker per origin).
  */
 class TenantController extends Controller
@@ -88,7 +88,7 @@ class TenantController extends Controller
             'start_url' => '/?source=pwa', 'scope' => '/', 'display' => 'standalone',
             'background_color' => $c->brand('primary_color', '#14232B'), 'theme_color' => $c->brand('primary_color', '#14232B'),
             'icons' => $icon ? [['src' => $icon, 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable']]
-                : [['src' => '/icons/oryvo-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/icons/oryvo-512.png', 'sizes' => '512x512', 'type' => 'image/png']],
+                : [['src' => '/icons/ovyly-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/icons/ovyly-512.png', 'sizes' => '512x512', 'type' => 'image/png']],
         ])->header('Content-Type', 'application/manifest+json');
     }
 
@@ -187,7 +187,7 @@ class TenantController extends Controller
         abort_if($v->visible_from && $v->visible_from->isFuture() && $v->owner_user_id !== $this->user()?->id, 404);
 
         return view('tenant.voucher', ['v' => $v, 'html' => $renderer->html($this->company(), $v->design, $v),
-            'qr' => Qr::svg('ORYVO:V:'.$v->code_normalized), 'canClaim' => $this->user() && ! $v->owner_user_id,
+            'qr' => Qr::svg('OVYLY:V:'.$v->code_normalized), 'canClaim' => $this->user() && ! $v->owner_user_id,
             'wallet' => ['apple' => AppleWalletService::configured(), 'google' => GoogleWalletService::configured()]]);
     }
 
@@ -250,7 +250,7 @@ class TenantController extends Controller
         $m = $this->membership();
         $user = $this->user();
 
-        return view('tenant.card', ['m' => $m, 'user' => $user, 'qr' => Qr::svg('ORYVO:C:'.$user->card_token),
+        return view('tenant.card', ['m' => $m, 'user' => $user, 'qr' => Qr::svg('OVYLY:C:'.$user->card_token),
             'rules' => app(LoyaltyService::class)->rules($this->company()),
             'wallet' => ['apple' => AppleWalletService::configured() && Features::enabled($this->company(), 'rewards.wallet'),
                 'google' => GoogleWalletService::configured() && Features::enabled($this->company(), 'rewards.wallet')]]);

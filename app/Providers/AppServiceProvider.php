@@ -25,17 +25,17 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // External integrations sit behind interfaces with mock implementations (no real keys needed locally).
-        $this->app->singleton(SmsSender::class, fn () => match (config('oryvo.providers.sms')) {
+        $this->app->singleton(SmsSender::class, fn () => match (config('ovyly.providers.sms')) {
             'smsapi' => new SmsApiSender,
-            default => $this->mock(new MockSmsSender, 'ORYVO_SMS_PROVIDER'),
+            default => $this->mock(new MockSmsSender, 'OVYLY_SMS_PROVIDER'),
         });
-        $this->app->singleton(PlacesProvider::class, fn () => match (config('oryvo.providers.places')) {
+        $this->app->singleton(PlacesProvider::class, fn () => match (config('ovyly.providers.places')) {
             'google' => new GooglePlacesProvider,
             default => new MockPlacesProvider,
         });
-        $this->app->singleton(InvoicingProvider::class, fn () => match (config('oryvo.providers.invoicing')) {
+        $this->app->singleton(InvoicingProvider::class, fn () => match (config('ovyly.providers.invoicing')) {
             'fakturownia' => new FakturowniaProvider,
-            default => $this->mock(new MockInvoicingProvider, 'ORYVO_INVOICING_PROVIDER'),
+            default => $this->mock(new MockInvoicingProvider, 'OVYLY_INVOICING_PROVIDER'),
         });
         $this->app->singleton(PosProvider::class, fn () => new MockPosProvider);
     }
@@ -62,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function mock(object $impl, string $env): object
     {
-        if ($this->app->isProduction() && ! config('app.debug') && env('ORYVO_ALLOW_MOCKS') !== 'true') {
+        if ($this->app->isProduction() && ! config('app.debug') && env('OVYLY_ALLOW_MOCKS') !== 'true') {
             throw new RuntimeException("{$env}=mock is not allowed in production.");
         }
 

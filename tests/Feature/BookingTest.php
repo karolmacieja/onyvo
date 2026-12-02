@@ -61,7 +61,7 @@ class BookingTest extends TestCase
         $this->company->update(['settings' => array_merge($this->company->settings ?? [], ['bookings' => ['auto_confirm' => true, 'cancel_hours' => 2, 'reminder_hours' => 24]])]);
         $b = $this->book(now()->addDays(2)->toDateString().' 14:00');
         $this->assertSame('CONFIRMED', $b->status);
-        $host = 'http://bistro.'.config('oryvo.root_domain');
+        $host = 'http://bistro.'.config('ovyly.root_domain');
         $this->get($host.'/rezerwacja/'.$b->manage_token)->assertOk()->assertSee('Odwołaj');
         $this->post($host.'/rezerwacja/'.$b->manage_token.'/odwolaj')->assertRedirect();
         $this->assertSame('CANCELLED', $b->fresh()->status);

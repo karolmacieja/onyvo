@@ -43,7 +43,7 @@ class TpayGatewayTest extends TestCase
             'tr_desc' => 'x', 'tr_status' => 'TRUE', 'tr_error' => 'none', 'tr_email' => 'k@example.com'], $override);
         $d['md5sum'] ??= md5($d['id'].$d['tr_id'].$d['tr_amount'].$d['tr_crc'].'sekret123');
 
-        return $this->post('http://api.'.config('oryvo.root_domain').'/v1/webhooks/payments/'.$this->gateway->id, $d);
+        return $this->post('http://api.'.config('ovyly.root_domain').'/v1/webhooks/payments/'.$this->gateway->id, $d);
     }
 
     public function test_start_creates_transaction_and_paid_notification_issues_voucher(): void

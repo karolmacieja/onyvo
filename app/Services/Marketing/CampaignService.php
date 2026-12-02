@@ -12,7 +12,7 @@ use App\Services\Notifications\PushService;
 use App\Support\Hosts;
 
 /**
- * ORYVO Marketing (Stage 5): multi-channel campaigns that only reach customers with the consent for THAT company
+ * OVYLY Marketing (Stage 5): multi-channel campaigns that only reach customers with the consent for THAT company
  * and THAT channel (consents are never shared across companies).
  */
 final class CampaignService

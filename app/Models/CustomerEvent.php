@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/** Shared event history of ORYVO Core (one identity, one timeline; visible per company only). */
+/** Shared event history of OVYLY Core (one identity, one timeline; visible per company only). */
 class CustomerEvent extends Model
 {
     use BelongsToCompany;

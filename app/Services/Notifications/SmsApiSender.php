@@ -10,12 +10,12 @@ final class SmsApiSender implements SmsSender
 {
     public function send(string $phone, string $text, ?string $senderName = null): void
     {
-        $res = Http::withToken((string) config('oryvo.smsapi.token'))
+        $res = Http::withToken((string) config('ovyly.smsapi.token'))
             ->asForm()->timeout(15)
             ->post('https://api.smsapi.pl/sms.do', [
                 'to' => ltrim($phone, '+'),
                 'message' => $text,
-                'from' => $senderName ?: config('oryvo.smsapi.sender'),
+                'from' => $senderName ?: config('ovyly.smsapi.sender'),
                 'format' => 'json',
                 'encoding' => 'utf-8',
             ]);

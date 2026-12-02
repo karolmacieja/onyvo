@@ -37,7 +37,7 @@ class PayuGatewayTest extends TestCase
         $body = json_encode(['order' => ['orderId' => 'PAYU1', 'extOrderId' => $o->uuid, 'totalAmount' => (string) $amount, 'status' => $status]]);
         $sig ??= md5($body.'b6ca15b0d1020e8094d9b5f8d163db54');
 
-        return $this->call('POST', 'http://api.'.config('oryvo.root_domain').'/v1/webhooks/payments/'.$this->gateway->id, [], [], [],
+        return $this->call('POST', 'http://api.'.config('ovyly.root_domain').'/v1/webhooks/payments/'.$this->gateway->id, [], [], [],
             ['CONTENT_TYPE' => 'application/json', 'HTTP_OPENPAYU_SIGNATURE' => "sender=checkout;signature={$sig};algorithm=MD5;content=DOCUMENT"], $body);
     }
 

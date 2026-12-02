@@ -63,7 +63,7 @@ class ReportController extends PanelController
             $request->only(['staff_id']));
         $result = (new $class)->build($ctx);
         $title = $class::title();
-        $meta = ['company' => $company?->name ?? 'ORYVO — platforma', 'from' => $from, 'to' => $to,
+        $meta = ['company' => $company?->name ?? 'OVYLY — platforma', 'from' => $from, 'to' => $to,
             'location' => $locationId ? Location::find($locationId)?->name : null, 'generated_by' => $this->user()->name];
 
         return match ($request->query('format')) {

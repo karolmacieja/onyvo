@@ -12,7 +12,7 @@ class Addon extends Model
 
     public const IDPOS = 'idpos_integration';
 
-    public const ORYVO_APP = 'oryvo_app';
+    public const OVYLY_APP = 'ovyly_app';
 
     public const ENTERPRISE_APP = 'enterprise_app';
 

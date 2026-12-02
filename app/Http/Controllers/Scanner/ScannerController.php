@@ -80,7 +80,7 @@ class ScannerController extends Controller
     {
         $r = $svc->pair((string) $request->validate(['code' => ['required', 'string', 'max:20']])['code'], $request->userAgent());
 
-        return redirect('/pin')->withCookie(cookie(config('oryvo.scanner.device_cookie'), $r['token'], 60 * 24 * 365 * 2, '/', null, $request->isSecure(), true, false, 'Lax'))
+        return redirect('/pin')->withCookie(cookie(config('ovyly.scanner.device_cookie'), $r['token'], 60 * 24 * 365 * 2, '/', null, $request->isSecure(), true, false, 'Lax'))
             ->with('ok', 'Urządzenie sparowane z lokalem '.$r['device']->location->name.'.');
     }
 
@@ -132,7 +132,7 @@ class ScannerController extends Controller
 
             return view('scanner.reward', ['token' => $value]);
         }
-        $isCard = str_starts_with(strtoupper($value), 'ORYVO:C:') || preg_match('/^\+?\d{9,12}$/', preg_replace('/\s/', '', $value));
+        $isCard = str_starts_with(strtoupper($value), 'OVYLY:C:') || str_starts_with(strtoupper($value), 'ORYVO:C:') || preg_match('/^\+?\d{9,12}$/', preg_replace('/\s/', '', $value));
         if (! $isCard) {
             try {
                 $p = $redeemer->preview($company, $location, $value);

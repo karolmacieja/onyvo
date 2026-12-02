@@ -17,7 +17,7 @@ final class GoogleWalletService
 {
     public static function configured(): bool
     {
-        $c = config('oryvo.google_wallet');
+        $c = config('ovyly.google_wallet');
 
         return ! empty($c['issuer_id']) && ! empty($c['key_path']) && is_file((string) $c['key_path']);
     }
@@ -25,7 +25,7 @@ final class GoogleWalletService
     public function membershipLink(CompanyMembership $m): string
     {
         $company = $m->company;
-        $issuer = config('oryvo.google_wallet.issuer_id');
+        $issuer = config('ovyly.google_wallet.issuer_id');
         $pass = $this->record($m->company_id, $m->user_id, 'loyalty', $m->id);
 
         return $this->link(['loyaltyObjects' => [[
@@ -36,26 +36,26 @@ final class GoogleWalletService
             'accountName' => $m->user->displayName(),
             'loyaltyPoints' => ['label' => 'Punkty', 'balance' => ['int' => (int) $m->points_balance]],
             'secondaryLoyaltyPoints' => ['label' => 'Pieczątki', 'balance' => ['int' => (int) $m->stamps_balance]],
-            'barcode' => ['type' => 'QR_CODE', 'value' => 'ORYVO:C:'.$m->user->card_token],
+            'barcode' => ['type' => 'QR_CODE', 'value' => 'OVYLY:C:'.$m->user->card_token],
             'locations' => $company->locations()->whereNotNull('lat')->limit(10)->get()->map(fn ($l) => ['latitude' => (float) $l->lat, 'longitude' => (float) $l->lng])->all(),
         ]]], [['loyaltyClasses' => [[
             'id' => $issuer.'.'.$company->slug.'-loyalty', 'issuerName' => $company->displayName(), 'programName' => $company->setting('loyalty.program_name', 'Program lojalnościowy'),
             'reviewStatus' => 'UNDER_REVIEW', 'hexBackgroundColor' => $company->brand('primary_color', '#14232B'),
-            'programLogo' => ['sourceUri' => ['uri' => url('/icons/oryvo-512.png')]],
+            'programLogo' => ['sourceUri' => ['uri' => url('/icons/ovyly-512.png')]],
         ]]]]);
     }
 
     public function voucherLink(Voucher $v): string
     {
         $company = $v->company;
-        $issuer = config('oryvo.google_wallet.issuer_id');
+        $issuer = config('ovyly.google_wallet.issuer_id');
         $pass = $this->record($v->company_id, $v->owner_user_id, 'voucher', $v->id);
 
         return $this->link(['giftCardObjects' => [[
             'id' => $issuer.'.'.$pass->serial, 'classId' => $issuer.'.'.$company->slug.'-gift', 'state' => 'ACTIVE',
             'cardNumber' => $v->code, 'balance' => ['micros' => (int) $v->balance * 10000, 'currencyCode' => 'PLN'],
             'balanceUpdateTime' => ['date' => now()->toIso8601String()],
-            'barcode' => ['type' => 'QR_CODE', 'value' => 'ORYVO:V:'.$v->code_normalized, 'alternateText' => $v->code],
+            'barcode' => ['type' => 'QR_CODE', 'value' => 'OVYLY:V:'.$v->code_normalized, 'alternateText' => $v->code],
             'validTimeInterval' => $v->expires_at ? ['end' => ['date' => $v->expires_at->toIso8601String()]] : null,
         ]]], [['giftCardClasses' => [[
             'id' => $issuer.'.'.$company->slug.'-gift', 'issuerName' => $company->displayName(), 'merchantName' => $company->displayName(),
@@ -74,7 +74,7 @@ final class GoogleWalletService
         if (! self::configured()) {
             throw new RuntimeException('Google Wallet is not configured.');
         }
-        $key = json_decode((string) file_get_contents(config('oryvo.google_wallet.key_path')), true);
+        $key = json_decode((string) file_get_contents(config('ovyly.google_wallet.key_path')), true);
         $payload = array_merge($objects, ...$classes);
         $claims = ['iss' => $key['client_email'], 'aud' => 'google', 'typ' => 'savetowallet', 'iat' => time(), 'origins' => [], 'payload' => $payload];
         $b64 = fn ($d) => rtrim(strtr(base64_encode($d), '+/', '-_'), '=');

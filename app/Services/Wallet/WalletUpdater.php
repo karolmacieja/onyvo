@@ -48,7 +48,7 @@ final class WalletUpdater
         if (! AppleWalletService::configured()) {
             return;
         }
-        $cfg = config('oryvo.apple_wallet');
+        $cfg = config('ovyly.apple_wallet');
         $certs = [];
         openssl_pkcs12_read((string) file_get_contents($cfg['cert_path']), $certs, (string) $cfg['cert_password']);
         $pem = tempnam(sys_get_temp_dir(), 'apns');
@@ -77,7 +77,7 @@ final class WalletUpdater
         if (! GoogleWalletService::configured()) {
             return;
         }
-        $issuer = config('oryvo.google_wallet.issuer_id');
+        $issuer = config('ovyly.google_wallet.issuer_id');
         if ($pass->kind === 'loyalty') {
             $m = CompanyMembership::find($pass->subject_id);
             if (! $m) {
@@ -103,7 +103,7 @@ final class WalletUpdater
     private function googleToken(): string
     {
         return Cache::remember('google-wallet-token', 3000, function () {
-            $key = json_decode((string) file_get_contents(config('oryvo.google_wallet.key_path')), true);
+            $key = json_decode((string) file_get_contents(config('ovyly.google_wallet.key_path')), true);
             $b64 = fn ($d) => rtrim(strtr(base64_encode($d), '+/', '-_'), '=');
             $now = now()->getTimestamp();
             $jwt = $b64(json_encode(['alg' => 'RS256', 'typ' => 'JWT'])).'.'.$b64(json_encode(['iss' => $key['client_email'],

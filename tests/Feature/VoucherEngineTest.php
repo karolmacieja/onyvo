@@ -7,7 +7,9 @@ use App\Enums\VoucherStatus;
 use App\Exceptions\DomainException;
 use App\Models\AccountingDocument;
 use App\Models\LocationStaff;
+use App\Models\Voucher;
 use App\Models\VoucherTransaction;
+use App\Services\Loyalty\DynamicToken;
 use App\Services\Vouchers\ClearingService;
 use App\Services\Vouchers\VoucherIssuer;
 use App\Services\Vouchers\VoucherLifecycle;
@@ -265,5 +267,13 @@ class VoucherEngineTest extends TestCase
         $this->expectException(DomainException::class);
         app(VoucherRedeemer::class)->preview($this->company, $this->loc1, $v->code);
         $this->assertNotSame($first->id, $this->company->id);
+    }
+
+    public function test_legacy_oryvo_qr_prefix_is_still_accepted(): void
+    {
+        $v = $this->sell();
+        $this->assertSame($v->code_normalized, Voucher::normalizeCode('ORYVO:V:'.$v->code_normalized));
+        $this->assertTrue(app(VoucherRedeemer::class)->preview($this->company, $this->loc1, 'OVYLY:V:'.$v->code_normalized)['redeemable']);
+        $this->assertTrue(DynamicToken::looksLikeToken('ORYVO:T:abc.def'));
     }
 }

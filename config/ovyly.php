@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'root_domain' => env('ORYVO_ROOT_DOMAIN', 'oryvo.localhost'),
-    'url_port' => env('ORYVO_URL_PORT'),
-    'url_scheme' => env('ORYVO_URL_SCHEME', 'https'),
-    'cname_target' => env('ORYVO_CNAME_TARGET', 'oryvo.pl'),
+    'root_domain' => env('OVYLY_ROOT_DOMAIN', 'ovyly.localhost'),
+    'url_port' => env('OVYLY_URL_PORT'),
+    'url_scheme' => env('OVYLY_URL_SCHEME', 'https'),
+    'cname_target' => env('OVYLY_CNAME_TARGET', 'ovyly.pl'),
 
     // Subdomain labels that can never be a company slug.
     'reserved_slugs' => ['www', 'panel', 'skaner', 'api', 'app', 'admin', 'mail', 'static', 'cdn', 'status', 'docs', 'klub', 'vouchery', 'pomoc'],
@@ -23,7 +23,7 @@ return [
     ],
 
     'scanner' => [
-        'device_cookie' => 'oryvo_device',
+        'device_cookie' => 'ovyly_device',
         'staff_idle_minutes' => 30,
         'pairing_minutes' => 15,
         'pin_attempts' => 5,
@@ -39,12 +39,12 @@ return [
     ],
 
     'providers' => [
-        'sms' => env('ORYVO_SMS_PROVIDER', 'mock'),
-        'places' => env('ORYVO_GOOGLE_PLACES_PROVIDER', 'mock'),
-        'invoicing' => env('ORYVO_INVOICING_PROVIDER', 'mock'),
+        'sms' => env('OVYLY_SMS_PROVIDER', 'mock'),
+        'places' => env('OVYLY_GOOGLE_PLACES_PROVIDER', 'mock'),
+        'invoicing' => env('OVYLY_INVOICING_PROVIDER', 'mock'),
     ],
 
-    'smsapi' => ['token' => env('SMSAPI_TOKEN'), 'sender' => env('SMSAPI_SENDER', 'ORYVO')],
+    'smsapi' => ['token' => env('SMSAPI_TOKEN'), 'sender' => env('SMSAPI_SENDER', 'OVYLY')],
     'google_places_key' => env('GOOGLE_PLACES_API_KEY'),
     'fakturownia' => ['domain' => env('FAKTUROWNIA_DOMAIN'), 'token' => env('FAKTUROWNIA_TOKEN')],
 
@@ -66,14 +66,14 @@ return [
     ],
     'expo_access_token' => env('EXPO_ACCESS_TOKEN'),
 
-    // Stage 4A: shared native ORYVO App (store links, universal links / app links).
+    // Stage 4A: shared native OVYLY App (store links, universal links / app links).
     'app' => [
-        'scheme' => env('ORYVO_APP_SCHEME', 'oryvo'),
-        'ios_app_id' => env('ORYVO_APP_IOS_APP_ID'), // TEAMID.pl.oryvo.app
-        'android_package' => env('ORYVO_APP_ANDROID_PACKAGE', 'pl.oryvo.app'),
-        'android_sha256' => env('ORYVO_APP_ANDROID_SHA256'),
-        'app_store_url' => env('ORYVO_APP_STORE_URL'),
-        'play_store_url' => env('ORYVO_APP_PLAY_URL'),
+        'scheme' => env('OVYLY_APP_SCHEME', 'ovyly'),
+        'ios_app_id' => env('OVYLY_APP_IOS_APP_ID'), // TEAMID.pl.ovyly.app
+        'android_package' => env('OVYLY_APP_ANDROID_PACKAGE', 'pl.ovyly.app'),
+        'android_sha256' => env('OVYLY_APP_ANDROID_SHA256'),
+        'app_store_url' => env('OVYLY_APP_STORE_URL'),
+        'play_store_url' => env('OVYLY_APP_PLAY_URL'),
     ],
 
     'directadmin' => [

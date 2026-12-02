@@ -8,8 +8,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The 8 ORYVO success metrics: active companies, active customers, repeat rate, voucher redemption,
- * booking conversion, MRR, churn and CAC. Scoped to one company when $company is given (ORYVO Business).
+ * The 8 OVYLY success metrics: active companies, active customers, repeat rate, voucher redemption,
+ * booking conversion, MRR, churn and CAC. Scoped to one company when $company is given (OVYLY Business).
  */
 final class KpiService
 {

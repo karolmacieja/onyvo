@@ -9,8 +9,8 @@ final class Codes
     /** Random voucher code (12 chars, unambiguous alphabet), formatted XXXX-XXXX-XXXX when printed. */
     public static function voucher(?int $length = null): string
     {
-        $length ??= (int) config('oryvo.vouchers.code_length', 12);
-        $alphabet = (string) config('oryvo.vouchers.code_alphabet');
+        $length ??= (int) config('ovyly.vouchers.code_length', 12);
+        $alphabet = (string) config('ovyly.vouchers.code_alphabet');
         $max = strlen($alphabet) - 1;
         $code = '';
         for ($i = 0; $i < $length; $i++) {

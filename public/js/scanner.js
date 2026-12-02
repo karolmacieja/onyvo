@@ -1,4 +1,4 @@
-// ORYVO scanner: PIN pad, camera QR scanning (BarcodeDetector), redemption calculator, sale form toggles.
+// OVYLY scanner: PIN pad, camera QR scanning (BarcodeDetector), redemption calculator, sale form toggles.
 (function () {
   // PIN pad
   const pinForm = document.getElementById('pinForm');

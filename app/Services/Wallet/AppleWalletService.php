@@ -22,7 +22,7 @@ final class AppleWalletService
 {
     public static function configured(): bool
     {
-        $c = config('oryvo.apple_wallet');
+        $c = config('ovyly.apple_wallet');
 
         return ! empty($c['pass_type_id']) && ! empty($c['cert_path']) && is_file((string) $c['cert_path']) && ! empty($c['wwdr_path']);
     }
@@ -39,7 +39,7 @@ final class AppleWalletService
                 'secondaryFields' => [['key' => 'stamps', 'label' => 'Pieczątki', 'value' => (int) $m->stamps_balance]],
                 'backFields' => [['key' => 'info', 'label' => 'Program', 'value' => 'Pokaż kod przy kasie, aby zbierać punkty. '.Hosts::url(Hosts::tenant($company->slug))]],
             ],
-            'barcodes' => [['format' => 'PKBarcodeFormatQR', 'message' => 'ORYVO:C:'.$m->user->card_token, 'messageEncoding' => 'iso-8859-1']],
+            'barcodes' => [['format' => 'PKBarcodeFormatQR', 'message' => 'OVYLY:C:'.$m->user->card_token, 'messageEncoding' => 'iso-8859-1']],
         ];
 
         return $this->build($company, $pass, $fields, 'Karta '.$company->displayName());
@@ -56,7 +56,7 @@ final class AppleWalletService
                 'secondaryFields' => [['key' => 'code', 'label' => 'Kod', 'value' => $v->code]],
                 'auxiliaryFields' => $v->expires_at ? [['key' => 'exp', 'label' => 'Ważny do', 'value' => $v->expires_at->format('d.m.Y')]] : [],
             ],
-            'barcodes' => [['format' => 'PKBarcodeFormatQR', 'message' => 'ORYVO:V:'.$v->code_normalized, 'messageEncoding' => 'iso-8859-1']],
+            'barcodes' => [['format' => 'PKBarcodeFormatQR', 'message' => 'OVYLY:V:'.$v->code_normalized, 'messageEncoding' => 'iso-8859-1']],
             'expirationDate' => $v->expires_at?->toIso8601String(),
         ];
 
@@ -76,7 +76,7 @@ final class AppleWalletService
         if (! self::configured()) {
             throw new RuntimeException('Apple Wallet is not configured.');
         }
-        $cfg = config('oryvo.apple_wallet');
+        $cfg = config('ovyly.apple_wallet');
         $locations = $company->locations()->whereNotNull('lat')->whereNotNull('lng')->limit(10)->get()
             ->map(fn ($l) => ['latitude' => (float) $l->lat, 'longitude' => (float) $l->lng, 'relevantText' => 'Jesteś blisko '.$l->name.' — pokaż kartę przy kasie.'])->all();
         $json = array_merge([
@@ -91,7 +91,7 @@ final class AppleWalletService
         $dir = storage_path('app/tmp/pass-'.Str::random(12));
         @mkdir($dir, 0775, true);
         $files = ['pass.json' => json_encode($json, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
-        $icon = $company->brand('icon_path') ? storage_path('app/public/'.$company->brand('icon_path')) : public_path('icons/oryvo-192.png');
+        $icon = $company->brand('icon_path') ? storage_path('app/public/'.$company->brand('icon_path')) : public_path('icons/ovyly-192.png');
         foreach (['icon.png', 'icon@2x.png', 'logo.png'] as $name) {
             $files[$name] = is_file($icon) ? (string) file_get_contents($icon) : '';
         }

@@ -12,7 +12,7 @@ Notifications.setNotificationHandler({
 });
 
 /**
- * Registers the Expo push token. Shared ORYVO App: no tenant (messages of every company present in the app that the
+ * Registers the Expo push token. Shared OVYLY App: no tenant (messages of every company present in the app that the
  * customer allowed). White-label app: its tenant only.
  */
 export async function registerForPush(): Promise<void> {

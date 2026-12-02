@@ -51,7 +51,7 @@ final class ReportMailer
         }
         $ctx = new ReportContext($s->company, $from, $to, $s->company ? $user->locationScope() : null, $s->location_id);
         $result = (new $class)->build($ctx);
-        $meta = ['company' => $s->company?->name ?? 'ORYVO — platforma', 'from' => $from, 'to' => $to,
+        $meta = ['company' => $s->company?->name ?? 'OVYLY — platforma', 'from' => $from, 'to' => $to,
             'location' => $s->location_id ? Location::find($s->location_id)?->name : null, 'generated_by' => 'wysyłka automatyczna'];
         [$content, $filename, $mime] = $this->exporter->render($s->format, $class::title(), $result, $meta);
         $ok = true;

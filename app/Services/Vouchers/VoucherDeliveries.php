@@ -91,7 +91,7 @@ final class VoucherDeliveries
                 $url,
                 'Otwórz voucher',
                 [['name' => 'voucher-'.$voucher->code_normalized.'.pdf', 'data' => $this->renderer->pdf($voucher)]],
-                Qr::svg('ORYVO:V:'.$voucher->code_normalized),
+                Qr::svg('OVYLY:V:'.$voucher->code_normalized),
             ), 'voucher');
         } else {
             $ok = $this->messenger->sms($company, $d->recipient,
@@ -134,7 +134,7 @@ final class VoucherDeliveries
             throw DomainException::make('resend.used', 'Voucher był już używany — zmiana adresu niedostępna.');
         }
         $issuedAt = $voucher->transactions()->where('type', 'ISSUE')->value('created_at');
-        $window = (int) config('oryvo.vouchers.waiter_resend_minutes', 15);
+        $window = (int) config('ovyly.vouchers.waiter_resend_minutes', 15);
         if (! $ctx->isManager() && $issuedAt && Carbon::parse($issuedAt)->lt(now()->subMinutes($window))) {
             throw DomainException::make('auth.manager_required', "Po {$window} minutach zmiana adresu wymaga managera.", 403);
         }

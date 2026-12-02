@@ -15,7 +15,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
-/** ORYVO Bookings (Stage 5): tables / rooms / stations / services with fixed slots per resource. */
+/** OVYLY Bookings (Stage 5): tables / rooms / stations / services with fixed slots per resource. */
 final class BookingService
 {
     /** @return string[] free slot start times (H:i) for a resource on a date */

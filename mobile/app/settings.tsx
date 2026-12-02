@@ -11,7 +11,7 @@ export default function Settings() {
       <Card>
         <Text style={s.h2}>Widok</Text>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
-          <Text style={{ flex: 1 }}>Pokaż pełny katalog miejsc ORYVO (zamiast tylko odwiedzonych sieci)</Text>
+          <Text style={{ flex: 1 }}>Pokaż pełny katalog miejsc OVYLY (zamiast tylko odwiedzonych sieci)</Text>
           <Switch value={visibility === 'all'} onValueChange={(v) => setVisibility(v ? 'all' : 'mine')} />
         </View>
         {pinned && <Button title="Odepnij przypiętą sieć" kind="ghost" onPress={() => setPinned(null)} />}

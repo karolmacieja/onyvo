@@ -3,7 +3,7 @@
 @php $f = fn ($x) => \App\Services\Tenancy\Features::enabled($company, $x); @endphp
 @section('content')
 <h1>Klienci</h1>
-<p class="muted">Widzisz wyłącznie klientów, którzy dołączyli do programu {{ $company->name }} (wizyta, zakup lub rejestracja). Dane i zgody z innych sieci ORYVO nie są tu dostępne.</p>
+<p class="muted">Widzisz wyłącznie klientów, którzy dołączyli do programu {{ $company->name }} (wizyta, zakup lub rejestracja). Dane i zgody z innych sieci OVYLY nie są tu dostępne.</p>
 <form class="card row" method="get">
     <input type="search" name="q" value="{{ request('q') }}" placeholder="Imię, e-mail, telefon" style="max-width:260px">
     <input name="tag" value="{{ request('tag') }}" placeholder="Tag (np. VIP)" style="max-width:140px">

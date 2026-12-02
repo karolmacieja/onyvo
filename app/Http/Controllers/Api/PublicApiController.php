@@ -32,9 +32,9 @@ class PublicApiController extends Controller
             'colors' => ['primary' => $c->brand('primary_color', '#14232B'), 'accent' => $c->brand('accent_color', '#45D6AF')],
             'logo_url' => $c->brand('logo_path') ? url('/storage/'.$c->brand('logo_path')) : null,
             'icon_url' => $c->brand('icon_path') ? url('/storage/'.$c->brand('icon_path')) : null,
-            'in_oryvo_app' => (bool) $c->in_oryvo_app,
+            'in_ovyly_app' => (bool) $c->in_ovyly_app,
             'apps' => [
-                'oryvo_app' => $c->in_oryvo_app ? ['ios' => config('oryvo.app.app_store_url'), 'android' => config('oryvo.app.play_store_url')] : null,
+                'ovyly_app' => $c->in_ovyly_app ? ['ios' => config('ovyly.app.app_store_url'), 'android' => config('ovyly.app.play_store_url')] : null,
                 'dedicated' => array_filter(['ios' => $c->setting('enterprise_app.app_store_url'), 'android' => $c->setting('enterprise_app.play_url')]) ?: null,
             ],
             'features' => collect(Features::matrix($c))->map(fn ($m) => ['enabled' => $m['enabled'], 'submodules' => collect($m['submodules'])->map(fn ($s) => $s['enabled'])]),
@@ -94,7 +94,7 @@ class PublicApiController extends Controller
         return ['sent' => true, 'channel' => $r['channel']];
     }
 
-    /** Verify the code and issue a Sanctum token. The same identity works in every company (ORYVO Core). */
+    /** Verify the code and issue a Sanctum token. The same identity works in every company (OVYLY Core). */
     public function otpVerify(Request $request, OtpService $otp)
     {
         $data = $request->validate(['identifier' => ['required', 'string'], 'code' => ['required', 'digits:6'], 'device_name' => ['nullable', 'string', 'max:60']]);

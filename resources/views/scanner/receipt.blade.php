@@ -18,5 +18,5 @@
 @if ($voucher->expires_at && $tx->balance_after > 0)<div>Ważny do: {{ $voucher->expires_at->format('d.m.Y') }}</div>@endif
 <div>Obsługa: {{ $tx->staffMember?->name }}</div>
 @if ($reviewQr)<hr><div class="c">Oceń wizytę w Google:<br><img src="{{ $reviewQr }}" style="width:28mm;height:28mm"></div>@endif
-<hr><div class="c">Dziękujemy! · ORYVO</div>
+<hr><div class="c">Dziękujemy! · OVYLY</div>
 </body></html>

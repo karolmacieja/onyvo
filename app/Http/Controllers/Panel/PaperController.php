@@ -44,7 +44,7 @@ class PaperController extends PanelController
             $out = fopen('php://output', 'w');
             fputcsv($out, ['code', 'qr_payload', 'face_value', 'status'], ';');
             foreach ($series->vouchers()->orderBy('id')->cursor() as $v) {
-                fputcsv($out, [$v->code, 'ORYVO:V:'.$v->code_normalized, $v->initial_value ? Money::decimal((int) $v->initial_value) : 'in blanco', $v->status->value], ';');
+                fputcsv($out, [$v->code, 'OVYLY:V:'.$v->code_normalized, $v->initial_value ? Money::decimal((int) $v->initial_value) : 'in blanco', $v->status->value], ';');
             }
             fclose($out);
         }, 'seria-'.$series->id.'.csv', ['Content-Type' => 'text/csv']);
@@ -53,7 +53,7 @@ class PaperController extends PanelController
     public function printSheet(int $id)
     {
         $series = PaperSeries::forCompany($this->company())->with('template')->findOrFail($id);
-        $vouchers = $series->vouchers()->orderBy('id')->limit(500)->get()->map(fn ($v) => ['code' => $v->code, 'qr' => Qr::pngDataUri('ORYVO:V:'.$v->code_normalized), 'value' => $v->initial_value]);
+        $vouchers = $series->vouchers()->orderBy('id')->limit(500)->get()->map(fn ($v) => ['code' => $v->code, 'qr' => Qr::pngDataUri('OVYLY:V:'.$v->code_normalized), 'value' => $v->initial_value]);
         $html = view('panel.paper.sheet', ['series' => $series, 'vouchers' => $vouchers, 'company' => $this->company()])->render();
 
         return response(Pdf::render($html), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="blankiety-'.$series->id.'.pdf"']);

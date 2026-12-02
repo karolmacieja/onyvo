@@ -1,4 +1,4 @@
-// ORYVO App Individual (PWA): service worker, install hint, dynamic 60 s QR, Web Push, shop helpers.
+// OVYLY App Individual (PWA): service worker, install hint, dynamic 60 s QR, Web Push, shop helpers.
 (function () {
   const csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -23,11 +23,11 @@
 
   // Web Push
   const pushBtn = document.getElementById('pushBtn');
-  if (pushBtn && window.ORYVO.vapid && 'PushManager' in window && Notification.permission !== 'granted') {
+  if (pushBtn && window.OVYLY.vapid && 'PushManager' in window && Notification.permission !== 'granted') {
     pushBtn.hidden = false;
     pushBtn.addEventListener('click', async () => {
       const reg = await navigator.serviceWorker.ready;
-      const key = Uint8Array.from(atob(window.ORYVO.vapid.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const key = Uint8Array.from(atob(window.OVYLY.vapid.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
       await fetch('/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(sub) });
       pushBtn.hidden = true;

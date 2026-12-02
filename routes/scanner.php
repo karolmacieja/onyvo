@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Route;
 // skaner.{root}: waiter web app (PWA, full screen on a tablet / phone).
 
 Route::get('/manifest.webmanifest', fn () => response()->json([
-    'name' => 'ORYVO Skaner', 'short_name' => 'Skaner', 'start_url' => '/', 'display' => 'standalone',
+    'name' => 'OVYLY Skaner', 'short_name' => 'Skaner', 'start_url' => '/', 'display' => 'standalone',
     'background_color' => '#14232B', 'theme_color' => '#14232B',
-    'icons' => [['src' => '/icons/oryvo-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/icons/oryvo-512.png', 'sizes' => '512x512', 'type' => 'image/png']],
+    'icons' => [['src' => '/icons/ovyly-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/icons/ovyly-512.png', 'sizes' => '512x512', 'type' => 'image/png']],
 ])->header('Content-Type', 'application/manifest+json'));
 Route::get('/parowanie', [S::class, 'pairForm']);
 Route::post('/parowanie', [S::class, 'pair'])->middleware('throttle:pairing');

@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\ScannerApiController as S;
 use Illuminate\Support\Facades\Route;
 
 /*
- * ORYVO Core REST API v1 — api.{root}/v1/* and, same-origin for the PWA, {tenant-host}/api/v1/*.
+ * OVYLY Core REST API v1 — api.{root}/v1/* and, same-origin for the PWA, {tenant-host}/api/v1/*.
  * Tenant context: Host (PWA), X-Tenant-ID (white-label / native apps), or the paired device (scanner, POS).
  */
 
@@ -16,7 +16,7 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/health', fn () => ['ok' => true, 'time' => now()->toIso8601String()]);
     Route::post('/webhooks/payments/{gateway}', [P::class, 'paymentWebhook'])->whereNumber('gateway');
 
-    // Identity (global, works without a tenant too: shared ORYVO App).
+    // Identity (global, works without a tenant too: shared OVYLY App).
     Route::post('/auth/otp', [P::class, 'otpRequest'])->middleware('throttle:otp');
     Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp-verify');
     // Apple Wallet web service (webServiceURL = {api}/v1/wallet/apple)

@@ -16,7 +16,7 @@ class ScannerStaff
         $device = app('scannerDevice');
         $id = $request->session()->get('scanner_staff_id');
         $last = (int) $request->session()->get('scanner_staff_seen', 0);
-        $idle = (int) config('oryvo.scanner.staff_idle_minutes', 30) * 60;
+        $idle = (int) config('ovyly.scanner.staff_idle_minutes', 30) * 60;
         $role = $id ? LocationStaff::with('staffMember')->find($id) : null;
         if (! $role || $role->location_id !== $device->location_id || ! $role->active || time() - $last > $idle) {
             $request->session()->forget(['scanner_staff_id', 'scanner_staff_seen']);

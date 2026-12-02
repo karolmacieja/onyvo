@@ -40,7 +40,7 @@ final class Messenger
     public function sms(?Company $company, string $phone, string $text, string $kind): bool
     {
         try {
-            $this->sms->send($phone, $text, $company ? mb_substr($company->setting('sms_sender', 'ORYVO'), 0, 11) : null);
+            $this->sms->send($phone, $text, $company ? mb_substr($company->setting('sms_sender', 'OVYLY'), 0, 11) : null);
             $this->log($company, 'sms', $phone, $kind, 'SENT');
 
             return true;

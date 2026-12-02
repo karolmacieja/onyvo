@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * ORYVO Marketing automations (daily): WELCOME (new members), BIRTHDAY (gift on the birthday), REACTIVATION
+ * OVYLY Marketing automations (daily): WELCOME (new members), BIRTHDAY (gift on the birthday), REACTIVATION
  * (no visit for N days). Each customer is handled at most once per period / cooldown (`automation_runs`, unique).
  * Messages go only through channels the customer consented to for THIS company; an incentive (points, reward,
  * promo voucher) is only granted together with a message the customer actually receives, except birthday gifts,

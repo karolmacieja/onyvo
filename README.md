@@ -1,10 +1,10 @@
-# ORYVO — Customer Experience & Business Platform
+# OVYLY — Customer Experience & Business Platform
 
 *Every interaction creates value.*
 
 Multi-tenant SaaS dla sieci lokali (gastronomia, hotele, beauty, fitness, usługi): vouchery i karty podarunkowe,
 program lojalnościowy z PWA i Apple/Google Wallet, opinie Google, rezerwacje, CRM, kampanie, raporty i
-dwupoziomowy clearing. Zbudowany według specyfikacji „ORYVO — Specyfikacja platformy” i arkusza
+dwupoziomowy clearing. Zbudowany według specyfikacji „OVYLY — Specyfikacja platformy” i arkusza
 „Plan wdrożenia i macierz funkcji”.
 
 - Właściciel systemu: KAEM GROUP KAROL MACIEJA · Autor: Code and Reach Studio
@@ -15,11 +15,11 @@ dwupoziomowy clearing. Zbudowany według specyfikacji „ORYVO — Specyfikacja 
 
 | Host | Rola |
 | --- | --- |
-| `oryvo.pl` | strona ofertowa B2B, cennik, formularz demo |
-| `panel.oryvo.pl` | Panel Operatora (SuperAdmin) + ORYVO Business (Admin Sieci, Manager Lokalu) |
-| `skaner.oryvo.pl` | skaner kelnerski (parowanie urządzenia + PIN) |
-| `api.oryvo.pl/v1` | REST API ORYVO Core (PWA, skaner, POS, aplikacje natywne, white-label) |
-| `{siec}.oryvo.pl`, własne domeny | sklep z voucherami + aplikacja PWA gości danej sieci (`/api/v1` same-origin) |
+| `ovyly.pl` | strona ofertowa B2B, cennik, formularz demo |
+| `panel.ovyly.pl` | Panel Operatora (SuperAdmin) + OVYLY Business (Admin Sieci, Manager Lokalu) |
+| `skaner.ovyly.pl` | skaner kelnerski (parowanie urządzenia + PIN) |
+| `api.ovyly.pl/v1` | REST API OVYLY Core (PWA, skaner, POS, aplikacje natywne, white-label) |
+| `{siec}.ovyly.pl`, własne domeny | sklep z voucherami + aplikacja PWA gości danej sieci (`/api/v1` same-origin) |
 
 ## Szybki start (lokalnie)
 
@@ -31,7 +31,7 @@ composer install
 cp .env.example .env && php artisan key:generate
 ```
 
-Utwórz bazę MySQL/MariaDB `oryvo` (użytkownik/hasło w `.env`), następnie:
+Utwórz bazę MySQL/MariaDB `ovyly` (użytkownik/hasło w `.env`), następnie:
 
 ```bash
 php artisan migrate --seed
@@ -41,17 +41,17 @@ php artisan migrate --seed
 php artisan storage:link && php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Otwórz `http://oryvo.localhost:8000`, `http://panel.oryvo.localhost:8000`, `http://skaner.oryvo.localhost:8000`,
-`http://bistro.oryvo.localhost:8000` (Chrome/Firefox rozwiązują `*.localhost` same).
+Otwórz `http://ovyly.localhost:8000`, `http://panel.ovyly.localhost:8000`, `http://skaner.ovyly.localhost:8000`,
+`http://bistro.ovyly.localhost:8000` (Chrome/Firefox rozwiązują `*.localhost` same).
 
-Konta demo (hasło `Haslo12345!`): `operator@oryvo.pl` (SuperAdmin), `owner@bistro.demo` (właściciel),
+Konta demo (hasło `Haslo12345!`): `operator@ovyly.pl` (SuperAdmin), `owner@bistro.demo` (właściciel),
 `manager@bistro.demo` (manager Bistro Centrum), `owner@kawiarnia.demo`. PIN-y w skanerze (Bistro Centrum):
 kelner `2580`, manager `7391`. Kod parowania urządzenia generuje panel → Urządzenia. Kod OTP w trybie lokalnym
 jest pokazywany na ekranie logowania aplikacji gościa. Bramka płatnicza demo jest testowa (przycisk „Zapłać”).
 
 ## Testy
 
-Testy działają na MySQL/MariaDB (baza `oryvo_test`, triggery księgi, blokady wierszy):
+Testy działają na MySQL/MariaDB (baza `ovyly_test`, triggery księgi, blokady wierszy):
 
 ```bash
 php artisan test
@@ -63,5 +63,5 @@ php artisan test
 - `docs/deployment.md` — wdrożenie na SeoHost.pl / DirectAdmin (wildcard DNS/SSL, cron, domeny klientów)
 - `docs/api.md` — REST API v1
 - `docs/backlog-status.md` — status funkcji F-01…F-53 z arkusza wdrożenia
-- `mobile/README.md` — aplikacja natywna ORYVO App (4A) i aplikacje dedykowane (4B)
+- `mobile/README.md` — aplikacja natywna OVYLY App (4A) i aplikacje dedykowane (4B)
 - `CLAUDE.md` — konwencje dla dalszego rozwoju

@@ -32,7 +32,7 @@ class ReportMailAndWalletTest extends TestCase
     {
         Mail::fake();
         app(VoucherIssuer::class)->sellStationary($this->waiterCtx(), ['template_id' => $this->mpv->id, 'payment_method' => 'CASH', 'recipient_email' => 'x@example.com', 'idempotency_key' => 'r1']);
-        $panel = 'http://panel.'.config('oryvo.root_domain');
+        $panel = 'http://panel.'.config('ovyly.root_domain');
         $this->actingAs($this->owner, 'panel')->post($panel.'/raporty/sales/wysylka', ['frequency' => 'MONTHLY', 'format' => 'xlsx', 'email' => 'biuro@ksiegowa.pl'])->assertRedirect();
         $sub = ReportSubscription::sole();
         $this->actingAs($this->owner, 'panel')->get($panel.'/raporty')->assertSee('biuro@ksiegowa.pl');
@@ -62,25 +62,25 @@ class ReportMailAndWalletTest extends TestCase
 
     public function test_apple_wallet_web_service_and_balance_updates(): void
     {
-        config(['oryvo.apple_wallet.pass_type_id' => 'pass.pl.oryvo.loyalty']);
+        config(['ovyly.apple_wallet.pass_type_id' => 'pass.pl.ovyly.loyalty']);
         $dir = app(CustomerDirectory::class);
         $m = $dir->ensureMembership($dir->findOrCreate('600444555', null), $this->company);
         $pass = WalletPass::create(['company_id' => $this->company->id, 'user_id' => $m->user_id, 'platform' => 'apple', 'kind' => 'loyalty', 'subject_id' => $m->id,
             'serial' => 'SER-1', 'auth_token' => 'secret-token', 'last_updated_at' => now()->subDay()]);
-        $api = 'http://api.'.config('oryvo.root_domain').'/v1/wallet/apple/v1';
+        $api = 'http://api.'.config('ovyly.root_domain').'/v1/wallet/apple/v1';
 
-        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty/SER-1', ['pushToken' => 'apns-1'])->assertStatus(401);
-        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty/SER-1', ['pushToken' => 'apns-1'], ['Authorization' => 'ApplePass secret-token'])->assertStatus(201);
-        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty/SER-1', ['pushToken' => 'apns-1'], ['Authorization' => 'ApplePass secret-token'])->assertStatus(200);
+        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty/SER-1', ['pushToken' => 'apns-1'])->assertStatus(401);
+        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty/SER-1', ['pushToken' => 'apns-1'], ['Authorization' => 'ApplePass secret-token'])->assertStatus(201);
+        $this->postJson($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty/SER-1', ['pushToken' => 'apns-1'], ['Authorization' => 'ApplePass secret-token'])->assertStatus(200);
         $since = now()->getTimestamp();
-        $this->get($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty?passesUpdatedSince='.$since)->assertStatus(204);
+        $this->get($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty?passesUpdatedSince='.$since)->assertStatus(204);
 
         $this->travel(5)->seconds();
         app(LoyaltyService::class)->earn($this->waiterCtx(), '600444555', 5000, null, 'w1');
         $this->assertTrue($pass->fresh()->last_updated_at->getTimestamp() > $since, 'balance change marks the pass as updated');
-        $this->get($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty?passesUpdatedSince='.$since)->assertOk()->assertJsonPath('serialNumbers.0', 'SER-1');
+        $this->get($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty?passesUpdatedSince='.$since)->assertOk()->assertJsonPath('serialNumbers.0', 'SER-1');
 
-        $this->deleteJson($api.'/devices/DEV1/registrations/pass.pl.oryvo.loyalty/SER-1', [], ['Authorization' => 'ApplePass secret-token'])->assertOk();
+        $this->deleteJson($api.'/devices/DEV1/registrations/pass.pl.ovyly.loyalty/SER-1', [], ['Authorization' => 'ApplePass secret-token'])->assertOk();
         $this->assertSame(0, WalletRegistration::count());
     }
 }

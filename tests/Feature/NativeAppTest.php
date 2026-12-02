@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\Support\Fixtures;
 use Tests\TestCase;
 
-/** Stage 4A (shared ORYVO App) and 4B (dedicated white-label apps). */
+/** Stage 4A (shared OVYLY App) and 4B (dedicated white-label apps). */
 class NativeAppTest extends TestCase
 {
     use Fixtures;
@@ -20,7 +20,7 @@ class NativeAppTest extends TestCase
 
     private function api(string $p): string
     {
-        return 'http://api.'.config('oryvo.root_domain').'/v1'.$p;
+        return 'http://api.'.config('ovyly.root_domain').'/v1'.$p;
     }
 
     private function token(string $phone): string
@@ -35,7 +35,7 @@ class NativeAppTest extends TestCase
     {
         $this->makeTenant('bistro');
         $this->makeTenant('ukryta');
-        $this->company->update(['in_oryvo_app' => false]);
+        $this->company->update(['in_ovyly_app' => false]);
         $list = $this->getJson($this->api('/discover'))->assertOk()->json();
         $this->assertSame(['bistro'], array_column($list, 'slug'));
         $this->getJson($this->api('/companies/bistro'))->assertOk()->assertJsonStructure(['tenant_id', 'locations', 'rewards', 'colors']);
@@ -57,7 +57,7 @@ class NativeAppTest extends TestCase
         $bistro = $this->company;
         $this->makeTenant('kawa');
         $kawa = $this->company;
-        $kawa->update(['in_oryvo_app' => false]);
+        $kawa->update(['in_ovyly_app' => false]);
         $t = $this->token('600222444');
         $auth = ['Authorization' => 'Bearer '.$t];
         $this->postJson($this->api('/me/push-tokens'), ['token' => 'bad', 'platform' => 'ios'], $auth)->assertStatus(422);
@@ -83,12 +83,12 @@ class NativeAppTest extends TestCase
     public function test_venue_qr_landing_and_app_links(): void
     {
         $this->makeTenant();
-        config(['oryvo.app.ios_app_id' => 'TEAM.pl.oryvo.app', 'oryvo.app.android_sha256' => 'AA:BB']);
-        $root = 'http://'.config('oryvo.root_domain');
-        $this->get($root.'/c/bistro?l='.$this->loc1->id)->assertOk()->assertSee('oryvo://c/bistro?l='.$this->loc1->id, false);
+        config(['ovyly.app.ios_app_id' => 'TEAM.pl.ovyly.app', 'ovyly.app.android_sha256' => 'AA:BB']);
+        $root = 'http://'.config('ovyly.root_domain');
+        $this->get($root.'/c/bistro?l='.$this->loc1->id)->assertOk()->assertSee('ovyly://c/bistro?l='.$this->loc1->id, false);
         $this->get($root.'/c/nieznana')->assertNotFound();
-        $this->getJson($root.'/.well-known/apple-app-site-association')->assertJsonPath('applinks.details.0.appIDs.0', 'TEAM.pl.oryvo.app');
-        $this->getJson($root.'/.well-known/assetlinks.json')->assertJsonPath('0.target.package_name', 'pl.oryvo.app');
-        $this->getJson($this->api('/config'), ['X-Tenant-ID' => $this->company->uuid])->assertJsonStructure(['apps' => ['oryvo_app', 'dedicated']]);
+        $this->getJson($root.'/.well-known/apple-app-site-association')->assertJsonPath('applinks.details.0.appIDs.0', 'TEAM.pl.ovyly.app');
+        $this->getJson($root.'/.well-known/assetlinks.json')->assertJsonPath('0.target.package_name', 'pl.ovyly.app');
+        $this->getJson($this->api('/config'), ['X-Tenant-ID' => $this->company->uuid])->assertJsonStructure(['apps' => ['ovyly_app', 'dedicated']]);
     }
 }

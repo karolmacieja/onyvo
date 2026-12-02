@@ -15,7 +15,7 @@ class ScannerDevice
 
     public function handle(Request $request, Closure $next): Response
     {
-        $device = $this->devices->resolveToken($request->cookie(config('oryvo.scanner.device_cookie')));
+        $device = $this->devices->resolveToken($request->cookie(config('ovyly.scanner.device_cookie')));
         if (! $device) {
             return redirect('/parowanie');
         }

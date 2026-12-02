@@ -2,7 +2,7 @@
 @section('title', 'Bramki płatnicze')
 @section('content')
 <h1>Bramki płatnicze sklepu WWW</h1>
-<p class="muted">Każda sieć podpina <strong>własną</strong> bramkę (Przelewy24, Tpay, PayU, Stripe). Wpłaty trafiają bezpośrednio na konto wybranej spółki — operator ORYVO nie pośredniczy w przepływie środków (brak ryzyka PSD2/KNF).</p>
+<p class="muted">Każda sieć podpina <strong>własną</strong> bramkę (Przelewy24, Tpay, PayU, Stripe). Wpłaty trafiają bezpośrednio na konto wybranej spółki — operator OVYLY nie pośredniczy w przepływie środków (brak ryzyka PSD2/KNF).</p>
 <div class="card table-wrap"><table class="t"><thead><tr><th>Dostawca</th><th>Spółka</th><th>Tryb</th><th>Status</th><th>Adres powiadomień (webhook)</th></tr></thead><tbody>
 @forelse ($gateways as $g)<tr><td>{{ $providers[$g->provider] ?? $g->provider }}</td><td>{{ $g->legalEntity->name }}</td><td>{{ $g->sandbox ? 'testowy' : 'produkcyjny' }}</td><td>{!! $g->active ? '<span class="badge ok">aktywna</span>' : '<span class="badge">nieaktywna</span>' !!}</td><td class="mono"><small>{{ $webhookBase.$g->id }}</small></td></tr>
 @empty <tr><td colspan="5" class="muted">Brak bramki — sklep WWW nie przyjmie zamówień.</td></tr> @endforelse</tbody></table></div>

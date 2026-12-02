@@ -1,19 +1,19 @@
 # CLAUDE.md
 
-ORYVO: multi-tenant SaaS (vouchers, loyalty, Google reviews, bookings, CRM, marketing) for networks of venues.
+OVYLY: multi-tenant SaaS (vouchers, loyalty, Google reviews, bookings, CRM, marketing) for networks of venues.
 Product docs: `README.md`, `docs/architecture.md`, `docs/deployment.md`, `docs/api.md`, `docs/backlog-status.md`.
 Keep this file and `docs/backlog-status.md` up to date when architecture, conventions or scope change.
 
 ## Stack
 - PHP 8.3, Laravel 13, MySQL/MariaDB InnoDB (required: ledger triggers, `SELECT ... FOR UPDATE`).
-- Blade + plain CSS (`public/css/oryvo.css`) + small vanilla JS (`public/js/*.js`). No build step (shared hosting).
+- Blade + plain CSS (`public/css/ovyly.css`) + small vanilla JS (`public/js/*.js`). No build step (shared hosting).
 - dompdf (PDF, DejaVu fonts for Polish), openspout (XLSX), chillerlan/php-qrcode, Sanctum (customer API tokens),
   minishlink/web-push.
 
 ## Commands
 ```bash
 php artisan migrate:fresh --seed   # demo data (see README)
-php artisan test                   # MariaDB database oryvo_test (phpunit.xml)
+php artisan test                   # MariaDB database ovyly_test (phpunit.xml)
 vendor/bin/pint                    # formatting
 php artisan schedule:run           # cron every minute in production (see routes/console.php)
 cd mobile && npm run typecheck     # native app
@@ -23,7 +23,7 @@ cd mobile && npm run typecheck     # native app
 - `api.{root}/v1` → `routes/api.php`; `panel.{root}` → `routes/panel.php`; `skaner.{root}` → `routes/scanner.php`;
   `{root}` → `routes/marketing.php`; any other host → tenant (`ResolveTenant`: `{slug}.{root}` or ACTIVE `Domain`)
   with `routes/tenant.php` and the same API under `/api/v1`.
-- Domain groups are registered before the catch-all tenant group. Reserved slugs: `config/oryvo.php`.
+- Domain groups are registered before the catch-all tenant group. Reserved slugs: `config/ovyly.php`.
 - Links between hosts: `App\Support\Hosts::url(Hosts::panel(), '/path')`.
 
 ## Roadmap
@@ -52,7 +52,7 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
 - Scanner rules: waiter void within 15 min, then manager PIN; receipt number mandatory and validated
   (`ReceiptValidator`); waiter never asks "gift or for you" — only optional `assign_to`.
 - External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
-  refused in production unless `ORYVO_ALLOW_MOCKS=true`.
+  refused in production unless `OVYLY_ALLOW_MOCKS=true`.
 - UI text is Polish; code, identifiers and comments in English.
 - Blade gotcha: a directive glued to a word (`zł@endif`) is not parsed — always put a space before `@`.
 
@@ -68,6 +68,6 @@ app/Reports               report framework (3 audiences) + exporter (print/PDF/X
 app/Panel/Crud            declarative CRUD resources for simple panel screens
 app/Http/Controllers      Panel, Operator, Scanner, Tenant, Api, Marketing
 resources/views           layouts, panel, operator, scanner, tenant, marketing, reports, vouchers (design), documents, mail
-mobile/                   Expo / React Native app: shared ORYVO App (4A) + white-label builds (4B) via app.config.ts env / eas.json
+mobile/                   Expo / React Native app: shared OVYLY App (4A) + white-label builds (4B) via app.config.ts env / eas.json
 tests/Feature             engine, loyalty, shop/import, API, smoke (all pages); tests/Support/Fixtures.php
 ```

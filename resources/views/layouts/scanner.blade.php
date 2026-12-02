@@ -1,8 +1,8 @@
-@extends('layouts.base', ['titleSuffix' => 'Skaner ORYVO'])
+@extends('layouts.base', ['titleSuffix' => 'Skaner OVYLY'])
 @push('head')<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14232B">@endpush
 @section('body')
 <header class="app-header">
-    <a href="/"><strong>ORYVO<span style="color:var(--mint)">.</span></strong> <small>Skaner</small></a>
+    <a href="/"><strong>OVYLY<span style="color:var(--mint)">.</span></strong> <small>Skaner</small></a>
     @isset($device)<div style="text-align:right;font-size:.82rem">{{ $device->location->name }}@isset($staffRole)<br>{{ $staffRole->staffMember->name }} · {{ $staffRole->isManager() ? 'Manager' : 'Kelner' }}@endisset</div>@endisset
 </header>
 <div class="scanner">

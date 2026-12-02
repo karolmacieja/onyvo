@@ -6,7 +6,7 @@ import { config, isWhiteLabel } from '../src/config';
 import { useSession } from '../src/session';
 import { Button, Card, ErrorText, Field, H1, Muted, s } from '../src/ui';
 
-/** Passwordless login (OTP by SMS or e-mail). One ORYVO identity: existing phone = all cards already visited. */
+/** Passwordless login (OTP by SMS or e-mail). One OVYLY identity: existing phone = all cards already visited. */
 export default function Login() {
   const { signIn } = useSession();
   const [identifier, setIdentifier] = useState('');
@@ -23,7 +23,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={s.content}>
-        <H1>{isWhiteLabel ? 'Witaj!' : 'ORYVO'}</H1>
+        <H1>{isWhiteLabel ? 'Witaj!' : 'OVYLY'}</H1>
         <Muted>{isWhiteLabel ? 'Zaloguj się, aby zbierać punkty i mieć vouchery zawsze przy sobie.' : 'Jedno konto — karty i vouchery ze wszystkich odwiedzonych lokali.'}</Muted>
         <Card style={{ marginTop: 16 }}>
           {step === 'id' ? (

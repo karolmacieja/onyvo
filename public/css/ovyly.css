@@ -1,4 +1,4 @@
-/* ORYVO design tokens: Navy #14232B, Mint #45D6AF, Light #E9F3EE, White #FFFFFF, Grey #77858C */
+/* OVYLY design tokens: Navy #14232B, Mint #45D6AF, Light #E9F3EE, White #FFFFFF, Grey #77858C */
 :root {
   --navy: #14232B; --mint: #45D6AF; --light: #E9F3EE; --white: #FFFFFF; --grey: #77858C;
   --primary: var(--navy); --accent: var(--mint);

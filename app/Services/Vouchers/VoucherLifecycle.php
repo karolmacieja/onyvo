@@ -31,7 +31,7 @@ final class VoucherLifecycle
             throw DomainException::make('refund.used', 'Zwrot możliwy tylko dla niewykorzystanego vouchera (pełne saldo, brak realizacji).');
         }
         $issue = $voucher->transactions()->whereIn('type', ['ISSUE'])->first();
-        $days = (int) config('oryvo.vouchers.refund_days', 14);
+        $days = (int) config('ovyly.vouchers.refund_days', 14);
         if ($voucher->channel === Voucher::CHANNEL_ONLINE && $issue && $issue->created_at->lt(now()->subDays($days)) && ! $ctx->panelUser?->isCompanyAdmin()) {
             throw DomainException::make('refund.too_late', "Minął {$days}-dniowy termin odstąpienia. Zwrot może wykonać administrator sieci.");
         }

@@ -2,7 +2,7 @@
 @section('title', 'Operator')
 @php use App\Support\Money; $pct = fn ($v) => $v === null ? '—' : number_format($v, 1, ',', ' ').' %'; @endphp
 @section('content')
-<h1>Panel Operatora ORYVO</h1>
+<h1>Panel Operatora OVYLY</h1>
 <h2>8 kluczowych wskaźników</h2>
 <div class="grid grid-4">
     <div class="stat"><div class="label">Aktywne firmy</div><div class="value">{{ $kpi['active_companies'] }}</div></div>

@@ -43,30 +43,30 @@ class MarketingController extends Controller
     {
         $company = Company::where('slug', $slug)->whereIn('status', ['ACTIVE', 'TRIAL'])->firstOrFail();
         $location = $request->integer('l') ?: null;
-        $scheme = config('oryvo.app.scheme');
+        $scheme = config('ovyly.app.scheme');
 
         return view('marketing.app-link', [
             'company' => $company,
             'deepLink' => $scheme.'://c/'.$company->slug.($location ? '?l='.$location : ''),
             'pwa' => Hosts::url(Hosts::tenant($company->slug), $location ? '/?l='.$location : '/'),
-            'stores' => $company->in_oryvo_app ? ['ios' => config('oryvo.app.app_store_url'), 'android' => config('oryvo.app.play_store_url')] : [],
+            'stores' => $company->in_ovyly_app ? ['ios' => config('ovyly.app.app_store_url'), 'android' => config('ovyly.app.play_store_url')] : [],
             'dedicated' => ['ios' => $company->setting('enterprise_app.app_store_url'), 'android' => $company->setting('enterprise_app.play_url')],
         ]);
     }
 
     public function appleAssociation()
     {
-        $appId = config('oryvo.app.ios_app_id');
+        $appId = config('ovyly.app.ios_app_id');
 
         return response()->json(['applinks' => ['apps' => [], 'details' => $appId ? [['appIDs' => [$appId], 'components' => [['/' => '/c/*']]]] : []]]);
     }
 
     public function assetLinks()
     {
-        $sha = config('oryvo.app.android_sha256');
+        $sha = config('ovyly.app.android_sha256');
 
         return response()->json($sha ? [['relation' => ['delegate_permission/common.handle_all_urls'],
-            'target' => ['namespace' => 'android_app', 'package_name' => config('oryvo.app.android_package'), 'sha256_cert_fingerprints' => [$sha]]]] : []);
+            'target' => ['namespace' => 'android_app', 'package_name' => config('ovyly.app.android_package'), 'sha256_cert_fingerprints' => [$sha]]]] : []);
     }
 
     public function privacy()

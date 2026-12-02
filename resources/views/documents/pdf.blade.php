@@ -30,5 +30,5 @@
     <p class="muted">Korekta / zwrot vouchera (odstąpienie od umowy).</p>
 @endif
 @if ($doc->external_id)<p class="muted">Dokument w systemie fakturowym: {{ $doc->external_provider }} #{{ $doc->external_id }} · KSeF: {{ $doc->ksef_status }}</p>@endif
-<p class="muted">Wygenerowano w ORYVO · {{ now()->format('d.m.Y H:i') }}</p>
+<p class="muted">Wygenerowano w OVYLY · {{ now()->format('d.m.Y H:i') }}</p>
 </body></html>

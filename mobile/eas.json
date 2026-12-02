@@ -4,10 +4,10 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "ORYVO_API_URL": "http://api.oryvo.localhost:8000/v1", "ORYVO_ROOT_DOMAIN": "oryvo.localhost" }
+      "env": { "OVYLY_API_URL": "http://api.ovyly.localhost:8000/v1", "OVYLY_ROOT_DOMAIN": "ovyly.localhost" }
     },
-    "oryvo": {
-      "env": { "APP_NAME": "ORYVO", "IOS_BUNDLE_ID": "pl.oryvo.app", "ANDROID_PACKAGE": "pl.oryvo.app" }
+    "ovyly": {
+      "env": { "APP_NAME": "OVYLY", "IOS_BUNDLE_ID": "pl.ovyly.app", "ANDROID_PACKAGE": "pl.ovyly.app" }
     },
     "whitelabel-bistro": {
       "env": {
@@ -16,11 +16,11 @@
         "APP_SCHEME": "bistroclub",
         "IOS_BUNDLE_ID": "pl.bistrodemo.club",
         "ANDROID_PACKAGE": "pl.bistrodemo.club",
-        "ORYVO_TENANT_ID": "<uuid sieci z panelu operatora>",
+        "OVYLY_TENANT_ID": "<uuid sieci z panelu operatora>",
         "PRIMARY_COLOR": "#14232B",
         "ACCENT_COLOR": "#45D6AF"
       }
     }
   },
-  "submit": { "oryvo": {}, "whitelabel-bistro": {} }
+  "submit": { "ovyly": {}, "whitelabel-bistro": {} }
 }

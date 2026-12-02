@@ -6,7 +6,7 @@ import { useSession } from '../../src/session';
 import { ErrorText, Loading, s } from '../../src/ui';
 
 /**
- * Deep link / universal link target (oryvo://c/{slug}, https://{root}/c/{slug}): pins the interface to the network
+ * Deep link / universal link target (ovyly://c/{slug}, https://{root}/c/{slug}): pins the interface to the network
  * whose QR was scanned ("tylko wypróbowana sieć"); the user can switch to the full catalog in settings.
  */
 export default function CompanyLink() {

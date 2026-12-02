@@ -13,13 +13,13 @@ final class FakturowniaProvider implements InvoicingProvider
 {
     public function issue(AccountingDocument $doc): array
     {
-        $domain = config('oryvo.fakturownia.domain');
+        $domain = config('ovyly.fakturownia.domain');
         $res = Http::timeout(20)->post("https://{$domain}.fakturownia.pl/invoices.json", [
-            'api_token' => config('oryvo.fakturownia.token'),
+            'api_token' => config('ovyly.fakturownia.token'),
             'gov_save_and_send' => true,
             'invoice' => [
                 'kind' => $doc->type === AccountingDocument::CORRECTION ? 'correction' : 'vat',
-                'oid' => 'oryvo-'.$doc->id,
+                'oid' => 'ovyly-'.$doc->id,
                 'status' => 'paid',
                 'seller_name' => $doc->legalEntity->name,
                 'seller_tax_no' => $doc->legalEntity->nip,

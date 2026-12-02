@@ -125,7 +125,7 @@ final class VoucherRedeemer
         if (trim($reason) === '') {
             throw DomainException::make('void.reason_required', 'Podaj powód storna.');
         }
-        $waiterWindow = (int) config('oryvo.vouchers.waiter_void_minutes', 15);
+        $waiterWindow = (int) config('ovyly.vouchers.waiter_void_minutes', 15);
         $isPromo = $original->is_promo;
         if (! $ctx->isManager()) {
             if ($isPromo) {

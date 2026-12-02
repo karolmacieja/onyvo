@@ -230,7 +230,7 @@ final class LoyaltyService
         if ($tx->type !== 'EARN') {
             throw DomainException::make('void.invalid', 'Storno dotyczy tylko naliczenia punktów.');
         }
-        if (! $ctx->isManager() && $tx->created_at->lt(now()->subMinutes((int) config('oryvo.vouchers.waiter_void_minutes', 15)))) {
+        if (! $ctx->isManager() && $tx->created_at->lt(now()->subMinutes((int) config('ovyly.vouchers.waiter_void_minutes', 15)))) {
             throw DomainException::make('auth.manager_required', 'Storno po 15 minutach wymaga PIN-u managera.', 403);
         }
         if (LoyaltyTransaction::where('related_transaction_id', $tx->id)->exists()) {

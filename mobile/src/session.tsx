@@ -20,7 +20,7 @@ type Session = {
 };
 
 const Ctx = createContext<Session | null>(null);
-const PREFS = 'oryvo.prefs';
+const PREFS = 'ovyly.prefs';
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);

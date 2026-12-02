@@ -38,11 +38,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->pricing();
-        PanelUser::updateOrCreate(['email' => 'operator@oryvo.pl'], ['name' => 'Operator ORYVO', 'password' => 'Haslo12345!', 'role' => PanelUser::SUPERADMIN]);
+        PanelUser::updateOrCreate(['email' => 'operator@ovyly.pl'], ['name' => 'Operator OVYLY', 'password' => 'Haslo12345!', 'role' => PanelUser::SUPERADMIN]);
         $company = $this->bistro();
         $this->kawiarnia();
-        $this->command?->info('Demo: panel operator@oryvo.pl / owner@bistro.demo, hasło Haslo12345!; skaner PIN 2580 (kelner), 7391 (manager).');
-        $this->command?->info('Sieć: '.$company->slug.'.'.config('oryvo.root_domain'));
+        $this->command?->info('Demo: panel operator@ovyly.pl / owner@bistro.demo, hasło Haslo12345!; skaner PIN 2580 (kelner), 7391 (manager).');
+        $this->command?->info('Sieć: '.$company->slug.'.'.config('ovyly.root_domain'));
     }
 
     private function pricing(): void
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             ['vouchers-only', 'Same Vouchery', 'Pełny moduł voucherów + opinie Google', ['vouchers', 'payments', 'reviews', 'analytics'], 19900, 0, 300, 1],
             ['loyalty-only', 'Sama Lojalność', 'Program lojalnościowy z PWA i Wallet + opinie Google', ['rewards', 'reviews', 'analytics'], 19900, 10, 300, 2],
             ['full', 'Pakiet Pełny', 'Vouchery + Lojalność + CRM + Marketing + opinie Google', ['vouchers', 'rewards', 'payments', 'reviews', 'analytics', 'crm', 'marketing'], 34900, 8, 500, 3],
-            ['custom', 'Własny pakiet', 'Kompozytor: dowolne moduły ORYVO', [], 0, 10, 300, 4],
+            ['custom', 'Własny pakiet', 'Kompozytor: dowolne moduły OVYLY', [], 0, 10, 300, 4],
         ];
         foreach ($plans as [$slug, $name, $desc, $modules, $base, $perUser, $included, $pos]) {
             Plan::updateOrCreate(['slug' => $slug], ['name' => $name, 'description' => $desc, 'modules' => array_values(array_unique(array_merge($modules, Module::standard()))),
@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
         }
         foreach ([
             [Addon::CUSTOM_DOMAIN, 'Własna domena klienta', 4900, 0],
-            [Addon::ORYVO_APP, 'Promocja we wspólnej ORYVO App', 0, 0],
+            [Addon::OVYLY_APP, 'Promocja we wspólnej OVYLY App', 0, 0],
             [Addon::ENTERPRISE_APP, 'Dedykowana aplikacja white-label (Enterprise)', 99900, 999900],
         ] as [$slug, $name, $monthly, $setup]) {
             Addon::updateOrCreate(['slug' => $slug], ['name' => $name, 'monthly_fee' => $monthly, 'setup_fee' => $setup]);

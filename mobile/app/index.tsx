@@ -3,7 +3,7 @@ import { config, isWhiteLabel } from '../src/config';
 import { useSession } from '../src/session';
 import { Loading } from '../src/ui';
 
-/** Entry: login, then the dedicated company (white-label) or the multi-company wallet (shared ORYVO App). */
+/** Entry: login, then the dedicated company (white-label) or the multi-company wallet (shared OVYLY App). */
 export default function Index() {
   const { ready, me, pinned } = useSession();
   if (!ready) return <Loading />;

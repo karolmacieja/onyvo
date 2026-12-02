@@ -11,7 +11,7 @@ final class GooglePlacesProvider implements PlacesProvider
     public function rating(string $placeId): ?array
     {
         $res = Http::withHeaders([
-            'X-Goog-Api-Key' => (string) config('oryvo.google_places_key'),
+            'X-Goog-Api-Key' => (string) config('ovyly.google_places_key'),
             'X-Goog-FieldMask' => 'rating,userRatingCount',
         ])->timeout(15)->get('https://places.googleapis.com/v1/places/'.urlencode($placeId));
         IntegrationLog::create(['integration' => 'google', 'direction' => 'out', 'event' => 'places.rating', 'success' => $res->successful(), 'http_status' => $res->status()]);

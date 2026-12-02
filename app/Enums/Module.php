@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The nine ORYVO modules plus switchable submodules (feature flags).
+ * The nine OVYLY modules plus switchable submodules (feature flags).
  * Level 1 (SuperAdmin) entitles modules; level 2 (company admin) switches modules/submodules off and on.
  */
 enum Module: string

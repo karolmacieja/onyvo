@@ -19,7 +19,7 @@ final class ReceiptValidator
         if ($n === '') {
             return false;
         }
-        if (in_array($n, config('oryvo.vouchers.blocked_receipts', []), true)) {
+        if (in_array($n, config('ovyly.vouchers.blocked_receipts', []), true)) {
             return false;
         }
         // Same digit repeated (0000, 99999...) or a plain ascending run (1234, 123456) is never a real receipt.

@@ -5,7 +5,7 @@ import { api, money, WalletEntry } from '../src/api';
 import { useSession } from '../src/session';
 import { Button, Card, Muted, s } from '../src/ui';
 
-/** Consolidated wallet of the shared ORYVO App: one card per company the customer visited. */
+/** Consolidated wallet of the shared OVYLY App: one card per company the customer visited. */
 export default function Wallet() {
   const { visibility } = useSession();
   const [items, setItems] = useState<WalletEntry[] | null>(null);
@@ -25,7 +25,7 @@ export default function Wallet() {
         <Button title="Skanuj lokal" kind="ghost" style={{ flex: 1 }} onPress={() => router.push('/scan')} />
       </View>
       {items?.length === 0 && (
-        <Card><Text style={s.h2}>Pusty portfel</Text><Muted>Pokaż swój kod QR przy kasie w dowolnym lokalu korzystającym z ORYVO albo zeskanuj kod na stoliku.</Muted></Card>
+        <Card><Text style={s.h2}>Pusty portfel</Text><Muted>Pokaż swój kod QR przy kasie w dowolnym lokalu korzystającym z OVYLY albo zeskanuj kod na stoliku.</Muted></Card>
       )}
       {items?.map((w) => (
         <Pressable key={w.company.tenant_id} onPress={() => router.push({ pathname: '/company/[id]', params: { id: w.company.tenant_id } })}>

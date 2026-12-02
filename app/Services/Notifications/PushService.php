@@ -30,14 +30,14 @@ final class PushService
     }
 
     /**
-     * Native tokens that may receive this company's messages: its own white-label app, or the shared ORYVO App
+     * Native tokens that may receive this company's messages: its own white-label app, or the shared OVYLY App
      * when the company is present there.
      */
     public function nativeTokens(int $userId, Company $company)
     {
         return NativePushToken::where('user_id', $userId)->where(function ($q) use ($company) {
             $q->where('company_id', $company->id);
-            if ($company->in_oryvo_app) {
+            if ($company->in_ovyly_app) {
                 $q->orWhereNull('company_id');
             }
         });
@@ -48,7 +48,7 @@ final class PushService
         return NativePushToken::updateOrCreate(['token' => $token], ['user_id' => $userId, 'company_id' => $company?->id, 'platform' => $platform, 'last_used_at' => now()]);
     }
 
-    /** Web Push (PWA) + native push (Expo: shared ORYVO App and white-label apps). */
+    /** Web Push (PWA) + native push (Expo: shared OVYLY App and white-label apps). */
     public function send(int $userId, Company $company, string $title, string $body, string $url, string $kind): int
     {
         return $this->sendWeb($userId, $company, $title, $body, $url, $kind) + $this->sendNative($userId, $company, $title, $body, $url, $kind);
@@ -63,7 +63,7 @@ final class PushService
         $messages = $tokens->map(fn ($t) => ['to' => $t->token, 'title' => $title, 'body' => $body, 'sound' => 'default',
             'data' => ['url' => $url, 'tenant_id' => $company->uuid, 'kind' => $kind]])->values()->all();
         $http = Http::acceptJson()->timeout(15);
-        if ($token = config('oryvo.expo_access_token')) {
+        if ($token = config('ovyly.expo_access_token')) {
             $http = $http->withToken($token);
         }
         $sent = 0;
@@ -91,7 +91,7 @@ final class PushService
         if ($subs->isEmpty()) {
             return 0;
         }
-        if (! config('oryvo.vapid.public') || ! config('oryvo.vapid.private')) {
+        if (! config('ovyly.vapid.public') || ! config('ovyly.vapid.private')) {
             foreach ($subs as $s) {
                 MessageLog::create(['company_id' => $company->id, 'channel' => 'push', 'recipient' => 'user:'.$userId, 'kind' => $kind, 'status' => 'SENT', 'error' => 'mock (no VAPID keys)']);
             }
@@ -99,9 +99,9 @@ final class PushService
             return $subs->count();
         }
         $push = new WebPush(['VAPID' => [
-            'subject' => config('oryvo.vapid.subject'),
-            'publicKey' => config('oryvo.vapid.public'),
-            'privateKey' => config('oryvo.vapid.private'),
+            'subject' => config('ovyly.vapid.subject'),
+            'publicKey' => config('ovyly.vapid.public'),
+            'privateKey' => config('ovyly.vapid.private'),
         ]]);
         $payload = json_encode(['title' => $title, 'body' => $body, 'url' => $url]);
         foreach ($subs as $s) {

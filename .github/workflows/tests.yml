@@ -8,9 +8,9 @@ jobs:
         image: mariadb:10.11
         env:
           MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: oryvo_test
-          MARIADB_USER: oryvo
-          MARIADB_PASSWORD: oryvo
+          MARIADB_DATABASE: ovyly_test
+          MARIADB_USER: ovyly
+          MARIADB_PASSWORD: ovyly
         ports: ['3306:3306']
         options: --health-cmd="healthcheck.sh --connect" --health-interval=5s --health-retries=20
     steps:

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'ORYVO') · {{ $titleSuffix ?? 'ORYVO' }}</title>
-    <link rel="stylesheet" href="/css/oryvo.css?v=1">
+    <title>@yield('title', 'OVYLY') · {{ $titleSuffix ?? 'OVYLY' }}</title>
+    <link rel="stylesheet" href="/css/ovyly.css?v=1">
     @stack('head')
 </head>
 <body>

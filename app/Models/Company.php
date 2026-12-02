@@ -19,7 +19,7 @@ class Company extends Model
             'pricing' => 'array',
             'branding' => 'array',
             'settings' => 'array',
-            'in_oryvo_app' => 'boolean',
+            'in_ovyly_app' => 'boolean',
             'trial_ends_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
@@ -30,7 +30,7 @@ class Company extends Model
         static::creating(function (self $c) {
             $c->uuid ??= (string) Str::uuid();
             $c->entitled_modules ??= [];
-            $c->in_oryvo_app ??= true;
+            $c->in_ovyly_app ??= true;
         });
     }
 

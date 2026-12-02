@@ -2,7 +2,7 @@
 @section('title', 'Abonament')
 @php use App\Support\Money; @endphp
 @section('content')
-<h1>Abonament ORYVO</h1>
+<h1>Abonament OVYLY</h1>
 <p class="muted">Cena = opłata podstawowa (pakiet lub suma modułów) + składnik za aktywnych użytkowników (aktywność w ostatnich 30 dniach) + dodatki − rabat.</p>
 <div class="grid grid-3">
     <div class="stat"><div class="label">Bieżąca opłata miesięczna (netto)</div><div class="value">{{ Money::format($quote['total']) }}</div></div>

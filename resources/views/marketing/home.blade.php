@@ -4,7 +4,7 @@
 @section('hero')
 <section class="hero"><div class="container">
     <h1>Vouchery, lojalność i opinie dla sieci lokali — w jednej platformie.</h1>
-    <p>ORYVO łączy przedsiębiorców z klientami: sprzedaż i realizacja voucherów (online, papierowych i w lokalu) z kontrolą kodów, program lojalnościowy z aplikacją PWA i Apple/Google Wallet, opinie w Google oraz automatyczny clearing między lokalami i spółkami.</p>
+    <p>OVYLY łączy przedsiębiorców z klientami: sprzedaż i realizacja voucherów (online, papierowych i w lokalu) z kontrolą kodów, program lojalnościowy z aplikacją PWA i Apple/Google Wallet, opinie w Google oraz automatyczny clearing między lokalami i spółkami.</p>
     <div class="row"><a class="btn accent big" href="/demo">Umów prezentację</a><a class="btn big ghost" style="color:#fff;border-color:#3A5260" href="/cennik">Zobacz pakiety</a></div>
     <p style="margin-top:24px;color:#7FA095">Every interaction creates value.</p>
 </div></section>

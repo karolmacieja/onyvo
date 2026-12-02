@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         using: function () {
             // Host-based routing (see docs/architecture.md). Domain groups are registered before the
             // catch-all tenant group, so platform hosts always win.
-            $root = config('oryvo.root_domain');
+            $root = config('ovyly.root_domain');
 
             Route::middleware('api')->domain('api.'.$root)->prefix('v1')->group(base_path('routes/api.php'));
             Route::middleware('web')->domain('panel.'.$root)->group(base_path('routes/panel.php'));

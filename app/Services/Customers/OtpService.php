@@ -28,9 +28,9 @@ final class OtpService
             'channel' => $channel,
             'identifier' => $identifier,
             'code_hash' => Hash::make($code),
-            'expires_at' => now()->addMinutes((int) config('oryvo.otp.ttl_minutes', 10)),
+            'expires_at' => now()->addMinutes((int) config('ovyly.otp.ttl_minutes', 10)),
         ]);
-        $brand = $company?->displayName() ?? 'ORYVO';
+        $brand = $company?->displayName() ?? 'OVYLY';
         if ($channel === 'sms') {
             $this->messenger->sms($company, $identifier, "{$brand}: Twój kod logowania to {$code}. Ważny 10 minut.", 'otp');
         } else {
@@ -51,7 +51,7 @@ final class OtpService
         return DB::transaction(function () use ($channel, $identifier, $code, $company) {
             $otp = OtpCode::where('identifier', $identifier)->whereNull('consumed_at')->where('expires_at', '>', now())
                 ->latest('id')->lockForUpdate()->first();
-            if (! $otp || $otp->attempts >= (int) config('oryvo.otp.max_attempts', 5)) {
+            if (! $otp || $otp->attempts >= (int) config('ovyly.otp.max_attempts', 5)) {
                 throw DomainException::make('otp.invalid', 'Kod wygasł lub wykorzystano limit prób. Poproś o nowy kod.', 422);
             }
             if (! Hash::check(trim($code), $otp->code_hash)) {

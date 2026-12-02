@@ -29,7 +29,7 @@ class SmokeTest extends TestCase
 
     private function host(string $sub = ''): string
     {
-        return 'http://'.($sub ? $sub.'.' : '').config('oryvo.root_domain');
+        return 'http://'.($sub ? $sub.'.' : '').config('ovyly.root_domain');
     }
 
     public function test_marketing_pages(): void
@@ -84,7 +84,7 @@ class SmokeTest extends TestCase
 
     public function test_operator_pages(): void
     {
-        $op = PanelUser::where('email', 'operator@oryvo.pl')->first();
+        $op = PanelUser::where('email', 'operator@ovyly.pl')->first();
         $company = Company::where('slug', 'bistro')->first();
         foreach (['/operator', '/operator/sieci', '/operator/sieci/nowa', '/operator/sieci/'.$company->id, '/operator/cennik', '/operator/rozliczenia', '/operator/monitoring', '/operator/demo', '/operator/raporty'] as $p) {
             $this->actingAs($op, 'panel')->get($this->host('panel').$p)->assertOk();
@@ -112,8 +112,8 @@ class SmokeTest extends TestCase
         $h = $this->host('skaner');
         $this->get($h.'/parowanie')->assertOk();
         $res = $this->post($h.'/parowanie', ['code' => $pair['code']])->assertRedirect('/pin');
-        $cookie = collect($res->headers->getCookies())->firstWhere(fn ($c) => $c->getName() === config('oryvo.scanner.device_cookie'))->getValue();
-        $this->withUnencryptedCookie(config('oryvo.scanner.device_cookie'), $cookie);
+        $cookie = collect($res->headers->getCookies())->firstWhere(fn ($c) => $c->getName() === config('ovyly.scanner.device_cookie'))->getValue();
+        $this->withUnencryptedCookie(config('ovyly.scanner.device_cookie'), $cookie);
         $this->get($h.'/')->assertRedirect('/pin');
         $this->get($h.'/pin')->assertOk();
         $this->post($h.'/pin', ['pin' => '2580'])->assertRedirect('/');
@@ -146,7 +146,7 @@ class SmokeTest extends TestCase
             $this->actingAs($user, 'customer')->get($h.$p)->assertOk();
         }
         $this->actingAs($user, 'customer')->getJson($h.'/token?target=P')->assertOk()->assertJsonStructure(['token', 'expires_at', 'qr']);
-        $this->get('http://panel.'.config('oryvo.root_domain').'/sklep')->assertNotFound(); // reserved hosts never serve tenant routes
-        $this->get('http://nieistnieje.'.config('oryvo.root_domain').'/')->assertNotFound();
+        $this->get('http://panel.'.config('ovyly.root_domain').'/sklep')->assertNotFound(); // reserved hosts never serve tenant routes
+        $this->get('http://nieistnieje.'.config('ovyly.root_domain').'/')->assertNotFound();
     }
 }

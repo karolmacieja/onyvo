@@ -21,7 +21,7 @@ class ApiTest extends TestCase
 
     private function api(string $path): string
     {
-        return 'http://api.'.config('oryvo.root_domain').'/v1'.$path;
+        return 'http://api.'.config('ovyly.root_domain').'/v1'.$path;
     }
 
     protected function setUp(): void
@@ -44,7 +44,7 @@ class ApiTest extends TestCase
         $this->getJson($this->api('/config'), ['X-Tenant-ID' => $this->company->uuid])->assertOk()->assertJsonPath('slug', 'bistro')
             ->assertJsonPath('features.vouchers.enabled', true);
         // Same-origin API on the tenant host (PWA)
-        $this->getJson('http://bistro.'.config('oryvo.root_domain').'/api/v1/config')->assertOk()->assertJsonPath('tenant_id', $this->company->uuid);
+        $this->getJson('http://bistro.'.config('ovyly.root_domain').'/api/v1/config')->assertOk()->assertJsonPath('tenant_id', $this->company->uuid);
     }
 
     public function test_otp_login_wrong_code_then_wallet_across_companies(): void
@@ -59,8 +59,8 @@ class ApiTest extends TestCase
         $this->makeTenant('kawiarnia');
         $this->getJson($this->api('/me/card'), $h + ['X-Tenant-ID' => $this->company->uuid])->assertOk();
         $wallet = $this->getJson($this->api('/me/wallet'), $h)->assertOk()->json();
-        $this->assertCount(2, $wallet, 'consolidated wallet of the shared ORYVO App');
-        $first->update(['in_oryvo_app' => false]);
+        $this->assertCount(2, $wallet, 'consolidated wallet of the shared OVYLY App');
+        $first->update(['in_ovyly_app' => false]);
         $this->assertCount(1, $this->getJson($this->api('/me/wallet'), $h)->json(), 'companies opted out of the shared app are hidden');
     }
 
@@ -122,11 +122,11 @@ class ApiTest extends TestCase
         $v = app(VoucherIssuer::class)->sellStationary($this->waiterCtx(), ['template_id' => $this->mpv->id, 'payment_method' => 'CASH', 'recipient_email' => 'c@example.com', 'idempotency_key' => 'iso-1']);
         $this->makeTenant('inna');
         $other = PanelUser::where('email', 'owner@inna.pl')->first();
-        $panel = 'http://panel.'.config('oryvo.root_domain');
+        $panel = 'http://panel.'.config('ovyly.root_domain');
         $this->actingAs($other, 'panel')->get($panel.'/vouchery/'.$v->id)->assertNotFound();
         $this->actingAs($other, 'panel')->get($panel.'/vouchery/'.$v->id.'/pdf')->assertNotFound();
         $this->actingAs($other, 'panel')->post($panel.'/vouchery/'.$v->id.'/zwrot', ['reason' => 'x'])->assertNotFound();
         $this->actingAs($other, 'panel')->get($panel.'/zasoby/szablony/'.$this->mpv->id)->assertOk(); // own template id space
-        $this->getJson('http://inna.'.config('oryvo.root_domain').'/api/v1/templates')->assertOk()->assertJsonCount(3);
+        $this->getJson('http://inna.'.config('ovyly.root_domain').'/api/v1/templates')->assertOk()->assertJsonCount(3);
     }
 }

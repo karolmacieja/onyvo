@@ -43,7 +43,7 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-37 | Wycena: baza + użytkownicy (+ progi, rabaty, dodatki) | ✅ | `PricingCalculator`, `/abonament` |
 | F-38 | Kreator wzorów (czcionki, grafiki, układ, podgląd, PDF, sezonowość) | ✅ | `/wzory` |
 | F-47 | Wspólna historia zdarzeń, jedna tożsamość | ✅ | `customer_events` |
-| F-48 | Przełącznik obecności we wspólnej ORYVO App | ✅ (portfel, katalog, routing powiadomień) | ustawienia sieci, `/me/wallet`, `/discover` |
+| F-48 | Przełącznik obecności we wspólnej OVYLY App | ✅ (portfel, katalog, routing powiadomień) | ustawienia sieci, `/me/wallet`, `/discover` |
 | F-49 | Rezerwacje | ✅ zasoby i sloty, panel, PWA, potwierdzenia SMS/e-mail/push, przypomnienia, auto-potwierdzanie, odwołanie przez gościa z linku | `BookingService`, `BookingNotifier` |
 | F-50 | CRM 360°, RFM, tagi VIP, historia zgód | ✅ | `/klienci`, `Segments` |
 | F-51 | Marketing z poszanowaniem zgód per firma/kanał | ✅ kampanie + automatyzacje (powitanie, urodziny z prezentem, reaktywacja nieaktywnych gości) z karencją | `CampaignService`, `AutomationService`, `/kampanie`, `/automatyzacje` |

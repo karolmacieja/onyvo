@@ -6,7 +6,7 @@ use App\Models\Company;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** ORYVO CRM: RFM segmentation per company (recency, frequency, monetary) on the shared event history. */
+/** OVYLY CRM: RFM segmentation per company (recency, frequency, monetary) on the shared event history. */
 final class Segments
 {
     public const LABELS = [

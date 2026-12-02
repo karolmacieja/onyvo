@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 @section('title', 'Logowanie do panelu')
 @section('content')
-<h1>Panel ORYVO Business</h1>
+<h1>Panel OVYLY Business</h1>
 <form method="post" action="/logowanie">
     @csrf
     <x-field name="email" label="E-mail" type="email" required />

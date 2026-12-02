@@ -47,7 +47,7 @@ class SettingsController extends PanelController
             'tagline' => ['nullable', 'string', 'max:160'], 'logo' => ['nullable', 'image', 'max:2048'], 'icon' => ['nullable', 'image', 'max:2048'],
             'pos_payment_name' => ['nullable', 'string', 'max:40'], 'receipt_regex' => ['nullable', 'string', 'max:120'],
             'sms_sender' => ['nullable', 'string', 'max:11', 'regex:/^[A-Za-z0-9]+$/'], 'shop_terms' => ['nullable', 'string', 'max:20000'],
-            'in_oryvo_app' => ['nullable', 'boolean'],
+            'in_ovyly_app' => ['nullable', 'boolean'],
         ]);
         if (! empty($data['receipt_regex']) && @preg_match('#'.$data['receipt_regex'].'#', '') === false) {
             return back()->withInput()->with('error', 'Nieprawidłowe wyrażenie regularne numeru rachunku.');
@@ -67,7 +67,7 @@ class SettingsController extends PanelController
             'sms_sender' => $data['sms_sender'] ?? null, 'shop_terms' => $data['shop_terms'] ?? null,
         ]);
         $c->update(['name' => $data['name'], 'contact_email' => $data['contact_email'] ?? null, 'branding' => $branding, 'settings' => $settings,
-            'in_oryvo_app' => (bool) ($data['in_oryvo_app'] ?? false)]);
+            'in_ovyly_app' => (bool) ($data['in_ovyly_app'] ?? false)]);
         Audit::log($this->ctx($request), 'settings.saved', $c);
 
         return back()->with('ok', 'Ustawienia zapisane.');
@@ -148,7 +148,7 @@ class SettingsController extends PanelController
         $this->requireAdmin();
 
         return view('panel.settings.domains', ['domains' => Domain::forCompany($this->company())->get(),
-            'subdomain' => Hosts::tenant($this->company()->slug), 'cname' => config('oryvo.cname_target'),
+            'subdomain' => Hosts::tenant($this->company()->slug), 'cname' => config('ovyly.cname_target'),
             'hasAddon' => $this->company()->addons()->where('slug', 'custom_domain')->exists()]);
     }
 

@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { config } from './config';
 
-const TOKEN_KEY = 'oryvo.token';
+const TOKEN_KEY = 'ovyly.token';
 let token: string | null = null;
 
 export async function loadToken(): Promise<string | null> {
@@ -21,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-/** ORYVO Core REST API. `tenant` sets X-Tenant-ID (company context). */
+/** OVYLY Core REST API. `tenant` sets X-Tenant-ID (company context). */
 export async function api<T = any>(path: string, options: { method?: string; body?: unknown; tenant?: string | null } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';

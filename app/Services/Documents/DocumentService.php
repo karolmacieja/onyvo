@@ -100,7 +100,7 @@ final class DocumentService
         if ($isVat && in_array($type, [AccountingDocument::INVOICE, AccountingDocument::CORRECTION], true)) {
             try {
                 $r = $this->invoicing->issue($doc);
-                $doc->external_provider = config('oryvo.providers.invoicing');
+                $doc->external_provider = config('ovyly.providers.invoicing');
                 $doc->external_id = $r['external_id'];
                 $doc->ksef_status = $r['ksef_status'];
             } catch (Throwable $e) {

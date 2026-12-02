@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Stage 4A/4B: native apps. Push tokens of the shared ORYVO App (company_id = null) and of dedicated white-label
+ * Stage 4A/4B: native apps. Push tokens of the shared OVYLY App (company_id = null) and of dedicated white-label
  * apps (company_id = that company only).
  */
 return new class extends Migration

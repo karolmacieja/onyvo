@@ -60,13 +60,13 @@ final class CustomerDirectory
     }
 
     /**
-     * Resolve a customer from anything a waiter can scan or type: universal QR (ORYVO:C:...), static card token,
+     * Resolve a customer from anything a waiter can scan or type: universal QR (OVYLY:C:...), static card token,
      * physical card number of this company, phone number or e-mail.
      */
     public function resolveIdentifier(Company $company, string $input, bool $create = false): ?User
     {
         $value = trim($input);
-        if (str_starts_with(strtoupper($value), 'ORYVO:C:')) {
+        if (str_starts_with(strtoupper($value), 'OVYLY:C:') || str_starts_with(strtoupper($value), 'ORYVO:C:')) {
             $value = substr($value, 8);
         }
         if ($u = User::where('card_token', strtoupper($value))->first()) {

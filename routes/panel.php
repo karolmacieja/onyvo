@@ -4,7 +4,7 @@ use App\Http\Controllers\Operator\OperatorController as Op;
 use App\Http\Controllers\Panel;
 use Illuminate\Support\Facades\Route;
 
-// panel.{root}: SuperAdmin operator panel + ORYVO Business (company admins and location managers).
+// panel.{root}: SuperAdmin operator panel + OVYLY Business (company admins and location managers).
 
 Route::get('/logowanie', [Panel\AuthController::class, 'form'])->name('login');
 Route::post('/logowanie', [Panel\AuthController::class, 'login'])->middleware('throttle:panel-login');
@@ -42,7 +42,7 @@ Route::middleware('panel.auth')->group(function () {
         Route::post('/raporty/wysylki/{id}/usun', [Panel\ReportController::class, 'unsubscribe'])->whereNumber('id');
     });
 
-    // --- ORYVO Business (company context) ---
+    // --- OVYLY Business (company context) ---
     Route::middleware('panel.company')->group(function () {
         Route::get('/', Panel\DashboardController::class);
 

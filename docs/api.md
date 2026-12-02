@@ -1,6 +1,6 @@
 # REST API v1
 
-Bazowy adres: `https://api.oryvo.pl/v1` (lub same-origin `https://{siec}.oryvo.pl/api/v1`). JSON; błędy:
+Bazowy adres: `https://api.ovyly.pl/v1` (lub same-origin `https://{siec}.ovyly.pl/api/v1`). JSON; błędy:
 `{"error": "klucz.bledu", "message": "Opis po polsku"}` z kodem HTTP 4xx. Kwoty w groszach.
 
 ## Kontekst sieci
@@ -20,7 +20,7 @@ Bazowy adres: `https://api.oryvo.pl/v1` (lub same-origin `https://{siec}.oryvo.p
 | --- | --- | --- |
 | POST | `/auth/otp` | `{identifier: telefon lub e-mail}` |
 | POST | `/auth/verify` | `{identifier, code, device_name?}` → `{token}` (Bearer) |
-| GET | `/me`, `/me/wallet` | profil + uniwersalny QR; skonsolidowany portfel wszystkich sieci (wspólna ORYVO App) |
+| GET | `/me`, `/me/wallet` | profil + uniwersalny QR; skonsolidowany portfel wszystkich sieci (wspólna OVYLY App) |
 | GET | `/me/card`, `/me/token?target=P|R{id}|U{id}` | karta w sieci; dynamiczny token 60 s |
 | GET | `/me/rewards`, `/me/vouchers`, `/me/missions`, `/contests` | |
 | POST | `/me/vouchers/claim`, `/me/vouchers/{id}/transfer`, `/contests/{id}/join` | |
@@ -47,7 +47,7 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 ## Aplikacje natywne (Etap 4A / 4B)
 | Metoda | Ścieżka | Opis |
 | --- | --- | --- |
-| GET | `/discover?q=&industry=&city=` | katalog sieci obecnych we wspólnej ORYVO App |
+| GET | `/discover?q=&industry=&city=` | katalog sieci obecnych we wspólnej OVYLY App |
 | GET | `/companies/{slug lub uuid}` | profil sieci (deep link z QR lokalu): marka, lokale, nagrody, moduły, linki do aplikacji dedykowanej |
 | POST | `/me/memberships` (X-Tenant-ID) | dołączenie do programu ze zgodami tylko tej sieci |
 | GET | `/me/history` (X-Tenant-ID) | historia zdarzeń klienta w sieci |
@@ -57,6 +57,6 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 QR na stolikach: `https://{root}/c/{slug}?l={lokal}` (strona otwiera aplikację lub PWA; `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`).
 
 ## Apple Wallet web service
-`webServiceURL = https://api.oryvo.pl/v1/wallet/apple`, nagłówek `Authorization: ApplePass <token>`:
+`webServiceURL = https://api.ovyly.pl/v1/wallet/apple`, nagłówek `Authorization: ApplePass <token>`:
 `POST/DELETE /v1/devices/{device}/registrations/{passType}/{serial}`, `GET /v1/devices/{device}/registrations/{passType}?passesUpdatedSince=`,
 `GET /v1/passes/{passType}/{serial}`, `POST /v1/log`.

@@ -232,7 +232,7 @@ class OperatorController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', Rule::notIn(config('oryvo.reserved_slugs')),
+            'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', Rule::notIn(config('ovyly.reserved_slugs')),
                 Rule::unique('companies', 'slug')->ignore($company?->id)],
             'industry' => ['required', 'in:gastro,hotel,beauty,fitness,services'],
             'status' => ['required', 'in:TRIAL,ACTIVE,SUSPENDED,CANCELLED'],
@@ -240,7 +240,7 @@ class OperatorController extends Controller
             'entitled_modules' => ['nullable', 'array'], 'entitled_modules.*' => [Rule::in(Module::values())],
             'base_fee' => ['nullable', 'string'], 'per_user_fee' => ['nullable', 'string'], 'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'addons' => ['nullable', 'array'], 'addons.*' => ['integer', 'exists:addons,id'],
-            'contact_email' => ['nullable', 'email'], 'trial_ends_at' => ['nullable', 'date'], 'in_oryvo_app' => ['nullable', 'boolean'],
+            'contact_email' => ['nullable', 'email'], 'trial_ends_at' => ['nullable', 'date'], 'in_ovyly_app' => ['nullable', 'boolean'],
             'ea_ios_bundle' => ['nullable', 'string', 'max:120'], 'ea_android_package' => ['nullable', 'string', 'max:120'],
             'ea_app_store_url' => ['nullable', 'url'], 'ea_play_url' => ['nullable', 'url'],
         ]);
@@ -260,7 +260,7 @@ class OperatorController extends Controller
                 'discount_percent' => $data['discount_percent'] ?? null,
             ], fn ($v) => $v !== null),
             'contact_email' => $data['contact_email'] ?? null, 'trial_ends_at' => $data['trial_ends_at'] ?? null,
-            'in_oryvo_app' => (bool) ($data['in_oryvo_app'] ?? true),
+            'in_ovyly_app' => (bool) ($data['in_ovyly_app'] ?? true),
         ];
     }
 }

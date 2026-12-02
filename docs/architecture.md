@@ -1,13 +1,13 @@
-# Architektura ORYVO
+# Architektura OVYLY
 
 ## Produkty
-- **ORYVO Core** — ten silnik: REST API, baza danych, tożsamość klienta, wspólna historia zdarzeń.
-- **ORYVO Business (B2B)** — `panel.{root}`: Panel Operatora (SuperAdmin) oraz panel sieci (właściciel / admin
+- **OVYLY Core** — ten silnik: REST API, baza danych, tożsamość klienta, wspólna historia zdarzeń.
+- **OVYLY Business (B2B)** — `panel.{root}`: Panel Operatora (SuperAdmin) oraz panel sieci (właściciel / admin
   widzi całą sieć, manager — tylko przypisane lokale) + skaner kelnerski `skaner.{root}`.
-- **ORYVO App Individual (B2C)** — PWA każdej sieci na `{slug}.{root}` lub własnej domenie (white-label,
+- **OVYLY App Individual (B2C)** — PWA każdej sieci na `{slug}.{root}` lub własnej domenie (white-label,
   dynamiczny `manifest.webmanifest`, service worker per origin, Web Push, Apple/Google Wallet).
-- **ORYVO App (B2C)** — wspólna aplikacja natywna (Etap 4A) korzysta z tego samego API: `/v1/me/wallet`
-  (skonsolidowany portfel firm z `in_oryvo_app = true`) i uniwersalny QR (`/v1/scanner/identify`).
+- **OVYLY App (B2C)** — wspólna aplikacja natywna (Etap 4A) korzysta z tego samego API: `/v1/me/wallet`
+  (skonsolidowany portfel firm z `in_ovyly_app = true`) i uniwersalny QR (`/v1/scanner/identify`).
 
 ## Hierarchia i tożsamość
 `companies` (tenant) → `legal_entities` (NIP) → `locations` (fizyczne + wirtualny „Sklep Online / Centrala”).
@@ -29,8 +29,8 @@ Wyłączenie ukrywa funkcję w panelu, skanerze, sklepie, PWA i API — dane i k
 - Kanały: sklep WWW (własna bramka sieci: Stripe, Przelewy24, Tpay, PayU; środki trafiają bezpośrednio do spółki), sprzedaż
   cyfrowa w lokalu (gotówka/terminal, wysyłka e-mail/SMS natychmiast lub w dniu prezentu), blankiety papierowe
   (serie `GENERATED`, aktywacja przy kasie), wydania konkursowe (PIN managera), migracja legacy.
-- Kody: 12 znaków z alfabetu bez znaków mylących, QR `ORYVO:V:<kod>`, normalizacja (spacje, myślniki, wielkość
-  liter). Karta lojalnościowa: stały QR `ORYVO:C:<token>`. Wydawanie nagród: token dynamiczny `ORYVO:T:…`
+- Kody: 12 znaków z alfabetu bez znaków mylących, QR `OVYLY:V:<kod>`, normalizacja (spacje, myślniki, wielkość
+  liter). Karta lojalnościowa: stały QR `OVYLY:C:<token>`. Wydawanie nagród: token dynamiczny `OVYLY:T:…`
   (HMAC, 60 s, jednorazowy — tabela `used_tokens`).
 - Właściciel: domyślnie bon na okaziciela; opcjonalne przypisanie przy sprzedaży (telefon / e-mail / karta),
   „oczekujący właściciel” do pierwszego logowania, samoobsługowe „Przypisz do konta” i „Podaruj znajomemu”

@@ -131,7 +131,8 @@ class Voucher extends Model
     public static function normalizeCode(string $code): string
     {
         $code = strtoupper(trim($code));
-        if (str_starts_with($code, 'ORYVO:V:')) {
+        // Legacy prefix ORYVO:V: (pre-rename test prints) is still accepted.
+        if (str_starts_with($code, 'OVYLY:V:') || str_starts_with($code, 'ORYVO:V:')) {
             $code = substr($code, 8);
         }
 

@@ -51,7 +51,7 @@ class AuthController extends Controller
         $request->validate(['email' => ['required', 'email']]);
         Password::broker('panel_users')->sendResetLink(['email' => strtolower($request->input('email'))], function (PanelUser $user, string $token) {
             app(Messenger::class)->email($user->company, $user->email, new BrandedMail(
-                $user->company, 'Reset hasła ORYVO', 'Ustaw nowe hasło', ['Link jest ważny 60 minut. Jeśli to nie Ty, zignoruj wiadomość.'],
+                $user->company, 'Reset hasła OVYLY', 'Ustaw nowe hasło', ['Link jest ważny 60 minut. Jeśli to nie Ty, zignoruj wiadomość.'],
                 Hosts::url(Hosts::panel(), 'reset-hasla/'.$token.'?email='.urlencode($user->email)), 'Ustaw hasło'), 'password_reset');
         });
 

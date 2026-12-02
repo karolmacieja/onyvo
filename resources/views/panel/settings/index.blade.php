@@ -16,7 +16,7 @@
     </div>
     <x-field name="logo" label="Logo" type="file" attrs='accept="image/*"' />
     <x-field name="icon" label="Ikona aplikacji (kwadrat 512×512 PNG)" type="file" attrs='accept="image/png"' />
-    <x-field name="in_oryvo_app" label="Obecność także we wspólnej aplikacji ORYVO App" type="checkbox" :value="$company->in_oryvo_app" hint="Gdy wyłączone, sieć działa wyłącznie w swojej aplikacji indywidualnej." />
+    <x-field name="in_ovyly_app" label="Obecność także we wspólnej aplikacji OVYLY App" type="checkbox" :value="$company->in_ovyly_app" hint="Gdy wyłączone, sieć działa wyłącznie w swojej aplikacji indywidualnej." />
 </div>
 <div class="card">
     <h3>Operacje i komunikacja</h3>
@@ -29,6 +29,6 @@
 <div><button class="btn">Zapisz</button></div>
 </form>
 <div class="card" style="margin-top:16px"><h3>Kody QR na stoliki / ladę</h3>
-<p class="muted">Skan otwiera aplikację ORYVO od razu w kontekście Twojej sieci (deep link) albo — bez instalacji — Twoją aplikację w przeglądarce.</p>
+<p class="muted">Skan otwiera aplikację OVYLY od razu w kontekście Twojej sieci (deep link) albo — bez instalacji — Twoją aplikację w przeglądarce.</p>
 <div class="grid grid-4">@foreach ($venueQr as $q)<div style="text-align:center"><div style="width:140px;margin:0 auto">{!! $q['svg'] !!}</div><strong>{{ $q['name'] }}</strong><br><small class="muted">{{ $q['url'] }}</small></div>@endforeach</div></div>
 @endsection

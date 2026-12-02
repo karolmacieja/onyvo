@@ -11,7 +11,7 @@
     <div class="stat"><div class="label">Klienci programu</div><div class="value">{{ $stats['members'] }}</div></div>
     <div class="stat"><div class="label">Skany kart dziś</div><div class="value">{{ $stats['scans_today'] }}</div></div>
 </div>
-<h2>Wskaźniki ORYVO (30 dni)</h2>
+<h2>Wskaźniki OVYLY (30 dni)</h2>
 <div class="grid grid-4">
     <div class="stat"><div class="label">Aktywni klienci</div><div class="value">{{ $kpi['active_customers'] }}</div></div>
     <div class="stat"><div class="label">Repeat Rate</div><div class="value">{{ $pct($kpi['repeat_rate']) }}</div></div>

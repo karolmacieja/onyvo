@@ -39,7 +39,7 @@ final class DomainService
 
     public function verify(Domain $domain): Domain
     {
-        $target = (string) config('oryvo.cname_target');
+        $target = (string) config('ovyly.cname_target');
         $records = @dns_get_record($domain->hostname, DNS_CNAME) ?: [];
         $ok = collect($records)->contains(fn ($r) => rtrim(strtolower($r['target'] ?? ''), '.') === strtolower($target));
         if (! $ok && app()->environment('local', 'testing') && str_ends_with($domain->hostname, '.localhost')) {
@@ -66,7 +66,7 @@ final class DomainService
     /** DirectAdmin CMD_API_DOMAIN_POINTER (optional; manual configuration otherwise). Returns an error or null. */
     private function directAdminPointer(Domain $domain): ?string
     {
-        $cfg = config('oryvo.directadmin');
+        $cfg = config('ovyly.directadmin');
         if (empty($cfg['url']) || empty($cfg['login_key'])) {
             return null;
         }

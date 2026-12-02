@@ -9,7 +9,7 @@
 @section('body')
 <div class="shell">
     <aside class="sidebar">
-        <a href="/" class="logo">ORYVO<b>.</b> <small style="font-weight:400;color:#7FA095;font-size:.7rem;">Business</small></a>
+        <a href="/" class="logo">OVYLY<b>.</b> <small style="font-weight:400;color:#7FA095;font-size:.7rem;">Business</small></a>
         <nav>
             @if ($u->isSuperAdmin())
                 <div class="group">Operator</div>

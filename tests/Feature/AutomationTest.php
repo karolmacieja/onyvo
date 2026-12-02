@@ -80,7 +80,7 @@ class AutomationTest extends TestCase
         Features::setEnabled($this->company, 'marketing', true);
         $this->assertSame(1, app(AutomationService::class)->runDue());
 
-        $panel = 'http://panel.'.config('oryvo.root_domain');
+        $panel = 'http://panel.'.config('ovyly.root_domain');
         $this->actingAs($this->owner, 'panel')->get($panel.'/automatyzacje')->assertOk()->assertSee('Urodziny klienta');
         $this->actingAs($this->owner, 'panel')->post($panel.'/automatyzacje/BIRTHDAY', ['active' => 1, 'channel' => 'sms', 'body' => 'Sto lat', 'cooldown_days' => 300, 'bonus_points' => 100])->assertRedirect();
         $this->assertDatabaseHas('automations', ['company_id' => $this->company->id, 'kind' => 'BIRTHDAY', 'channel' => 'sms', 'bonus_points' => 100]);

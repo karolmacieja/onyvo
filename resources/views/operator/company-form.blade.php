@@ -7,12 +7,12 @@
 <div class="card">
     <h3>Firma</h3>
     <x-field name="name" label="Nazwa" :value="$company?->name" required />
-    <x-field name="slug" label="Subdomena" :value="$company?->slug" required hint="np. bistro → bistro.{{ config('oryvo.root_domain') }}" />
+    <x-field name="slug" label="Subdomena" :value="$company?->slug" required hint="np. bistro → bistro.{{ config('ovyly.root_domain') }}" />
     <x-field name="industry" label="Branża" type="select" :value="$company?->industry ?? 'gastro'" required :options="['gastro' => 'Restauracje, kawiarnie, bary', 'hotel' => 'Hotele i noclegi', 'beauty' => 'Barberzy i salony beauty', 'fitness' => 'Siłownie i fitness', 'services' => 'Pozostałe usługi']" />
     <x-field name="status" label="Status" type="select" :value="$company?->status ?? 'TRIAL'" required :options="['TRIAL' => 'Okres próbny', 'ACTIVE' => 'Aktywna', 'SUSPENDED' => 'Zawieszona', 'CANCELLED' => 'Rezygnacja']" />
     <x-field name="trial_ends_at" label="Koniec okresu próbnego" type="date" :value="$company?->trial_ends_at?->format('Y-m-d')" />
     <x-field name="contact_email" label="E-mail kontaktowy" type="email" :value="$company?->contact_email" />
-    <x-field name="in_oryvo_app" label="Obecność we wspólnej ORYVO App" type="checkbox" :value="$company?->in_oryvo_app ?? true" />
+    <x-field name="in_ovyly_app" label="Obecność we wspólnej OVYLY App" type="checkbox" :value="$company?->in_ovyly_app ?? true" />
     @unless ($company)
         <h3>Pierwsza spółka i właściciel</h3>
         <x-field name="entity_name" label="Nazwa spółki" required /><x-field name="entity_nip" label="NIP" required />
@@ -37,7 +37,7 @@
     <label>Dodatki</label>
     @foreach ($addons as $a)<label class="check"><input type="checkbox" name="addons[]" value="{{ $a->id }}" @checked($company?->addons->contains($a))> {{ $a->name }} ({{ Money::format((int) $a->monthly_fee) }}/mies.)</label>@endforeach
     <h3>Dedykowana aplikacja (Enterprise, Etap 4B)</h3>
-    <p class="muted">Wydanie z tego samego kodu (`mobile/`, profil EAS z ORYVO_TENANT_ID tej sieci) na kontach deweloperskich klienta.</p>
+    <p class="muted">Wydanie z tego samego kodu (`mobile/`, profil EAS z OVYLY_TENANT_ID tej sieci) na kontach deweloperskich klienta.</p>
     <div class="grid grid-2">
         <x-field name="ea_ios_bundle" label="iOS bundle id" :value="$company?->setting('enterprise_app.ios_bundle')" />
         <x-field name="ea_android_package" label="Android package" :value="$company?->setting('enterprise_app.android_package')" />

@@ -23,7 +23,7 @@ final class VoucherRenderer
         $design ??= new VoucherDesign(['config' => VoucherDesign::defaultConfig(), 'company_id' => $company->id]);
         $cfg = $design->mergedConfig();
         $code = $voucher ? $voucher->code : ($sample['code'] ?? 'ABCD-EFGH-JKMN');
-        $qrPayload = 'ORYVO:V:'.Voucher::normalizeCode($code);
+        $qrPayload = 'OVYLY:V:'.Voucher::normalizeCode($code);
 
         $amountText = $voucher
             ? ($voucher->type->value === 'ITEM_PACKAGE' ? ($voucher->template?->name ?? 'Pakiet') : Money::format((int) $voucher->initial_value))

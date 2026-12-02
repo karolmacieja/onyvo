@@ -31,7 +31,7 @@ final class DeviceService
             'location_id' => $location->id,
             'name' => $name,
             'pairing_code_hash' => Codes::hmac('pair:'.$code),
-            'pairing_expires_at' => now()->addMinutes((int) config('oryvo.scanner.pairing_minutes', 15)),
+            'pairing_expires_at' => now()->addMinutes((int) config('ovyly.scanner.pairing_minutes', 15)),
         ]);
         Audit::log($ctx, 'device.pairing_created', $device);
 
@@ -121,7 +121,7 @@ final class DeviceService
     {
         $key = 'pin-attempts:'.$device->id;
         $attempts = (int) Cache::get($key, 0);
-        if ($attempts >= (int) config('oryvo.scanner.pin_attempts', 5)) {
+        if ($attempts >= (int) config('ovyly.scanner.pin_attempts', 5)) {
             throw DomainException::make('pin.locked', 'Zbyt wiele błędnych prób. Spróbuj ponownie za 5 minut.', 429);
         }
         $ls = LocationStaff::where('location_id', $device->location_id)

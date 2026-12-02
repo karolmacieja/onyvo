@@ -1,7 +1,7 @@
 @php
     $primary = $company?->brand('primary_color', '#14232B') ?? '#14232B';
     $accent = $company?->brand('accent_color', '#45D6AF') ?? '#45D6AF';
-    $name = $company?->displayName() ?? 'ORYVO';
+    $name = $company?->displayName() ?? 'OVYLY';
 @endphp
 <!doctype html>
 <html lang="pl">
@@ -24,7 +24,7 @@
         @endif
     </td></tr>
     <tr><td style="padding:16px 28px;background:#F6FAF8;color:#77858C;font-size:12px;line-height:1.5;">
-        Wiadomość wysłana w imieniu {{ $name }} przez platformę ORYVO. Every interaction creates value.
+        Wiadomość wysłana w imieniu {{ $name }} przez platformę OVYLY. Every interaction creates value.
     </td></tr>
 </table>
 </td></tr>

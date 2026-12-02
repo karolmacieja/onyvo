@@ -36,7 +36,7 @@ class ResolveTenant
         $id = Cache::remember('tenant-host:'.$host, 60, function () use ($host) {
             $label = Hosts::subdomainLabel($host);
             if ($label !== null) {
-                if (in_array($label, config('oryvo.reserved_slugs'), true)) {
+                if (in_array($label, config('ovyly.reserved_slugs'), true)) {
                     return 0;
                 }
 

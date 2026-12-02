@@ -15,15 +15,15 @@ use App\Support\Hosts;
 use Illuminate\Http\Request;
 
 /**
- * Stage 4A (shared ORYVO App) and 4B (dedicated white-label apps): discovery catalog, company profile for deep
+ * Stage 4A (shared OVYLY App) and 4B (dedicated white-label apps): discovery catalog, company profile for deep
  * links, explicit joining, native push tokens and the customer's history in one company.
  */
 class AppApiController extends Controller
 {
-    /** Public catalog of companies present in the shared ORYVO App (the "full catalog" visibility mode). */
+    /** Public catalog of companies present in the shared OVYLY App (the "full catalog" visibility mode). */
     public function discover(Request $r)
     {
-        $q = Company::query()->whereIn('status', ['ACTIVE', 'TRIAL'])->where('in_oryvo_app', true)->with(['locations' => fn ($l) => $l->where('is_virtual', false)->where('active', true)]);
+        $q = Company::query()->whereIn('status', ['ACTIVE', 'TRIAL'])->where('in_ovyly_app', true)->with(['locations' => fn ($l) => $l->where('is_virtual', false)->where('active', true)]);
         if ($s = trim((string) $r->query('q'))) {
             $q->where('name', 'like', "%{$s}%");
         }
@@ -37,7 +37,7 @@ class AppApiController extends Controller
         return $q->orderBy('name')->limit(100)->get()->map(fn (Company $c) => $this->profile($c, false));
     }
 
-    /** Profile used after scanning a venue QR / deep link (oryvo://c/{slug}). */
+    /** Profile used after scanning a venue QR / deep link (ovyly://c/{slug}). */
     public function company(string $slug)
     {
         $c = Company::where(fn ($q) => $q->where('slug', $slug)->orWhere('uuid', $slug))->whereIn('status', ['ACTIVE', 'TRIAL'])->firstOrFail();
@@ -51,8 +51,8 @@ class AppApiController extends Controller
         $data = $r->validate(['consent_terms' => ['accepted'], 'email' => ['nullable', 'boolean'], 'sms' => ['nullable', 'boolean'], 'push' => ['nullable', 'boolean'], 'location_id' => ['nullable', 'integer']]);
         $company = app('tenant');
         $location = ! empty($data['location_id']) ? Location::forCompany($company)->find($data['location_id']) : null;
-        $m = $customers->ensureMembership($r->user('sanctum'), $company, $location, 'oryvo_app');
-        $customers->setConsents($m, ['terms' => true, 'email' => (bool) ($data['email'] ?? false), 'sms' => (bool) ($data['sms'] ?? false), 'push' => (bool) ($data['push'] ?? false)], 'oryvo_app', $r->ip());
+        $m = $customers->ensureMembership($r->user('sanctum'), $company, $location, 'ovyly_app');
+        $customers->setConsents($m, ['terms' => true, 'email' => (bool) ($data['email'] ?? false), 'sms' => (bool) ($data['sms'] ?? false), 'push' => (bool) ($data['push'] ?? false)], 'ovyly_app', $r->ip());
 
         return response()->json(['joined' => true, 'points' => (int) $m->points_balance], 201);
     }
@@ -88,7 +88,7 @@ class AppApiController extends Controller
             'colors' => ['primary' => $c->brand('primary_color', '#14232B'), 'accent' => $c->brand('accent_color', '#45D6AF')],
             'logo_url' => $c->brand('logo_path') ? Hosts::url(Hosts::tenant($c->slug), 'storage/'.$c->brand('logo_path')) : null,
             'web_url' => Hosts::url(Hosts::tenant($c->slug)),
-            'in_oryvo_app' => (bool) $c->in_oryvo_app,
+            'in_ovyly_app' => (bool) $c->in_ovyly_app,
             'cities' => $c->locations->where('is_virtual', false)->pluck('city')->filter()->unique()->values(),
             'modules' => ['vouchers' => Features::enabled($c, 'vouchers'), 'rewards' => Features::enabled($c, 'rewards'),
                 'shop' => Features::enabled($c, 'vouchers.online'), 'bookings' => Features::enabled($c, 'bookings')],

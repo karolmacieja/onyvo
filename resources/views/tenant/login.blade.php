@@ -4,7 +4,7 @@
 <div class="card">
 @if ($step === 'start')
     <h1>Zaloguj się lub dołącz</h1>
-    <p class="muted">Bez hasła — wyślemy jednorazowy kod SMS lub e-mail. Jedno konto działa we wszystkich lokalach korzystających z ORYVO, ale ta sieć widzi tylko Twoją aktywność u siebie.</p>
+    <p class="muted">Bez hasła — wyślemy jednorazowy kod SMS lub e-mail. Jedno konto działa we wszystkich lokalach korzystających z OVYLY, ale ta sieć widzi tylko Twoją aktywność u siebie.</p>
     <form method="post" action="/logowanie">@csrf
         <x-field name="identifier" label="Numer telefonu lub e-mail" required attrs='autocomplete="tel email" autofocus' />
         <button class="btn big block">Wyślij kod</button>

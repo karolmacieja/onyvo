@@ -41,11 +41,11 @@ class CustomerApiController extends Controller
     {
         $u = $this->user($r);
 
-        return ['id' => $u->uuid, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'universal_qr' => 'ORYVO:C:'.$u->card_token];
+        return ['id' => $u->uuid, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'universal_qr' => 'OVYLY:C:'.$u->card_token];
     }
 
     /**
-     * Consolidated wallet for the shared ORYVO App: every company the customer has visited (and that is present in
+     * Consolidated wallet for the shared OVYLY App: every company the customer has visited (and that is present in
      * the shared app), with balances and vouchers. Each company still only sees its own data.
      */
     public function wallet(Request $r)
@@ -53,7 +53,7 @@ class CustomerApiController extends Controller
         $u = $this->user($r);
 
         return CompanyMembership::where('user_id', $u->id)->where('status', 'ACTIVE')->with('company')->get()
-            ->filter(fn ($m) => $m->company->isOperational() && $m->company->in_oryvo_app)
+            ->filter(fn ($m) => $m->company->isOperational() && $m->company->in_ovyly_app)
             ->map(fn ($m) => [
                 'company' => ['tenant_id' => $m->company->uuid, 'name' => $m->company->displayName(), 'color' => $m->company->brand('primary_color', '#14232B')],
                 'points' => (int) $m->points_balance, 'stamps' => (int) $m->stamps_balance,
@@ -69,7 +69,7 @@ class CustomerApiController extends Controller
         $m = $this->membership($r);
 
         return ['points' => (int) $m->points_balance, 'stamps' => (int) $m->stamps_balance, 'visits' => (int) $m->visits_count,
-            'static_qr' => 'ORYVO:C:'.$this->user($r)->card_token, 'consents' => ['email' => $m->consent_marketing_email, 'sms' => $m->consent_marketing_sms, 'push' => $m->consent_marketing_push]];
+            'static_qr' => 'OVYLY:C:'.$this->user($r)->card_token, 'consents' => ['email' => $m->consent_marketing_email, 'sms' => $m->consent_marketing_sms, 'push' => $m->consent_marketing_push]];
     }
 
     public function token(Request $r)
@@ -143,7 +143,7 @@ class CustomerApiController extends Controller
 
     private function voucherDto(Voucher $v): array
     {
-        return ['id' => $v->id, 'code' => $v->code, 'qr' => 'ORYVO:V:'.$v->code_normalized, 'status' => $v->status->value, 'type' => $v->type->value,
+        return ['id' => $v->id, 'code' => $v->code, 'qr' => 'OVYLY:V:'.$v->code_normalized, 'status' => $v->status->value, 'type' => $v->type->value,
             'balance' => (int) $v->balance, 'initial_value' => (int) $v->initial_value, 'expires_at' => $v->expires_at?->toIso8601String(),
             'url' => Hosts::url(Hosts::tenant($v->company->slug), 'v/'.$v->public_token)];
     }
