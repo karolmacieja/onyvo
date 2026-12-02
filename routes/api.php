@@ -1,8 +1,64 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\CustomerApiController as C;
+use App\Http\Controllers\Api\PublicApiController as P;
+use App\Http\Controllers\Api\ScannerApiController as S;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/*
+ * ORYVO Core REST API v1 — api.{root}/v1/* and, same-origin for the PWA, {tenant-host}/api/v1/*.
+ * Tenant context: Host (PWA), X-Tenant-ID (white-label / native apps), or the paired device (scanner, POS).
+ */
+
+Route::middleware('throttle:api')->group(function () {
+    Route::get('/health', fn () => ['ok' => true, 'time' => now()->toIso8601String()]);
+    Route::post('/webhooks/payments/{gateway}', [P::class, 'paymentWebhook'])->whereNumber('gateway');
+
+    // Identity (global, works without a tenant too: shared ORYVO App).
+    Route::post('/auth/otp', [P::class, 'otpRequest'])->middleware('throttle:otp');
+    Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp');
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [C::class, 'me']);
+        Route::get('/me/wallet', [C::class, 'wallet']);
+    });
+
+    Route::middleware('api.tenant')->group(function () {
+        Route::get('/config', [P::class, 'config']);
+        Route::get('/templates', [P::class, 'templates']);
+        Route::get('/designs', [P::class, 'designs']);
+        Route::get('/locations', [P::class, 'locations']);
+        Route::post('/orders', [P::class, 'createOrder']);
+        Route::get('/orders/{uuid}', [P::class, 'order']);
+
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('/me/card', [C::class, 'card']);
+            Route::get('/me/token', [C::class, 'token']);
+            Route::get('/me/rewards', [C::class, 'rewards']);
+            Route::get('/me/vouchers', [C::class, 'vouchers']);
+            Route::post('/me/vouchers/claim', [C::class, 'claim']);
+            Route::post('/me/vouchers/{id}/transfer', [C::class, 'transfer'])->whereNumber('id');
+            Route::get('/me/missions', [C::class, 'missions']);
+            Route::get('/contests', [C::class, 'contests']);
+            Route::post('/contests/{id}/join', [C::class, 'joinContest'])->whereNumber('id');
+            Route::put('/me/consents', [C::class, 'consents']);
+        });
+    });
+
+    // Scanner / POS
+    Route::post('/scanner/pair', [S::class, 'pair'])->middleware('throttle:pairing');
+    Route::middleware('api.device')->prefix('scanner')->group(function () {
+        Route::post('/session', [S::class, 'session']);
+        Route::post('/preview', [S::class, 'preview']);
+        Route::post('/redeem', [S::class, 'redeem']);
+        Route::post('/transactions/{id}/void', [S::class, 'void'])->whereNumber('id');
+        Route::post('/transactions/{id}/receipt', [S::class, 'correctReceipt'])->whereNumber('id');
+        Route::post('/sell', [S::class, 'sell']);
+        Route::post('/paper/activate', [S::class, 'activatePaper']);
+        Route::post('/loyalty/earn', [S::class, 'earn']);
+        Route::post('/loyalty/reward', [S::class, 'redeemReward']);
+        Route::post('/identify', [S::class, 'identify']);
+        Route::get('/shift', [S::class, 'shiftSummary']);
+        Route::get('/pos/bills/{number}', [S::class, 'posBill']);
+        Route::post('/pos/bills/{number}/voucher', [S::class, 'posApplyVoucher']);
+    });
+});
