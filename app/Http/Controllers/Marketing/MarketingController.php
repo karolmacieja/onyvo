@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Addon;
+use App\Models\Company;
 use App\Models\DemoRequest;
 use App\Models\ModulePrice;
 use App\Models\Plan;
+use App\Support\Hosts;
 use Illuminate\Http\Request;
 
 class MarketingController extends Controller
@@ -35,6 +37,36 @@ class MarketingController extends Controller
         DemoRequest::create($data);
 
         return redirect('/demo')->with('ok', 'Dziękujemy! Odezwiemy się w ciągu jednego dnia roboczego.');
+    }
+
+    public function appLink(Request $request, string $slug)
+    {
+        $company = Company::where('slug', $slug)->whereIn('status', ['ACTIVE', 'TRIAL'])->firstOrFail();
+        $location = $request->integer('l') ?: null;
+        $scheme = config('oryvo.app.scheme');
+
+        return view('marketing.app-link', [
+            'company' => $company,
+            'deepLink' => $scheme.'://c/'.$company->slug.($location ? '?l='.$location : ''),
+            'pwa' => Hosts::url(Hosts::tenant($company->slug), $location ? '/?l='.$location : '/'),
+            'stores' => $company->in_oryvo_app ? ['ios' => config('oryvo.app.app_store_url'), 'android' => config('oryvo.app.play_store_url')] : [],
+            'dedicated' => ['ios' => $company->setting('enterprise_app.app_store_url'), 'android' => $company->setting('enterprise_app.play_url')],
+        ]);
+    }
+
+    public function appleAssociation()
+    {
+        $appId = config('oryvo.app.ios_app_id');
+
+        return response()->json(['applinks' => ['apps' => [], 'details' => $appId ? [['appIDs' => [$appId], 'components' => [['/' => '/c/*']]]] : []]]);
+    }
+
+    public function assetLinks()
+    {
+        $sha = config('oryvo.app.android_sha256');
+
+        return response()->json($sha ? [['relation' => ['delegate_permission/common.handle_all_urls'],
+            'target' => ['namespace' => 'android_app', 'package_name' => config('oryvo.app.android_package'), 'sha256_cert_fingerprints' => [$sha]]]] : []);
     }
 
     public function privacy()

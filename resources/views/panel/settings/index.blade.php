@@ -28,4 +28,7 @@
 </div>
 <div><button class="btn">Zapisz</button></div>
 </form>
+<div class="card" style="margin-top:16px"><h3>Kody QR na stoliki / ladę</h3>
+<p class="muted">Skan otwiera aplikację ORYVO od razu w kontekście Twojej sieci (deep link) albo — bez instalacji — Twoją aplikację w przeglądarce.</p>
+<div class="grid grid-4">@foreach ($venueQr as $q)<div style="text-align:center"><div style="width:140px;margin:0 auto">{!! $q['svg'] !!}</div><strong>{{ $q['name'] }}</strong><br><small class="muted">{{ $q['url'] }}</small></div>@endforeach</div></div>
 @endsection

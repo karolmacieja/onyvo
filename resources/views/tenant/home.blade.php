@@ -13,6 +13,9 @@
         <a class="btn accent" href="/logowanie">Dołącz w 30 sekund</a>
     @endif
 </div>
+@if ($c->setting('enterprise_app.app_store_url') || $c->setting('enterprise_app.play_url'))
+<div class="card spread"><span><strong>Pobierz aplikację {{ $c->displayName() }}</strong></span><span class="row">@if ($c->setting('enterprise_app.app_store_url'))<a class="btn small" href="{{ $c->setting('enterprise_app.app_store_url') }}">App Store</a>@endif @if ($c->setting('enterprise_app.play_url'))<a class="btn small" href="{{ $c->setting('enterprise_app.play_url') }}">Google Play</a>@endif</span></div>
+@endif
 <div id="installHint" class="card" hidden><strong>Dodaj aplikację do ekranu początkowego</strong><p class="muted" style="margin:4px 0 0">iPhone: Udostępnij → „Do ekranu początkowego”. Android: menu ⋮ → „Zainstaluj aplikację”.</p></div>
 @if ($templates->isNotEmpty())
 <h2>Vouchery podarunkowe</h2>

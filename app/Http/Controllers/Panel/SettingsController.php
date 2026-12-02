@@ -16,6 +16,7 @@ use App\Services\Payments\PaymentService;
 use App\Services\Tenancy\DomainService;
 use App\Services\Tenancy\Features;
 use App\Support\Hosts;
+use App\Support\Qr;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,13 @@ class SettingsController extends PanelController
     {
         $this->requireAdmin();
 
-        return view('panel.settings.index', ['shopUrl' => Hosts::url(Hosts::tenant($this->company()->slug))]);
+        $c = $this->company();
+
+        return view('panel.settings.index', [
+            'shopUrl' => Hosts::url(Hosts::tenant($c->slug)),
+            'venueQr' => $this->locations()->where('is_virtual', false)->map(fn ($l) => ['name' => $l->name,
+                'url' => $u = Hosts::url(Hosts::root(), 'c/'.$c->slug.'?l='.$l->id), 'svg' => Qr::svg($u)]),
+        ]);
     }
 
     public function save(Request $request)

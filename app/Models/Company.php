@@ -30,6 +30,7 @@ class Company extends Model
         static::creating(function (self $c) {
             $c->uuid ??= (string) Str::uuid();
             $c->entitled_modules ??= [];
+            $c->in_oryvo_app ??= true;
         });
     }
 

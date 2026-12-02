@@ -64,6 +64,18 @@ return [
         'private' => env('VAPID_PRIVATE_KEY'),
         'subject' => env('VAPID_SUBJECT', 'mailto:kontakt@kaemgroup.pl'),
     ],
+    'expo_access_token' => env('EXPO_ACCESS_TOKEN'),
+
+    // Stage 4A: shared native ORYVO App (store links, universal links / app links).
+    'app' => [
+        'scheme' => env('ORYVO_APP_SCHEME', 'oryvo'),
+        'ios_app_id' => env('ORYVO_APP_IOS_APP_ID'), // TEAMID.pl.oryvo.app
+        'android_package' => env('ORYVO_APP_ANDROID_PACKAGE', 'pl.oryvo.app'),
+        'android_sha256' => env('ORYVO_APP_ANDROID_SHA256'),
+        'app_store_url' => env('ORYVO_APP_STORE_URL'),
+        'play_store_url' => env('ORYVO_APP_PLAY_URL'),
+    ],
+
     'directadmin' => [
         'url' => env('DIRECTADMIN_URL'),
         'user' => env('DIRECTADMIN_USER'),

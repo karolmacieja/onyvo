@@ -33,6 +33,10 @@ class PublicApiController extends Controller
             'logo_url' => $c->brand('logo_path') ? url('/storage/'.$c->brand('logo_path')) : null,
             'icon_url' => $c->brand('icon_path') ? url('/storage/'.$c->brand('icon_path')) : null,
             'in_oryvo_app' => (bool) $c->in_oryvo_app,
+            'apps' => [
+                'oryvo_app' => $c->in_oryvo_app ? ['ios' => config('oryvo.app.app_store_url'), 'android' => config('oryvo.app.play_store_url')] : null,
+                'dedicated' => array_filter(['ios' => $c->setting('enterprise_app.app_store_url'), 'android' => $c->setting('enterprise_app.play_url')]) ?: null,
+            ],
             'features' => collect(Features::matrix($c))->map(fn ($m) => ['enabled' => $m['enabled'], 'submodules' => collect($m['submodules'])->map(fn ($s) => $s['enabled'])]),
             'loyalty' => array_intersect_key((array) $c->setting('loyalty', []), array_flip(['mode', 'points_per_pln', 'stamp_threshold', 'stamps_card_size', 'program_name'])),
         ];

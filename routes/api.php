@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppApiController as A;
 use App\Http\Controllers\Api\CustomerApiController as C;
 use App\Http\Controllers\Api\PublicApiController as P;
 use App\Http\Controllers\Api\ScannerApiController as S;
@@ -17,9 +18,14 @@ Route::middleware('throttle:api')->group(function () {
     // Identity (global, works without a tenant too: shared ORYVO App).
     Route::post('/auth/otp', [P::class, 'otpRequest'])->middleware('throttle:otp');
     Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp-verify');
+    // Stage 4A/4B native apps: discovery, deep-link profiles, push tokens.
+    Route::get('/discover', [A::class, 'discover']);
+    Route::get('/companies/{slug}', [A::class, 'company']);
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [C::class, 'me']);
         Route::get('/me/wallet', [C::class, 'wallet']);
+        Route::post('/me/push-tokens', [A::class, 'registerPush']);
+        Route::post('/me/logout', [A::class, 'unregisterPush']);
     });
 
     Route::middleware('api.tenant')->group(function () {
@@ -41,6 +47,8 @@ Route::middleware('throttle:api')->group(function () {
             Route::get('/contests', [C::class, 'contests']);
             Route::post('/contests/{id}/join', [C::class, 'joinContest'])->whereNumber('id');
             Route::put('/me/consents', [C::class, 'consents']);
+            Route::post('/me/memberships', [A::class, 'join']);
+            Route::get('/me/history', [A::class, 'history']);
         });
     });
 

@@ -36,6 +36,14 @@
     </div>
     <label>Dodatki</label>
     @foreach ($addons as $a)<label class="check"><input type="checkbox" name="addons[]" value="{{ $a->id }}" @checked($company?->addons->contains($a))> {{ $a->name }} ({{ Money::format((int) $a->monthly_fee) }}/mies.)</label>@endforeach
+    <h3>Dedykowana aplikacja (Enterprise, Etap 4B)</h3>
+    <p class="muted">Wydanie z tego samego kodu (`mobile/`, profil EAS z ORYVO_TENANT_ID tej sieci) na kontach deweloperskich klienta.</p>
+    <div class="grid grid-2">
+        <x-field name="ea_ios_bundle" label="iOS bundle id" :value="$company?->setting('enterprise_app.ios_bundle')" />
+        <x-field name="ea_android_package" label="Android package" :value="$company?->setting('enterprise_app.android_package')" />
+        <x-field name="ea_app_store_url" label="Link App Store" :value="$company?->setting('enterprise_app.app_store_url')" />
+        <x-field name="ea_play_url" label="Link Google Play" :value="$company?->setting('enterprise_app.play_url')" />
+    </div>
 </div>
 <div><button class="btn">Zapisz</button></div>
 </form>

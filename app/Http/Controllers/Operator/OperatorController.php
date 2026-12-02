@@ -98,6 +98,10 @@ class OperatorController extends Controller
         if ($attrs['status'] === 'CANCELLED' && $company->status !== 'CANCELLED') {
             $attrs['cancelled_at'] = now();
         }
+        $settings = $company->settings ?? [];
+        $settings['enterprise_app'] = array_filter(['ios_bundle' => $data['ea_ios_bundle'] ?? null, 'android_package' => $data['ea_android_package'] ?? null,
+            'app_store_url' => $data['ea_app_store_url'] ?? null, 'play_url' => $data['ea_play_url'] ?? null]);
+        $attrs['settings'] = $settings;
         $company->update($attrs);
         $company->addons()->sync($data['addons'] ?? []);
         Cache::forget('tenant-host:'.Hosts::tenant($company->slug));
@@ -237,6 +241,8 @@ class OperatorController extends Controller
             'base_fee' => ['nullable', 'string'], 'per_user_fee' => ['nullable', 'string'], 'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'addons' => ['nullable', 'array'], 'addons.*' => ['integer', 'exists:addons,id'],
             'contact_email' => ['nullable', 'email'], 'trial_ends_at' => ['nullable', 'date'], 'in_oryvo_app' => ['nullable', 'boolean'],
+            'ea_ios_bundle' => ['nullable', 'string', 'max:120'], 'ea_android_package' => ['nullable', 'string', 'max:120'],
+            'ea_app_store_url' => ['nullable', 'url'], 'ea_play_url' => ['nullable', 'url'],
         ]);
     }
 
