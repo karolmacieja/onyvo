@@ -13,26 +13,26 @@ final class ReportRegistry
     {
         return [
             // SuperAdmin
-            Platform\PlatformOverviewReport::class,
-            Platform\PlatformGmvReport::class,
-            Platform\PlatformAdoptionReport::class,
-            Platform\PlatformMonitoringReport::class,
+            \App\Reports\Platform\PlatformOverviewReport::class,
+            \App\Reports\Platform\PlatformGmvReport::class,
+            \App\Reports\Platform\PlatformAdoptionReport::class,
+            \App\Reports\Platform\PlatformMonitoringReport::class,
             // Company admin
-            Company\SalesReport::class,
-            Company\ClearingEntitiesReport::class,
-            Company\ClearingLocationsReport::class,
-            Company\LiabilityReport::class,
-            Company\DocumentsReport::class,
-            Company\LoyaltyReport::class,
-            Company\GamificationReport::class,
-            Company\AuditReport::class,
-            Company\ReviewsReport::class,
+            \App\Reports\Company\SalesReport::class,
+            \App\Reports\Company\ClearingEntitiesReport::class,
+            \App\Reports\Company\ClearingLocationsReport::class,
+            \App\Reports\Company\LiabilityReport::class,
+            \App\Reports\Company\DocumentsReport::class,
+            \App\Reports\Company\LoyaltyReport::class,
+            \App\Reports\Company\GamificationReport::class,
+            \App\Reports\Company\AuditReport::class,
+            \App\Reports\Company\ReviewsReport::class,
             // Location manager (also visible to admins)
-            Location\ShiftCashReport::class,
-            Location\RedemptionsReport::class,
-            Location\LocationBalanceReport::class,
-            Location\StaffActivityReport::class,
-            Location\LocationLoyaltyReport::class,
+            \App\Reports\Location\ShiftCashReport::class,
+            \App\Reports\Location\RedemptionsReport::class,
+            \App\Reports\Location\LocationBalanceReport::class,
+            \App\Reports\Location\StaffActivityReport::class,
+            \App\Reports\Location\LocationLoyaltyReport::class,
         ];
     }
 

@@ -17,8 +17,8 @@ class SalesReport extends Report
 
     private function base(ReportContext $ctx, $from, $to)
     {
-        return $ctx->scope(DB::table('voucher_transactions'), 'company_id', 'issuing_location_id')
-            ->where('type', 'ISSUE')->whereBetween('created_at', [$from, $to]);
+        return $ctx->scope(DB::table('voucher_transactions'), 'voucher_transactions.company_id', 'voucher_transactions.issuing_location_id')
+            ->where('voucher_transactions.type', 'ISSUE')->whereBetween('voucher_transactions.created_at', [$from, $to]);
     }
 
     public function build(ReportContext $ctx): ReportResult
