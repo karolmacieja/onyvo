@@ -18,6 +18,7 @@ use App\Services\Reviews\ReviewService;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\ReceiptValidator;
 use App\Services\Vouchers\VoucherIssuer;
+use App\Services\Wallet\WalletUpdater;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -295,6 +296,7 @@ final class LoyaltyService
                 $m->last_visit_at = now();
             }
             $m->save();
+            app(WalletUpdater::class)->touch('loyalty', $m->id);
 
             return $tx;
         });

@@ -9,6 +9,7 @@ use App\Exceptions\DomainException;
 use App\Models\Voucher;
 use App\Models\VoucherTransaction;
 use App\Services\OperationContext;
+use App\Services\Wallet\WalletUpdater;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,7 @@ final class VoucherLedger
                     $voucher->activated_at ??= now();
                 }
                 $voucher->save();
+                app(WalletUpdater::class)->touch('voucher', $voucher->id);
 
                 return $tx;
             });

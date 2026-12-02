@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Models\Company;
 use App\Models\Location;
+use App\Models\ReportSubscription;
 use App\Models\Shift;
 use App\Reports\ReportContext;
 use App\Reports\ReportExporter;
@@ -18,7 +19,31 @@ class ReportController extends PanelController
     {
         $company = $this->operatorMode($request) ? null : $this->company();
 
-        return view('reports.index', ['groups' => ReportRegistry::available($this->user(), $company), 'base' => $this->base($request)]);
+        return view('reports.index', ['groups' => ReportRegistry::available($this->user(), $company), 'base' => $this->base($request),
+            'subscriptions' => ReportSubscription::where('panel_user_id', $this->user()->id)->where('company_id', $company?->id)->get()]);
+    }
+
+    public function subscribe(Request $request, string $key)
+    {
+        $class = ReportRegistry::find($key) ?? abort(404);
+        $company = $this->operatorMode($request) ? null : $this->company();
+        abort_unless(ReportRegistry::allowed($class, $this->user(), $company), 403);
+        $data = $request->validate(['frequency' => ['required', 'in:DAILY,WEEKLY,MONTHLY'], 'format' => ['required', 'in:pdf,xlsx,csv'],
+            'email' => ['nullable', 'email'], 'location' => ['nullable', 'integer']]);
+        if (! empty($data['location'])) {
+            $this->location((int) $data['location']);
+        }
+        ReportSubscription::create(['panel_user_id' => $this->user()->id, 'company_id' => $company?->id, 'report_key' => $key,
+            'frequency' => $data['frequency'], 'format' => $data['format'], 'email' => $data['email'] ?? null, 'location_id' => $data['location'] ?? null]);
+
+        return back()->with('ok', 'Raport będzie wysyłany automatycznie: '.ReportSubscription::FREQUENCIES[$data['frequency']].'.');
+    }
+
+    public function unsubscribe(int $id)
+    {
+        ReportSubscription::where('panel_user_id', $this->user()->id)->findOrFail($id)->delete();
+
+        return back()->with('ok', 'Wysyłka wyłączona.');
     }
 
     public function show(Request $request, string $key, ReportExporter $exporter)

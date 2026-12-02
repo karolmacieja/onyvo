@@ -38,6 +38,8 @@ Route::middleware('panel.auth')->group(function () {
         Route::post('/demo/{id}', [Op::class, 'handleDemo']);
         Route::get('/raporty', [Panel\ReportController::class, 'index']);
         Route::get('/raporty/{key}', [Panel\ReportController::class, 'show']);
+        Route::post('/raporty/{key}/wysylka', [Panel\ReportController::class, 'subscribe']);
+        Route::post('/raporty/wysylki/{id}/usun', [Panel\ReportController::class, 'unsubscribe'])->whereNumber('id');
     });
 
     // --- ORYVO Business (company context) ---
@@ -162,5 +164,7 @@ Route::middleware('panel.auth')->group(function () {
 
         Route::get('/raporty', [Panel\ReportController::class, 'index']);
         Route::get('/raporty/{key}', [Panel\ReportController::class, 'show']);
+        Route::post('/raporty/{key}/wysylka', [Panel\ReportController::class, 'subscribe']);
+        Route::post('/raporty/wysylki/{id}/usun', [Panel\ReportController::class, 'unsubscribe'])->whereNumber('id');
     });
 });

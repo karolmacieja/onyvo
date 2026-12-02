@@ -55,3 +55,8 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 | POST | `/me/logout` | wyrejestrowanie tokenu push i tokenu API |
 
 QR na stolikach: `https://{root}/c/{slug}?l={lokal}` (strona otwiera aplikację lub PWA; `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`).
+
+## Apple Wallet web service
+`webServiceURL = https://api.oryvo.pl/v1/wallet/apple`, nagłówek `Authorization: ApplePass <token>`:
+`POST/DELETE /v1/devices/{device}/registrations/{passType}/{serial}`, `GET /v1/devices/{device}/registrations/{passType}?passesUpdatedSince=`,
+`GET /v1/passes/{passType}/{serial}`, `POST /v1/log`.

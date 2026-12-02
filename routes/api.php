@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AppApiController as A;
+use App\Http\Controllers\Api\AppleWalletController;
 use App\Http\Controllers\Api\CustomerApiController as C;
 use App\Http\Controllers\Api\PublicApiController as P;
 use App\Http\Controllers\Api\ScannerApiController as S;
@@ -18,6 +19,16 @@ Route::middleware('throttle:api')->group(function () {
     // Identity (global, works without a tenant too: shared ORYVO App).
     Route::post('/auth/otp', [P::class, 'otpRequest'])->middleware('throttle:otp');
     Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp-verify');
+    // Apple Wallet web service (webServiceURL = {api}/v1/wallet/apple)
+    Route::prefix('wallet/apple/v1')->group(function () {
+        $w = AppleWalletController::class;
+        Route::post('/devices/{device}/registrations/{passType}/{serial}', [$w, 'register']);
+        Route::delete('/devices/{device}/registrations/{passType}/{serial}', [$w, 'unregister']);
+        Route::get('/devices/{device}/registrations/{passType}', [$w, 'serials']);
+        Route::get('/passes/{passType}/{serial}', [$w, 'latest']);
+        Route::post('/log', [$w, 'log']);
+    });
+
     // Stage 4A/4B native apps: discovery, deep-link profiles, push tokens.
     Route::get('/discover', [A::class, 'discover']);
     Route::get('/companies/{slug}', [A::class, 'company']);

@@ -13,7 +13,7 @@ class BrandedMail extends Mailable
 {
     /**
      * @param  string[]  $lines
-     * @param  array<int, array{name:string, data:string}>  $pdfs
+     * @param  array<int, array{name:string, data:string, mime?:string}>  $pdfs  attachments (PDF unless `mime` is given)
      */
     public function __construct(
         public ?Company $company,
@@ -38,6 +38,6 @@ class BrandedMail extends Mailable
 
     public function attachments(): array
     {
-        return array_map(fn ($p) => Attachment::fromData(fn () => $p['data'], $p['name'])->withMime('application/pdf'), $this->pdfs);
+        return array_map(fn ($p) => Attachment::fromData(fn () => $p['data'], $p['name'])->withMime($p['mime'] ?? 'application/pdf'), $this->pdfs);
     }
 }

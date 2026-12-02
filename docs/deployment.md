@@ -14,8 +14,8 @@
    Konto operatora: `php artisan oryvo:superadmin operator@oryvo.pl "Operator"`.
 5. **Cron (DirectAdmin → Cron Jobs)** — jedno zadanie co minutę:
    `* * * * * cd /home/USER/oryvo && php artisan schedule:run >> /dev/null 2>&1`
-   (wysyłki prezentów, kampanie, zaproszenia do opinii, nocne EXPIRE 00:05, synchronizacja ocen, rozliczenia 1. dnia
-   miesiąca, kolejka `database`).
+   (wysyłki prezentów, kampanie, automatyzacje 10:15, przypomnienia o rezerwacjach, zaproszenia do opinii, raporty e-mail
+   06:20, nocne EXPIRE 00:05, synchronizacja ocen, rozliczenia 1. dnia miesiąca, kolejka `database`).
 6. **E-mail**: SMTP konta `vouchery@oryvo.pl` (`MAIL_*`), SPF / DKIM / DMARC na domenie operatora. Nadawca =
    nazwa marki sieci, Reply-To = e-mail sieci.
 7. **Dostawcy** (`.env`): `ORYVO_SMS_PROVIDER=smsapi` + `SMSAPI_TOKEN`, `ORYVO_INVOICING_PROVIDER=fakturownia`,

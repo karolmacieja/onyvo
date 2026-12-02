@@ -1,6 +1,6 @@
 # Status backlogu (arkusz „Plan wdrożenia i macierz funkcji”)
 
-Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odłożony, 4A ✅, 4B ✅, 5 ✅ wersje bazowe): ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
+Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odłożony, 4A ✅, 4B ✅, 5 ✅): ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
 
 | ID | Funkcja | Status | Gdzie |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-14 | Raport kasowy zamknięcia zmiany | ✅ | `ShiftCashReport`, skaner `/zmiana` |
 | F-15 | Skaner: podgląd/realizacja, banery fiskalne, nr POS, kalkulator, storno, korekty | ✅ | |
 | F-16 | PWA per sieć (manifest, SW, Web Push, instrukcja iOS) | ✅ 🟡 VAPID w `.env` | tenant host |
-| F-17 | Apple Wallet / Google Wallet | ✅ (generowanie .pkpass i linków JWT) 🟡 wymaga certyfikatu Apple i konta Google Wallet; push aktualizacji passów (APNs) do dopisania | `app/Services/Wallet` |
+| F-17 | Apple Wallet / Google Wallet | ✅ generowanie .pkpass i linków JWT, web service Apple (rejestracja urządzeń, lista zmian, pobieranie nowej wersji), automatyczna aktualizacja salda po każdej operacji (APNs / PATCH Google) 🟡 wymaga certyfikatu Apple i konta Google Wallet | `app/Services/Wallet`, `/v1/wallet/apple/v1/*` |
 | F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |
 | F-19 | Katalog nagród z wyborem lokali | ✅ | |
 | F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |
@@ -30,7 +30,7 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-24 | Aplikacje white-label Enterprise | ✅ ten sam kod, warianty przez `app.config.ts` + profile `eas.json`, push tylko danej sieci, linki sklepów w panelu operatora 🟡 build/publikacja przez EAS na kontach klienta | `mobile/`, operator → Sieci |
 | F-25 | Hosting SeoHost / DirectAdmin, wildcard, domeny | ✅ 🟡 konfiguracja serwera wg `docs/deployment.md` | |
 | F-26 | Import legacy (tryb A/B, dry-run, cofanie, migracja w locie) | ✅ | `LegacyImporter`, `/import`, skaner `/migracja` |
-| F-27 | Raporty 3 poziomów + eksporty | ✅ (18 raportów: ekran/druk/PDF/XLSX/CSV) 🟡 cykliczna wysyłka raportów e-mailem do dopisania | `app/Reports` |
+| F-27 | Raporty 3 poziomów + eksporty | ✅ 18 raportów (ekran/druk/PDF/XLSX/CSV) + cykliczna wysyłka e-mailem (dzień/tydzień/miesiąc, dodatkowy odbiorca np. biuro rachunkowe) | `app/Reports`, `ReportMailer` |
 | F-28 | Własne domeny klientów + raporty lojalności | ✅ 🟡 DNS/DirectAdmin | `/domeny`, `DomainService` |
 | F-29 | Wydruki i pliki: potwierdzenia, podsumowania | ✅ | potwierdzenie 80 mm PDF, raporty |
 | F-30 | Wydruki w lojalności | ✅ | potwierdzenie naliczenia (druk), raporty |
@@ -44,8 +44,8 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-38 | Kreator wzorów (czcionki, grafiki, układ, podgląd, PDF, sezonowość) | ✅ | `/wzory` |
 | F-47 | Wspólna historia zdarzeń, jedna tożsamość | ✅ | `customer_events` |
 | F-48 | Przełącznik obecności we wspólnej ORYVO App | ✅ (portfel, katalog, routing powiadomień) | ustawienia sieci, `/me/wallet`, `/discover` |
-| F-49 | Rezerwacje | ✅ (wersja bazowa: zasoby, sloty, panel, PWA) | `BookingService` |
+| F-49 | Rezerwacje | ✅ zasoby i sloty, panel, PWA, potwierdzenia SMS/e-mail/push, przypomnienia, auto-potwierdzanie, odwołanie przez gościa z linku | `BookingService`, `BookingNotifier` |
 | F-50 | CRM 360°, RFM, tagi VIP, historia zgód | ✅ | `/klienci`, `Segments` |
-| F-51 | Marketing z poszanowaniem zgód per firma/kanał | ✅ | `CampaignService`, `/kampanie` |
+| F-51 | Marketing z poszanowaniem zgód per firma/kanał | ✅ kampanie + automatyzacje (powitanie, urodziny z prezentem, reaktywacja nieaktywnych gości) z karencją | `CampaignService`, `AutomationService`, `/kampanie`, `/automatyzacje` |
 | F-52 | Ekosystem integracji (inne POS, PMS, kalendarze) | 🟡 punkty rozszerzeń: `PosProvider`, `InvoicingProvider`, `PlacesProvider`, `SmsSender`, sterowniki bramek | |
 | F-53 | Dashboard 8 KPI | ✅ | `KpiService`, `/operator`, pulpit sieci |

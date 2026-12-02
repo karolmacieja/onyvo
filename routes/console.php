@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\PanelUser;
+use App\Reports\ReportMailer;
 use App\Services\Billing\PricingCalculator;
 use App\Services\Bookings\BookingNotifier;
 use App\Services\Loyalty\DynamicToken;
@@ -51,6 +52,10 @@ Artisan::command('oryvo:automations', function (AutomationService $a) {
     $this->info('Automation runs: '.$a->runDue());
 })->purpose('Run marketing automations (welcome, birthday, reactivation)');
 
+Artisan::command('oryvo:report-emails', function (ReportMailer $m) {
+    $this->info('Reports sent: '.$m->sendDue());
+})->purpose('Send recurring report e-mails (daily / weekly / monthly)');
+
 Artisan::command('oryvo:purge-tokens', function () {
     $this->info('Purged: '.DynamicToken::purgeExpired());
 })->purpose('Remove used dynamic QR tokens past expiry');
@@ -78,6 +83,7 @@ Schedule::command('oryvo:review-invitations')->everyFiveMinutes()->withoutOverla
 Schedule::command('oryvo:expire-vouchers')->dailyAt('00:05')->withoutOverlapping();
 Schedule::command('oryvo:sync-ratings')->dailyAt('04:10');
 Schedule::command('oryvo:purge-tokens')->hourly();
+Schedule::command('oryvo:report-emails')->dailyAt('06:20')->withoutOverlapping();
 Schedule::command('oryvo:automations')->dailyAt('10:15')->withoutOverlapping();
 Schedule::command('oryvo:booking-reminders')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('oryvo:billing')->monthlyOn(1, '03:00');

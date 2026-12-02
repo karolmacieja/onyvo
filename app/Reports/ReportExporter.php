@@ -85,6 +85,26 @@ final class ReportExporter
         ]);
     }
 
+    /** Rendered file for e-mail attachments: [content, filename, mime]. */
+    public function render(string $format, string $title, ReportResult $r, array $meta): array
+    {
+        $response = match ($format) {
+            'csv' => $this->csv($title, $r),
+            'xlsx' => $this->xlsx($title, $r),
+            default => $this->pdf($title, $r, $meta),
+        };
+        if ($response instanceof StreamedResponse) {
+            ob_start();
+            $response->sendContent();
+            $content = (string) ob_get_clean();
+        } else {
+            $content = (string) $response->getContent();
+        }
+        $mime = ['csv' => 'text/csv', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'][$format] ?? 'application/pdf';
+
+        return [$content, $this->filename($title, in_array($format, ['csv', 'xlsx'], true) ? $format : 'pdf'), $mime];
+    }
+
     private function filename(string $title, string $ext): string
     {
         return Str::slug($title).'-'.now()->format('Ymd-His').'.'.$ext;
