@@ -1,6 +1,6 @@
 # Status backlogu (arkusz „Plan wdrożenia i macierz funkcji”)
 
-Legenda (etapy: 1 ✅, 2 ✅, 3 ⏭️ pominięty, 4A ✅, 4B ✅, 5 ✅ wersje bazowe): ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
+Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odłożony, 4A ✅, 4B ✅, 5 ✅ wersje bazowe): ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
 
 | ID | Funkcja | Status | Gdzie |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Legenda (etapy: 1 ✅, 2 ✅, 3 ⏭️ pominięty, 4A ✅, 4B ✅, 5 ✅ wersje 
 | F-03 | Firma → Spółki (NIP) → Lokale + Sklep Online | ✅ | `legal_entities`, `locations.is_virtual` |
 | F-04 | API-First, separacja users / memberships (RODO) | ✅ | `routes/api.php`, `company_memberships`, `consent_logs` |
 | F-05 | Parowanie urządzeń, PIN-y per lokal, `location_staff`, audyt | ✅ | `DeviceService`, skaner |
-| F-06 | Sklep WWW z własną bramką sieci, wysyłka w dniu prezentu | ✅ (Stripe, Przelewy24, Tpay, bramka testowa) 🟡 PayU do dopisania | `PaymentService`, `/sklep` |
+| F-06 | Sklep WWW z własną bramką sieci, wysyłka w dniu prezentu | ✅ (Stripe, Przelewy24, Tpay, PayU, bramka testowa) | `PaymentService`, `/sklep` |
 | F-07 | Vouchery papierowe (GENERATED → ACTIVE, in blanco) | ✅ | serie, `/blankiet` w skanerze |
 | F-08 | Sprzedaż stacjonarna cyfrowa, podgląd QR, „zmień e-mail” (15 min / manager) | ✅ | skaner `/sprzedaz` |
 | F-09 | Typy voucherów, banery zakresu/wykluczeń, checkbox, `external_pos_category_ids` | ✅ | szablony, skaner |
@@ -24,7 +24,7 @@ Legenda (etapy: 1 ✅, 2 ✅, 3 ⏭️ pominięty, 4A ✅, 4B ✅, 5 ✅ wersje 
 | F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |
 | F-19 | Katalog nagród z wyborem lokali | ✅ | |
 | F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |
-| F-21 | Integracja iD POS | ⏭️ Etap 3 pominięty decyzją właściciela; system działa niezależnie od POS (ręczna forma płatności + nr rachunku). Zostaje ogólny punkt rozszerzeń `PosProvider` z symulatorem | |
+| F-21 | Integracja iD POS | ⏸️ Etap 3 odłożony na później (powrót po zbudowaniu całego systemu). Gotowe pod niego: interfejs `PosProvider`, endpointy `/v1/scanner/pos/*`, tabela `pos_connections`, mapowanie `external_pos_category_ids`, symulator. Do dopisania: adapter iD POS + opcja w panelu „Integracje” | |
 | F-22 | Wspólna aplikacja natywna | ✅ kod `mobile/` (Expo/React Native): deep link z QR lokalu, przełącznik widoku tylko-sieć / katalog, izolacja zgód 🟡 publikacja w sklepach wymaga kont deweloperskich operatora | `mobile/`, `/v1/discover`, `/c/{slug}` |
 | F-23 | Uniwersalny QR + portfel kart | ✅ | `mobile/app/qr.tsx`, `wallet.tsx`, `/scanner/identify` |
 | F-24 | Aplikacje white-label Enterprise | ✅ ten sam kod, warianty przez `app.config.ts` + profile `eas.json`, push tylko danej sieci, linki sklepów w panelu operatora 🟡 build/publikacja przez EAS na kontach klienta | `mobile/`, operator → Sieci |

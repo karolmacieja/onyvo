@@ -27,8 +27,10 @@ cd mobile && npm run typecheck     # native app
 - Links between hosts: `App\Support\Hosts::url(Hosts::panel(), '/path')`.
 
 ## Roadmap
-Stages 1, 2, 4A, 4B, 5 implemented; Stage 3 (native iD POS integration) skipped by the owner — keep the platform POS-agnostic.
-Payment gateways: mock, Stripe, Przelewy24, Tpay (`app/Services/Payments`).
+Stages 1, 2, 4A, 4B, 5 implemented. Stage 3 (native iD POS integration) is POSTPONED, not dropped: the owner will come back to it.
+Keep the platform POS-agnostic and build iD POS later as a `PosProvider` implementation (interface, `/v1/scanner/pos/*`
+endpoints, `pos_connections`, `external_pos_category_ids` and the simulator are already in place).
+Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`).
 
 ## Core rules
 - Money is integer grosze everywhere (`App\Support\Money`). Never floats.

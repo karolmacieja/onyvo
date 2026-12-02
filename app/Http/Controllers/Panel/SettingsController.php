@@ -115,18 +115,26 @@ class SettingsController extends PanelController
             'merchant_id' => ['nullable', 'string', 'max:40'], 'pos_id' => ['nullable', 'string', 'max:40'], 'crc' => ['nullable', 'string', 'max:80'], 'api_key' => ['nullable', 'string', 'max:120'],
             'client_id' => ['nullable', 'string', 'max:200'], 'client_secret' => ['nullable', 'string', 'max:300'],
             'security_code' => ['nullable', 'string', 'max:120'], 'tpay_merchant_id' => ['nullable', 'string', 'max:40'],
+            'payu_pos_id' => ['nullable', 'string', 'max:40'], 'payu_client_id' => ['nullable', 'string', 'max:80'],
+            'payu_client_secret' => ['nullable', 'string', 'max:200'], 'second_key' => ['nullable', 'string', 'max:200'],
         ]);
+        if ($data['provider'] === 'payu') {
+            $data['pos_id'] = $data['payu_pos_id'] ?? null;
+            $data['client_id'] = $data['payu_client_id'] ?? null;
+            $data['client_secret'] = $data['payu_client_secret'] ?? null;
+        }
         if ($data['provider'] === 'tpay') {
             $data['merchant_id'] = $data['tpay_merchant_id'] ?? null;
         }
         $required = ['stripe' => ['secret_key', 'webhook_secret'], 'przelewy24' => ['merchant_id', 'pos_id', 'crc', 'api_key'],
-            'tpay' => ['client_id', 'client_secret', 'merchant_id', 'security_code']][$data['provider']] ?? [];
+            'tpay' => ['client_id', 'client_secret', 'merchant_id', 'security_code'],
+            'payu' => ['pos_id', 'client_id', 'client_secret', 'second_key']][$data['provider']] ?? [];
         foreach ($required as $field) {
             if (empty($data[$field])) {
                 return back()->withInput()->with('error', 'Uzupełnij dane dostępowe bramki: '.$field.'.');
             }
         }
-        $creds = array_filter(array_intersect_key($data, array_flip(['secret_key', 'webhook_secret', 'merchant_id', 'pos_id', 'crc', 'api_key', 'client_id', 'client_secret', 'security_code'])));
+        $creds = array_filter(array_intersect_key($data, array_flip(['secret_key', 'webhook_secret', 'merchant_id', 'pos_id', 'crc', 'api_key', 'client_id', 'client_secret', 'security_code', 'second_key'])));
         PaymentGateway::forCompany($this->company())->update(['active' => false]);
         PaymentGateway::create(['company_id' => $this->company()->id, 'legal_entity_id' => $data['legal_entity_id'], 'provider' => $data['provider'],
             'credentials' => $creds, 'sandbox' => (bool) ($data['sandbox'] ?? false), 'active' => true]);

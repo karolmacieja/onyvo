@@ -26,7 +26,7 @@ Wyłączenie ukrywa funkcję w panelu, skanerze, sklepie, PWA i API — dane i k
 - Typy: `MONETARY`, `MONETARY_RESTRICTED`, `ITEM_PACKAGE`; reżimy: `MPV` (domyślny), `SPV` (znana stawka VAT),
   `PROMO` (0 zł, `clearing_value = 0`). Zasięg `ALL_LOCATIONS` / `SELECTED_LOCATIONS`, realizacja `MULTI` / `SINGLE`.
 - Stany: `GENERATED → ACTIVE → PARTIALLY_USED → REDEEMED`, oraz `EXPIRED`, `CANCELLED`.
-- Kanały: sklep WWW (własna bramka sieci: Stripe, Przelewy24, Tpay; środki trafiają bezpośrednio do spółki), sprzedaż
+- Kanały: sklep WWW (własna bramka sieci: Stripe, Przelewy24, Tpay, PayU; środki trafiają bezpośrednio do spółki), sprzedaż
   cyfrowa w lokalu (gotówka/terminal, wysyłka e-mail/SMS natychmiast lub w dniu prezentu), blankiety papierowe
   (serie `GENERATED`, aktywacja przy kasie), wydania konkursowe (PIN managera), migracja legacy.
 - Kody: 12 znaków z alfabetu bez znaków mylących, QR `ORYVO:V:<kod>`, normalizacja (spacje, myślniki, wielkość

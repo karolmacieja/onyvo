@@ -26,6 +26,7 @@ final class PaymentService
         'stripe' => 'Stripe',
         'przelewy24' => 'Przelewy24',
         'tpay' => 'Tpay',
+        'payu' => 'PayU',
     ];
 
     public function driver(string $provider): PaymentGatewayDriver
@@ -39,6 +40,7 @@ final class PaymentService
             'stripe' => new StripeGateway,
             'przelewy24' => new Przelewy24Gateway,
             'tpay' => new TpayGateway,
+            'payu' => new PayuGateway,
             default => throw DomainException::make('gateway.unknown', 'Nieobsługiwana bramka płatnicza.'),
         };
     }

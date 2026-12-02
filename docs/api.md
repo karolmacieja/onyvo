@@ -42,7 +42,7 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 | POST | `/scanner/loyalty/earn`, `/scanner/loyalty/reward` | naliczenie (karta/QR/telefon), wydanie nagrody (token 60 s) |
 | POST | `/scanner/identify` | uniwersalny QR klienta (Etap 4A): członkostwo + dane ważne w lokalu |
 | GET | `/scanner/shift` | podsumowanie bieżącej zmiany |
-| GET/POST | `/scanner/pos/bills/{nr}`, `/scanner/pos/bills/{nr}/voucher` | integracja POS (symulator; Etap 3 iD POS pominięty), walidacja `external_pos_category_ids` |
+| GET/POST | `/scanner/pos/bills/{nr}`, `/scanner/pos/bills/{nr}/voucher` | integracja POS (symulator; Etap 3 iD POS odłożony), walidacja `external_pos_category_ids` |
 
 ## Aplikacje natywne (Etap 4A / 4B)
 | Metoda | Ścieżka | Opis |
