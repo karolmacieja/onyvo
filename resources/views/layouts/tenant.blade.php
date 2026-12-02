@@ -16,8 +16,8 @@
 @endpush
 @section('body')
 <header class="app-header">
-    <a href="/">@if ($c->brand('logo_path'))<img src="/storage/{{ $c->brand('logo_path') }}" alt="{{ $c->displayName() }}">@else<strong>{{ $c->displayName() }}</strong>@endif</a>
-    <div>@if ($me)<a href="/zgody" style="font-size:.85rem">Moje konto</a>@else<a href="/logowanie" class="btn small accent">Zaloguj</a>@endif</div>
+    <a href="/">@if ($c->brand('logo_path'))<img src="/storage/{{ $c->brand('logo_path') }}" alt="{{ $c->displayName() }}">@else<span class="brand-name">{{ $c->displayName() }}</span>@endif</a>
+    <div>@if ($me)<a href="/zgody" class="avatar" style="background:rgba(255,255,255,.14);color:#fff" title="Moje konto">{{ mb_strtoupper(mb_substr($me->name ?: 'G', 0, 1)) }}</a>@else<a href="/logowanie" class="btn small accent">Zaloguj się</a>@endif</div>
 </header>
 <main class="app-body">
     <x-flash />
@@ -28,11 +28,11 @@
     </footer>
 </main>
 <nav class="app-nav">
-    <a href="/" class="{{ request()->is('/') ? 'active' : '' }}">Start</a>
-    @if ($f('vouchers.online'))<a href="/sklep" class="{{ request()->is('sklep*') ? 'active' : '' }}">Sklep</a>@endif
-    @if ($f('rewards'))<a href="/karta" class="{{ request()->is('karta') ? 'active' : '' }}">Karta</a><a href="/nagrody" class="{{ request()->is('nagrody*') ? 'active' : '' }}">Nagrody</a>@endif
-    @if ($f('vouchers'))<a href="/vouchery" class="{{ request()->is('vouchery') ? 'active' : '' }}">Vouchery</a>@endif
-    @if ($f('bookings'))<a href="/rezerwacje" class="{{ request()->is('rezerwacje') ? 'active' : '' }}">Rezerwuj</a>@endif
+    <a href="/" class="{{ request()->is('/') ? 'active' : '' }}"><x-icon name="house" size="22" />Start</a>
+    @if ($f('vouchers.online'))<a href="/sklep" class="{{ request()->is('sklep*') ? 'active' : '' }}"><x-icon name="gift" size="22" />Vouchery</a>@endif
+    @if ($f('rewards'))<a href="/karta" class="{{ request()->is('karta') ? 'active' : '' }}"><x-icon name="qr-code" size="22" />Karta</a><a href="/nagrody" class="{{ request()->is('nagrody*') ? 'active' : '' }}"><x-icon name="award" size="22" />Nagrody</a>@endif
+    @if ($f('vouchers'))<a href="/vouchery" class="{{ request()->is('vouchery') ? 'active' : '' }}"><x-icon name="wallet" size="22" />Portfel</a>@endif
+    @if ($f('bookings'))<a href="/rezerwacje" class="{{ request()->is('rezerwacje') ? 'active' : '' }}"><x-icon name="calendar-days" size="22" />Rezerwuj</a>@endif
 </nav>
 <script>window.OVYLY = { vapid: @json(config('ovyly.vapid.public')), loggedIn: {{ $me ? 'true' : 'false' }} };</script>
 <script src="/js/app.js?v=1"></script>
