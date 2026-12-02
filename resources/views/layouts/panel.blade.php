@@ -4,6 +4,7 @@
     $c = $company ?? null;
     $f = fn (string $feature) => $c && \App\Services\Tenancy\Features::enabled($c, $feature);
     $is = fn (string $path) => request()->is(ltrim($path, '/')) || request()->is(ltrim($path, '/').'/*') ? 'active' : '';
+    $exact = fn (string $path) => request()->is(ltrim($path, '/')) ? 'active' : '';
     $admin = $u->isSuperAdmin() || $u->isCompanyAdmin();
 @endphp
 @section('body')
@@ -13,7 +14,7 @@
         <nav>
             @if ($u->isSuperAdmin())
                 <div class="group">Operator</div>
-                <a class="{{ $is('/operator') }}" href="/operator"><x-icon name="chart" size="18" />Pulpit</a>
+                <a class="{{ $exact('/operator') }}" href="/operator"><x-icon name="chart" size="18" />Pulpit</a>
                 <a class="{{ $is('/operator/sieci') }}" href="/operator/sieci"><x-icon name="building-2" size="18" />Sieci</a>
                 <a class="{{ $is('/operator/cennik') }}" href="/operator/cennik"><x-icon name="badge-percent" size="18" />Pakiety i cennik</a>
                 <a class="{{ $is('/operator/rozliczenia') }}" href="/operator/rozliczenia"><x-icon name="receipt-text" size="18" />Abonamenty</a>

@@ -10,6 +10,7 @@ Route::get('/manifest.webmanifest', [T::class, 'manifest']);
 Route::get('/sw.js', [T::class, 'serviceWorker']);
 Route::get('/regulamin', [T::class, 'terms']);
 Route::get('/lokale', [T::class, 'locations']);
+Route::get('/konto', [T::class, 'account']);
 
 Route::get('/sklep', [T::class, 'shop']);
 Route::get('/sklep/wzor/{id}', [T::class, 'designPreview'])->whereNumber('id');

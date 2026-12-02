@@ -37,12 +37,12 @@
 @endif
 </div>
 <div class="grid grid-2">
-<div class="card"><h3>Nagrody</h3>@forelse ($m->rewards as $ur)<div>{{ $ur->reward->name }} · <x-status :status="$ur->status" /> · {{ $ur->source }} @if ($ur->reason)— {{ $ur->reason }}@endif</div>@empty<p class="muted">Brak.</p>@endforelse
+<div class="card"><h3>Nagrody</h3>@forelse ($m->rewards as $ur)<div>{{ $ur->reward->name }} · <x-status :status="$ur->status" /> · {{ $ur->source }} @if ($ur->reason)— {{ $ur->reason }}@endif</div>@empty<p class="muted">Brak nagród.</p>@endforelse
 @if ($missions)<h3>Misje</h3>@foreach ($missions as $x)<div>{{ $x['mission']->name }}: {{ $x['progress'] }}/{{ $x['mission']->target }} @if ($x['completed'])✓@endif</div>@endforeach @endif
 </div>
-<div class="card"><h3>Vouchery klienta</h3>@forelse ($vouchers as $v)<div><a href="/vouchery/{{ $v->id }}" class="mono">{{ $v->code }}</a> · {{ Money::format((int) $v->balance) }} · <x-status :status="$v->status" /></div>@empty<p class="muted">Brak.</p>@endforelse</div>
+<div class="card"><h3>Vouchery klienta</h3>@forelse ($vouchers as $v)<div><a href="/vouchery/{{ $v->id }}" class="mono">{{ $v->code }}</a> · {{ Money::format((int) $v->balance) }} · <x-status :status="$v->status" /></div>@empty<p class="muted">Brak voucherów.</p>@endforelse</div>
 </div>
-<div class="card table-wrap"><h3>Historia zdarzeń (OVYLY Core)</h3>
-<table class="t"><tbody>@foreach ($events as $e)<tr><td>{{ $e->occurred_at->format('d.m.Y H:i') }}</td><td>{{ $e->type }}</td><td>{{ $e->location?->name }}</td><td class="num">{{ $e->amount !== null ? Money::format((int) $e->amount) : '' }}</td></tr>@endforeach</tbody></table></div>
-<div class="card"><h3>Historia zgód</h3>@forelse ($consents as $c)<div><small>{{ $c->created_at }}</small> {{ $c->channel }}: {{ $c->granted ? 'udzielona' : 'wycofana' }} ({{ $c->source }})</div>@empty<p class="muted">Brak zmian.</p>@endforelse</div>
+<div class="card table-wrap"><h3>Historia klienta</h3>
+<table class="t"><tbody>@foreach ($events as $e)<tr><td>{{ $e->occurred_at->format('d.m.Y H:i') }}</td><td>{{ \App\Support\Labels::event($e->type) }}</td><td>{{ $e->location?->name }}</td><td class="num">{{ $e->amount !== null ? Money::format((int) $e->amount) : '' }}</td></tr>@endforeach</tbody></table></div>
+<div class="card"><h3>Historia zgód</h3>@forelse ($consents as $c)<div><small>{{ $c->created_at }}</small> {{ ['email' => 'E-mail', 'sms' => 'SMS', 'push' => 'Powiadomienia', 'terms' => 'Regulamin'][$c->channel] ?? $c->channel }}: {{ $c->granted ? 'udzielona' : 'wycofana' }}</div>@empty<p class="muted">Brak zmian.</p>@endforelse</div>
 @endsection

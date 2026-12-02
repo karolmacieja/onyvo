@@ -17,7 +17,7 @@
 @section('body')
 <header class="app-header">
     <a href="/">@if ($c->brand('logo_path'))<img src="/storage/{{ $c->brand('logo_path') }}" alt="{{ $c->displayName() }}">@else<span class="brand-name">{{ $c->displayName() }}</span>@endif</a>
-    <div>@if ($me)<a href="/zgody" class="avatar" style="background:rgba(255,255,255,.14);color:#fff" title="Moje konto">{{ mb_strtoupper(mb_substr($me->name ?: 'G', 0, 1)) }}</a>@else<a href="/logowanie" class="btn small accent">Zaloguj się</a>@endif</div>
+    <div>@if ($me)<a href="/konto" class="avatar" style="background:rgba(255,255,255,.14);color:#fff" title="Moje konto">{{ mb_strtoupper(mb_substr($me->name ?: 'G', 0, 1)) }}</a>@else<a href="/logowanie" class="btn small accent">Zaloguj się</a>@endif</div>
 </header>
 <main class="app-body">
     <x-flash />
@@ -27,12 +27,27 @@
         Obsługiwane przez OVYLY — administrator danych: {{ config('ovyly.owner.name') }} ({{ config('ovyly.owner.iod_email') }}) wraz z {{ $c->name }} w zakresie programu.
     </footer>
 </main>
-<nav class="app-nav">
-    <a href="/" class="{{ request()->is('/') ? 'active' : '' }}"><x-icon name="house" size="22" />Start</a>
-    @if ($f('vouchers.online'))<a href="/sklep" class="{{ request()->is('sklep*') ? 'active' : '' }}"><x-icon name="gift" size="22" />Vouchery</a>@endif
-    @if ($f('rewards'))<a href="/karta" class="nav-card {{ request()->is('karta') ? 'active' : '' }}" aria-label="Moja karta"><span class="nav-card-btn"><x-icon name="qr-code" size="26" /></span>Karta</a><a href="/nagrody" class="{{ request()->is('nagrody*') ? 'active' : '' }}"><x-icon name="award" size="22" />Nagrody</a>@endif
-    @if ($f('vouchers'))<a href="/vouchery" class="{{ request()->is('vouchery') ? 'active' : '' }}"><x-icon name="wallet" size="22" />Portfel</a>@endif
-    @if ($f('bookings'))<a href="/rezerwacje" class="{{ request()->is('rezerwacje') ? 'active' : '' }}"><x-icon name="calendar-days" size="22" />Rezerwuj</a>@endif
+@php
+    // Bottom bar: at most 5 items; the loyalty card is the main action and always sits in the middle.
+    $shopOn = $f('vouchers.online');
+    $navItems = array_values(array_filter([
+        ['/', 'house', 'Start', request()->is('/')],
+        $f('vouchers') ? [$shopOn ? '/sklep' : '/vouchery', 'gift', 'Vouchery', request()->is('sklep*') || request()->is('vouchery*') || request()->is('v/*')] : null,
+        $f('rewards') ? ['/nagrody', 'award', 'Nagrody', request()->is('nagrody*') || request()->is('misje') || request()->is('konkursy')] : null,
+        $f('bookings') && ! ($f('rewards') && $f('vouchers')) ? ['/rezerwacje', 'calendar-days', 'Rezerwuj', request()->is('rezerwacj*')] : null,
+        ['/konto', 'user-round', 'Konto', request()->is('konto') || request()->is('zgody') || request()->is('lokale') || request()->is('logowanie')],
+    ]));
+    $navCard = $f('rewards') ? ['/karta', 'qr-code', 'Karta', request()->is('karta')] : null;
+    if ($navCard) { array_splice($navItems, intdiv(count($navItems), 2), 0, [$navCard + [4 => true]]); }
+@endphp
+<nav class="app-nav" aria-label="Menu aplikacji">
+    @foreach ($navItems as $it)
+        @if ($it[4] ?? false)
+            <a href="{{ $it[0] }}" class="nav-card {{ $it[3] ? 'active' : '' }}" aria-label="Moja karta"><span class="nav-card-btn"><x-icon name="qr-code" size="26" /></span>{{ $it[2] }}</a>
+        @else
+            <a href="{{ $it[0] }}" class="{{ $it[3] ? 'active' : '' }}" @if ($it[3]) aria-current="page" @endif><x-icon :name="$it[1]" size="22" />{{ $it[2] }}</a>
+        @endif
+    @endforeach
 </nav>
 <script>window.OVYLY = { vapid: @json(config('ovyly.vapid.public')), loggedIn: {{ $me ? 'true' : 'false' }} };</script>
 <script src="/js/app.js?v=1"></script>

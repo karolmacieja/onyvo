@@ -3,7 +3,7 @@
 @php use App\Support\Money; $admin = auth('panel')->user()->isCompanyAdmin() || auth('panel')->user()->isSuperAdmin(); @endphp
 @section('content')
 <div class="spread">
-    <h1 class="mono">{{ $voucher->code }} <x-status :status="$voucher->status" /></h1>
+    <div><h1 style="margin-bottom:4px">{{ $voucher->template?->name ?? 'Voucher' }}</h1><span class="mono muted">{{ $voucher->code }}</span> <x-status :status="$voucher->status" /></div>
     <div class="row">
         @if ($voucher->status->value !== 'GENERATED')<a class="btn ghost" href="/vouchery/{{ $voucher->id }}/pdf" target="_blank">PDF vouchera</a>@endif
     </div>
@@ -19,7 +19,7 @@
     <table class="t"><tbody>
         <tr><th>Rodzaj</th><td>{{ $voucher->template?->name ?? '—' }} · {{ $voucher->type->label() }}</td></tr>
         <tr><th>Podatek</th><td>{{ $voucher->tax_mode->label() }}@if ($voucher->vat_rate) ({{ $voucher->vat_rate }}% VAT)@endif</td></tr>
-        <tr><th>Kanał</th><td>{{ $voucher->channel }}@if ($voucher->is_legacy) · LEGACY ({{ $voucher->legacy_tax_type }})@endif @if ($voucher->campaign_name) · {{ $voucher->campaign_name }}@endif</td></tr>
+        <tr><th>Kanał</th><td>{{ \App\Support\Labels::channel($voucher->channel) }}@if ($voucher->is_legacy) · LEGACY ({{ $voucher->legacy_tax_type }})@endif @if ($voucher->campaign_name) · {{ $voucher->campaign_name }}@endif</td></tr>
         <tr><th>Realizacja</th><td>{{ $voucher->usage_mode === 'SINGLE' ? 'jednorazowa (bez reszty)' : 'wielokrotna' }}</td></tr>
         <tr><th>Zasięg</th><td>{{ $voucher->location_scope === 'ALL_LOCATIONS' ? 'wszystkie lokale' : $voucher->locations->pluck('name')->implode(', ') }}</td></tr>
         @if ($voucher->scope_text)<tr><th>Zakres</th><td>{{ $voucher->scope_text }}</td></tr>@endif
@@ -63,17 +63,17 @@
 </div>
 </div>
 <div class="card table-wrap">
-    <h3>Księga operacji (append-only)</h3>
+    <h3>Historia operacji</h3>
     <table class="t">
         <thead><tr><th>#</th><th>Czas</th><th>Operacja</th><th class="num">Kwota</th><th class="num">Saldo po</th><th>Lokal</th><th>Pracownik</th><th>Nr rachunku POS</th><th>Płatność</th><th>Uwagi</th></tr></thead>
         <tbody>
         @foreach ($voucher->transactions as $t)
             <tr>
-                <td>{{ $t->id }}</td><td>{{ $t->created_at->format('d.m.Y H:i') }}</td><td>{{ $t->type->value }}@if ($t->related_transaction_id) → #{{ $t->related_transaction_id }}@endif</td>
+                <td>{{ $t->id }}</td><td>{{ $t->created_at->format('d.m.Y H:i') }}</td><td>{{ \App\Support\Labels::voucherTx($t->type->value) }}@if ($t->related_transaction_id) → #{{ $t->related_transaction_id }}@endif</td>
                 <td class="num">{{ Money::format((int) $t->amount) }}</td><td class="num">{{ Money::format((int) $t->balance_after) }}</td>
                 <td>{{ $t->location?->name }}</td><td>{{ $t->staffMember?->name }}</td>
                 <td>{{ $t->currentReceiptNumber() }}@if ($t->corrections->isNotEmpty()) <span class="badge warn">korekta</span>@endif</td>
-                <td>{{ $t->payment_method }}</td>
+                <td>{{ \App\Support\Labels::payment($t->payment_method) }}</td>
                 <td>@if ($t->surcharge)dopłata {{ Money::format((int) $t->surcharge) }} @endif @if ($t->fiscal_amount)· fiskalizacja {{ Money::format((int) $t->fiscal_amount) }}@endif {{ $t->note }}</td>
             </tr>
         @endforeach
@@ -82,12 +82,12 @@
 </div>
 <div class="grid grid-2">
 <div class="card"><h3>Wysyłki</h3>
-    @forelse ($voucher->deliveries as $d)<div>{{ $d->channel }} → {{ $d->recipient }} · <x-status :status="$d->status" /> {{ $d->sent_at?->format('d.m H:i') ?? $d->scheduled_at->format('d.m H:i') }}@if ($d->is_resend) <span class="badge">ponowna</span>@endif</div>
-    @empty <p class="muted">Brak.</p> @endforelse
+    @forelse ($voucher->deliveries as $d)<div>{{ $d->channel === 'email' ? 'E-mail' : ($d->channel === 'sms' ? 'SMS' : $d->channel) }} → {{ $d->recipient }} · <x-status :status="$d->status" /> {{ $d->sent_at?->format('d.m H:i') ?? $d->scheduled_at->format('d.m H:i') }}@if ($d->is_resend) <span class="badge">ponowna</span>@endif</div>
+    @empty <p class="muted">Nie wysyłano jeszcze tego vouchera.</p> @endforelse
 </div>
 <div class="card"><h3>Dziennik audytu</h3>
-    @forelse ($audit as $a)<div><small>{{ $a->created_at->format('d.m.Y H:i') }}</small> {{ $a->action }} @if ($a->reason)— {{ $a->reason }}@endif</div>
-    @empty <p class="muted">Brak.</p> @endforelse
+    @forelse ($audit as $a)<div><small>{{ $a->created_at->format('d.m.Y H:i') }}</small> {{ \App\Support\Labels::audit($a->action) }} @if ($a->reason)— {{ $a->reason }}@endif</div>
+    @empty <p class="muted">Brak wpisów.</p> @endforelse
 </div>
 </div>
 @endsection

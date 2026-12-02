@@ -19,7 +19,7 @@
     @forelse ($vouchers as $v)
         <tr>
             <td><a href="/vouchery/{{ $v->id }}" class="mono">{{ $v->code }}</a></td>
-            <td>{{ $v->template?->name ?? '—' }}</td><td>{{ $v->tax_mode->value }}</td><td>{{ $v->channel }}</td>
+            <td>{{ $v->template?->name ?? '—' }}</td><td>{{ $v->tax_mode->value }}</td><td>{{ \App\Support\Labels::channel($v->channel) }}</td>
             <td><x-status :status="$v->status" /></td>
             <td class="num">{{ Money::format((int) $v->initial_value) }}</td><td class="num">{{ Money::format((int) $v->balance) }}</td>
             <td>{{ $v->issuingLocation?->name }}</td><td>{{ $v->expires_at?->format('d.m.Y') }}</td>

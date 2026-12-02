@@ -1,16 +1,18 @@
 @extends('layouts.tenant')
-@section('title', 'Moje konto i zgody')
+@section('title', 'Dane i powiadomienia')
 @section('content')
-<h1>Moje konto</h1>
+<div class="page-head"><h1>Dane i powiadomienia</h1><p>Ty decydujesz, jak {{ app('tenant')->displayName() }} może się z Tobą kontaktować.</p></div>
 <form method="post" action="/zgody" class="card">@csrf
     <x-field name="name" label="Imię" :value="auth('customer')->user()->name" />
-    <h3>Zgody marketingowe — tylko {{ app('tenant')->displayName() }}</h3>
-    <p class="muted">Każda sieć ma osobne zgody. Nie udostępniamy Twoich danych innym firmom korzystającym z OVYLY.</p>
+    <h3>Oferty i nowości</h3>
+    <p class="muted" style="margin-top:-6px">Zgody dotyczą tylko {{ app('tenant')->displayName() }}. Nie udostępniamy Twoich danych innym firmom korzystającym z OVYLY.</p>
     <x-field name="email" label="Oferty e-mailem" type="checkbox" :value="$m->consent_marketing_email" />
     <x-field name="sms" label="Oferty SMS" type="checkbox" :value="$m->consent_marketing_sms" />
-    <x-field name="push" label="Powiadomienia push" type="checkbox" :value="$m->consent_marketing_push" />
-    <button class="btn">Zapisz</button>
+    <x-field name="push" label="Powiadomienia w telefonie" type="checkbox" :value="$m->consent_marketing_push" />
+    <button class="btn block">Zapisz</button>
 </form>
-<div class="card spread"><form method="post" action="/wyloguj">@csrf<button class="btn ghost">Wyloguj</button></form>
-<form method="post" action="/opusc-program" onsubmit="return confirm('Opuścić program tej sieci? Zgody zostaną wycofane.')">@csrf<button class="btn danger small">Opuść program</button></form></div>
+<div class="menu-list">
+    <form method="post" action="/wyloguj">@csrf<button><span class="ico"><x-icon name="log-out" size="20" /></span><span class="lbl">Wyloguj się</span></button></form>
+    <form method="post" action="/opusc-program" onsubmit="return confirm('Opuścić program tej sieci? Zgody zostaną wycofane.')">@csrf<button class="danger"><span class="ico"><x-icon name="circle-x" size="20" /></span><span class="lbl">Opuść program<small>Twoje dane w innych sieciach zostaną bez zmian</small></span></button></form>
+</div>
 @endsection

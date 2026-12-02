@@ -54,6 +54,10 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
 - External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
   refused in production unless `OVYLY_ALLOW_MOCKS=true`.
 - UI text is Polish; code, identifiers and comments in English.
+- UI look: one design system in `public/css/ovyly.css` (Plus Jakarta Sans, Lucide icons via `<x-icon>`). Never show raw codes
+  to users: use `App\Support\Labels` (statuses via `<x-status>`, voucher/loyalty tx, events, audit actions, channels).
+- Guest app bottom bar (`layouts/tenant.blade.php`): max 5 items, the loyalty card (`/karta`) always in the middle; extra
+  sections live in segmented tabs (`tenant/_tabs-*.blade.php`) or the `/konto` menu.
 - Blade gotcha: a directive glued to a word (`zł@endif`) is not parsed — always put a space before `@`.
 
 ## Layout

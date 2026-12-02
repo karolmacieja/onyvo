@@ -348,6 +348,14 @@ class TenantController extends Controller
 
     // --- consents & account --------------------------------------------------------------------------------------------------
 
+    /** "Konto" tab: account menu for members, sign-in prompt and public links for guests. */
+    public function account()
+    {
+        $user = Auth::guard('customer')->user();
+
+        return view('tenant.account', ['me' => $user, 'm' => $user ? $this->membership() : null]);
+    }
+
     public function consents()
     {
         return view('tenant.consents', ['m' => $this->membership()]);

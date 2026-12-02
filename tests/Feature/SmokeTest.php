@@ -133,7 +133,7 @@ class SmokeTest extends TestCase
     {
         $company = Company::where('slug', 'bistro')->first();
         $h = $this->host('bistro');
-        foreach (['/', '/manifest.webmanifest', '/sw.js', '/sklep', '/regulamin', '/lokale', '/logowanie', '/rezerwacje'] as $p) {
+        foreach (['/', '/manifest.webmanifest', '/sw.js', '/sklep', '/regulamin', '/lokale', '/logowanie', '/rezerwacje', '/konto'] as $p) {
             $this->get($h.$p)->assertOk();
         }
         $design = VoucherDesign::where('company_id', $company->id)->where('is_default', true)->first();
@@ -142,11 +142,22 @@ class SmokeTest extends TestCase
         $this->get($h.'/v/'.$voucher->public_token)->assertOk()->assertSee($voucher->code);
         $this->get($h.'/v/'.$voucher->public_token.'/pdf')->assertOk();
         $user = User::where('phone', '+48600111222')->first();
-        foreach (['/karta', '/nagrody', '/misje', '/konkursy', '/vouchery', '/zgody'] as $p) {
+        foreach (['/karta', '/nagrody', '/misje', '/konkursy', '/vouchery', '/zgody', '/konto'] as $p) {
             $this->actingAs($user, 'customer')->get($h.$p)->assertOk();
         }
         $this->actingAs($user, 'customer')->getJson($h.'/token?target=P')->assertOk()->assertJsonStructure(['token', 'expires_at', 'qr']);
         $this->get('http://panel.'.config('ovyly.root_domain').'/sklep')->assertNotFound(); // reserved hosts never serve tenant routes
         $this->get('http://nieistnieje.'.config('ovyly.root_domain').'/')->assertNotFound();
+    }
+
+    public function test_guest_app_bottom_bar_has_at_most_five_items_with_the_card_in_the_middle(): void
+    {
+        $user = User::where('phone', '+48600111222')->first();
+        $html = $this->actingAs($user, 'customer')->get($this->host('bistro').'/nagrody')->assertOk()->getContent();
+        preg_match('~<nav class="app-nav".*?</nav>~s', $html, $nav);
+        preg_match_all('~<a href="([^"]+)"~', $nav[0], $links);
+        $this->assertLessThanOrEqual(5, count($links[1]));
+        $this->assertSame('/karta', $links[1][intdiv(count($links[1]), 2)]);
+        $this->assertStringContainsString('aria-current="page"', $nav[0]); // the Nagrody tab is marked as current
     }
 }

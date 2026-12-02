@@ -1,6 +1,6 @@
 // Service worker of {{ app('tenant')->displayName() }} (one per origin = one per company).
-const CACHE = 'ovyly-{{ app('tenant')->id }}-v5';
-const SHELL = ['/', '/css/ovyly.css?v=5', '/js/app.js?v=1'];
+const CACHE = 'ovyly-{{ app('tenant')->id }}-v6';
+const SHELL = ['/', '/css/ovyly.css?v=6', '/js/app.js?v=1'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
