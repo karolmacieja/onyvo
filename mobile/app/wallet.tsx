@@ -1,9 +1,11 @@
-import { router, Stack, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { api, money, WalletEntry } from '../src/api';
 import { useSession } from '../src/session';
-import { Button, Card, Muted, s } from '../src/ui';
+import { AppBar } from '../src/appbar';
+import { TAB_BAR_SPACE } from '../src/tabbar';
+import { Card, Muted, s } from '../src/ui';
 
 /** Consolidated wallet of the shared OVYLY App: one card per company the customer visited. */
 export default function Wallet() {
@@ -18,12 +20,8 @@ export default function Wallet() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
-      <Stack.Screen options={{ headerRight: () => <Text onPress={() => router.push('/settings')} style={{ color: '#fff', fontWeight: '600' }}>Ustawienia</Text> }} />
-      <View style={[s.row, { marginBottom: 12 }]}>
-        <Button title="Mój kod QR" kind="accent" style={{ flex: 1 }} onPress={() => router.push('/qr')} />
-        <Button title="Skanuj lokal" kind="ghost" style={{ flex: 1 }} onPress={() => router.push('/scan')} />
-      </View>
+    <View style={{ flex: 1 }}>
+    <ScrollView style={s.screen} contentContainerStyle={[s.content, { paddingBottom: TAB_BAR_SPACE }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
       {items?.length === 0 && (
         <Card><Text style={s.h2}>Pusty portfel</Text><Muted>Pokaż swój kod QR przy kasie w dowolnym lokalu korzystającym z OVYLY albo zeskanuj kod na stoliku.</Muted></Card>
       )}
@@ -37,7 +35,8 @@ export default function Wallet() {
           </View>
         </Pressable>
       ))}
-      {visibility === 'all' && <Button title="Odkrywaj kolejne miejsca" kind="ghost" onPress={() => router.push('/discover')} />}
     </ScrollView>
+    <AppBar active="wallet" discover={visibility === 'all'} />
+    </View>
   );
 }

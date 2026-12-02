@@ -5,12 +5,14 @@ import QRCode from 'react-native-qrcode-svg';
 import { api, ApiError, CompanyProfile, money, Voucher } from '../../src/api';
 import { isWhiteLabel } from '../../src/config';
 import { useSession } from '../../src/session';
+import { TAB_BAR_SPACE, TabBar, TabItem, withCardInMiddle } from '../../src/tabbar';
 import { Button, Card, ErrorText, Field, Loading, Muted, s } from '../../src/ui';
 
 type Card = { points: number; stamps: number; visits: number; static_qr: string; consents: { email: boolean; sms: boolean; push: boolean } };
 type Rewards = { catalog: { id: number; name: string; description: string | null; cost_points: number | null; cost_stamps: number | null; availability: string; affordable: boolean }[];
   mine: { id: number; name: string; availability: string; expires_at: string | null }[] };
 type Mission = { id: number; name: string; description: string | null; target: number; progress: number; completed: boolean };
+const VOUCHER_STATUS: Record<string, string> = { GENERATED: 'nieaktywny', ACTIVE: 'aktywny', PARTIALLY_USED: 'częściowo wykorzystany', REDEEMED: 'wykorzystany', EXPIRED: 'wygasły', CANCELLED: 'anulowany' };
 type Tab = 'card' | 'rewards' | 'vouchers' | 'missions' | 'account';
 
 /** One company's space: loyalty card, rewards (dynamic 60 s QR), vouchers, missions and per-company consents. */
@@ -57,27 +59,22 @@ export default function CompanyScreen() {
     try { await fn(); if (ok) Alert.alert(ok); await load(); } catch (e) { setError(e instanceof ApiError ? e.message : 'Brak połączenia.'); }
   };
 
+  const others: TabItem<Tab>[] = [
+    profile.modules.vouchers && { key: 'vouchers', label: 'Vouchery', icon: 'gift' },
+    profile.modules.rewards && { key: 'rewards', label: 'Nagrody', icon: 'award' },
+    profile.modules.rewards && { key: 'missions', label: 'Misje', icon: 'target' },
+    { key: 'account', label: 'Konto', icon: 'user' },
+  ].filter(Boolean) as TabItem<Tab>[];
+  const tabs = withCardInMiddle(others, { key: 'card', label: 'Karta', icon: 'qr' });
+
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
+    <View style={{ flex: 1 }}>
+    <ScrollView style={s.screen} contentContainerStyle={[s.content, !notMember && { paddingBottom: TAB_BAR_SPACE }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}>
       <Stack.Screen options={{ title: profile.name, headerStyle: { backgroundColor: profile.colors.primary } }} />
       {notMember ? (
         <JoinCard profile={profile} onJoin={(c) => act(() => api('/me/memberships', { body: { consent_terms: true, ...c }, tenant }), 'Witamy w programie!')} />
       ) : (
         <>
-          <View style={[s.row, { flexWrap: 'wrap', marginBottom: 12 }]}>
-            {([['card', 'Karta'], ['rewards', 'Nagrody'], ['vouchers', 'Vouchery'], ['missions', 'Misje'], ['account', 'Zgody']] as [Tab, string][])
-              .filter(([t]) => (t !== 'rewards' && t !== 'missions') || profile.modules.rewards).filter(([t]) => t !== 'vouchers' || profile.modules.vouchers)
-              .map(([t, label]) => (
-                <Text key={t} onPress={() => setTab(t)} accessibilityRole="button" style={t === 'card'
-                  // The loyalty card is the main action: always highlighted, larger and in the accent colour.
-                  ? { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, overflow: 'hidden', fontSize: 16, fontWeight: '800',
-                      backgroundColor: tab === t ? profile.colors.primary : profile.colors.accent, color: tab === t ? '#fff' : '#14232B' }
-                  : { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, overflow: 'hidden',
-                      backgroundColor: tab === t ? profile.colors.primary : '#E9F3EE', color: tab === t ? '#fff' : '#14232B', fontWeight: '600' }}>
-                  {label}</Text>
-              ))}
-          </View>
-
           {tab === 'card' && card && (
             <View style={[s.card, { backgroundColor: profile.colors.primary, alignItems: 'center' }]}>
               <Text style={{ color: '#fff', fontWeight: '700' }}>Pokaż kod przy kasie</Text>
@@ -145,6 +142,8 @@ export default function CompanyScreen() {
       )}
       <ErrorText>{error}</ErrorText>
     </ScrollView>
+    {!notMember && <TabBar items={tabs} active={tab} cardKey="card" onSelect={setTab} accent={profile.colors.accent} />}
+    </View>
   );
 }
 
@@ -175,7 +174,7 @@ function VoucherCard({ v, tenant, act }: { v: Voucher; tenant: string; act: (fn:
     <Pressable onPress={() => setOpen(!open)}>
       <Card>
         <Text style={s.h2}>{money(v.balance)} <Text style={s.muted}>/ {money(v.initial_value)}</Text></Text>
-        <Muted>{v.code} · {v.status}{v.expires_at ? ' · do ' + v.expires_at.slice(0, 10) : ''}</Muted>
+        <Muted>{v.code} · {VOUCHER_STATUS[v.status] ?? v.status.toLowerCase()}{v.expires_at ? ' · do ' + v.expires_at.slice(0, 10) : ''}</Muted>
         {open && (
           <>
             <View style={s.qrBox}><QRCode value={v.qr} size={200} /></View>

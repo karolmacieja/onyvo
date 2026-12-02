@@ -3,11 +3,14 @@ import React from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useSession } from '../src/session';
 import { Button, Card, Muted, s } from '../src/ui';
+import { AppBar } from '../src/appbar';
+import { TAB_BAR_SPACE } from '../src/tabbar';
 
 export default function Settings() {
   const { me, visibility, setVisibility, pinned, setPinned, signOut } = useSession();
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
+    <View style={{ flex: 1 }}>
+    <ScrollView style={s.screen} contentContainerStyle={[s.content, { paddingBottom: TAB_BAR_SPACE }]}>
       <Card>
         <Text style={s.h2}>Widok</Text>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
@@ -23,5 +26,7 @@ export default function Settings() {
         <Button title="Wyloguj" kind="ghost" onPress={async () => { await signOut(); router.replace('/login'); }} />
       </Card>
     </ScrollView>
+    <AppBar active="settings" discover={visibility === 'all'} />
+    </View>
   );
 }

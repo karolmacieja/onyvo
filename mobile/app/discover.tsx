@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { api, CompanyProfile } from '../src/api';
 import { Card, Field, Loading, Muted, s } from '../src/ui';
+import { AppBar } from '../src/appbar';
+import { TAB_BAR_SPACE } from '../src/tabbar';
 
 const INDUSTRIES: Record<string, string> = { gastro: 'Gastronomia', hotel: 'Hotele', beauty: 'Beauty', fitness: 'Fitness', services: 'Usługi' };
 
@@ -23,7 +25,8 @@ export default function Discover() {
   }, [q, industry]);
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
+    <View style={{ flex: 1 }}>
+    <ScrollView style={s.screen} contentContainerStyle={[s.content, { paddingBottom: TAB_BAR_SPACE }]}>
       <Field label="Szukaj" value={q} onChangeText={setQ} placeholder="Nazwa lokalu" />
       <View style={[s.row, { flexWrap: 'wrap', marginBottom: 12 }]}>
         {Object.entries(INDUSTRIES).map(([k, v]) => (
@@ -41,5 +44,7 @@ export default function Discover() {
         </Pressable>
       ))}
     </ScrollView>
+    <AppBar active="discover" />
+    </View>
   );
 }
