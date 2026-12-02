@@ -20,7 +20,7 @@
 <div class="card">
     <label>Wzór graficzny</label>
     <select name="design_id" id="designSelect">@foreach ($designs as $d)<option value="{{ $d->id }}" @selected($default?->id === $d->id)>{{ $d->name }}</option>@endforeach</select>
-    <div class="preview-wrap" style="margin-top:10px;overflow:auto"><div id="designPreview" style="transform-origin:top left"></div></div>
+    <div class="preview-wrap" style="margin-top:10px;overflow:auto"><div id="designPreview" style=""></div></div>
 </div>
 @endif
 <div class="card">

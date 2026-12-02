@@ -1,0 +1,51 @@
+# Status backlogu (arkusz „Plan wdrożenia i macierz funkcji”)
+
+Legenda: ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
+
+| ID | Funkcja | Status | Gdzie |
+| --- | --- | --- | --- |
+| F-01 | Panel Operatora (multi-tenant) | ✅ | `/operator` — sieci, pakiety, dodatki, rozliczenia, monitoring, KPI |
+| F-02 | Panel per sieć, role Właściciel / Manager | ✅ | `panel.*`, `PanelUser` (OWNER/ADMIN/MANAGER + lokale) |
+| F-03 | Firma → Spółki (NIP) → Lokale + Sklep Online | ✅ | `legal_entities`, `locations.is_virtual` |
+| F-04 | API-First, separacja users / memberships (RODO) | ✅ | `routes/api.php`, `company_memberships`, `consent_logs` |
+| F-05 | Parowanie urządzeń, PIN-y per lokal, `location_staff`, audyt | ✅ | `DeviceService`, skaner |
+| F-06 | Sklep WWW z własną bramką sieci, wysyłka w dniu prezentu | ✅ (Stripe, Przelewy24, bramka testowa) 🟡 PayU/Tpay do dopisania jako kolejne sterowniki | `PaymentService`, `/sklep` |
+| F-07 | Vouchery papierowe (GENERATED → ACTIVE, in blanco) | ✅ | serie, `/blankiet` w skanerze |
+| F-08 | Sprzedaż stacjonarna cyfrowa, podgląd QR, „zmień e-mail” (15 min / manager) | ✅ | skaner `/sprzedaz` |
+| F-09 | Typy voucherów, banery zakresu/wykluczeń, checkbox, `external_pos_category_ids` | ✅ | szablony, skaner |
+| F-10 | Zasięg lokali, tryb wielokrotny / jednorazowy | ✅ | |
+| F-11 | Append-only ledger, idempotencja, FOR UPDATE, stany | ✅ | `VoucherLedger`, triggery DB |
+| F-12 | MPV / SPV / PROMO + dokumenty | ✅ 🟡 Fakturownia/KSeF wymaga konta | `DocumentService` |
+| F-13 | Dwupoziomowy clearing + noty obciążeniowe | ✅ | `/clearing`, raporty |
+| F-14 | Raport kasowy zamknięcia zmiany | ✅ | `ShiftCashReport`, skaner `/zmiana` |
+| F-15 | Skaner: podgląd/realizacja, banery fiskalne, nr POS, kalkulator, storno, korekty | ✅ | |
+| F-16 | PWA per sieć (manifest, SW, Web Push, instrukcja iOS) | ✅ 🟡 VAPID w `.env` | tenant host |
+| F-17 | Apple Wallet / Google Wallet | ✅ (generowanie .pkpass i linków JWT) 🟡 wymaga certyfikatu Apple i konta Google Wallet; push aktualizacji passów (APNs) do dopisania | `app/Services/Wallet` |
+| F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |
+| F-19 | Katalog nagród z wyborem lokali | ✅ | |
+| F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |
+| F-21 | Integracja iD POS | 🟡 interfejs `PosProvider`, API `/scanner/pos/...`, symulator; adapter iD POS po umowie z ID.POS Polska (API niepubliczne) | |
+| F-22 | Wspólna aplikacja natywna | ⛔ osobny projekt (React Native/Flutter); backend gotowy: `/me/wallet`, `X-Tenant-ID`, `in_oryvo_app` | |
+| F-23 | Uniwersalny QR + portfel kart | ✅ backend (`/scanner/identify`, `/me/wallet`) ⛔ UI natywne | |
+| F-24 | Aplikacje white-label Enterprise | ⛔ CI/CD aplikacji natywnych; backend: `/config` + `X-Tenant-ID`, dodatek „enterprise_app” w cenniku | |
+| F-25 | Hosting SeoHost / DirectAdmin, wildcard, domeny | ✅ 🟡 konfiguracja serwera wg `docs/deployment.md` | |
+| F-26 | Import legacy (tryb A/B, dry-run, cofanie, migracja w locie) | ✅ | `LegacyImporter`, `/import`, skaner `/migracja` |
+| F-27 | Raporty 3 poziomów + eksporty | ✅ (18 raportów: ekran/druk/PDF/XLSX/CSV) 🟡 cykliczna wysyłka raportów e-mailem do dopisania | `app/Reports` |
+| F-28 | Własne domeny klientów + raporty lojalności | ✅ 🟡 DNS/DirectAdmin | `/domeny`, `DomainService` |
+| F-29 | Wydruki i pliki: potwierdzenia, podsumowania | ✅ | potwierdzenie 80 mm PDF, raporty |
+| F-30 | Wydruki w lojalności | ✅ | potwierdzenie naliczenia (druk), raporty |
+| F-31 | Misje | ✅ | `MissionEngine` |
+| F-32 | Konkursy | ✅ | `ContestService`, `/konkursy` |
+| F-33 | Ręczne przypisywanie nagród (powód + audyt) | ✅ | `/klienci` |
+| F-34 | Opinie Google (zaproszenia, QR, kliknięcia, synchronizacja, bez gatingu) | ✅ 🟡 klucz Places API | `ReviewService` |
+| F-35 | Opcjonalne przypisanie vouchera (bez pytania o prezent), Claim, Transfer | ✅ | |
+| F-36 | Pakiety, kompozytor, Feature Flags 2-poziomowe | ✅ | `Features`, `/moduly`, `/operator/sieci` |
+| F-37 | Wycena: baza + użytkownicy (+ progi, rabaty, dodatki) | ✅ | `PricingCalculator`, `/abonament` |
+| F-38 | Kreator wzorów (czcionki, grafiki, układ, podgląd, PDF, sezonowość) | ✅ | `/wzory` |
+| F-47 | Wspólna historia zdarzeń, jedna tożsamość | ✅ | `customer_events` |
+| F-48 | Przełącznik obecności we wspólnej ORYVO App | ✅ | ustawienia sieci, `/me/wallet` |
+| F-49 | Rezerwacje | ✅ (wersja bazowa: zasoby, sloty, panel, PWA) | `BookingService` |
+| F-50 | CRM 360°, RFM, tagi VIP, historia zgód | ✅ | `/klienci`, `Segments` |
+| F-51 | Marketing z poszanowaniem zgód per firma/kanał | ✅ | `CampaignService`, `/kampanie` |
+| F-52 | Ekosystem integracji (inne POS, PMS, kalendarze) | 🟡 punkty rozszerzeń: `PosProvider`, `InvoicingProvider`, `PlacesProvider`, `SmsSender`, sterowniki bramek | |
+| F-53 | Dashboard 8 KPI | ✅ | `KpiService`, `/operator`, pulpit sieci |

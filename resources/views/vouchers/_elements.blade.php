@@ -8,7 +8,12 @@
         if (! in_array($key, ['qr', 'logo'], true)) {
             $css .= "font-family:'".$font."',DejaVu Sans,Arial,sans-serif;font-size:".($e['size'] ?? 10).'pt;font-weight:'.($e['weight'] ?? 'normal').';text-align:'.($e['align'] ?? 'left').';color:'.($e['color'] ?? $cfg['text_color']).';';
             $width = $cfg['width_mm'] - ($e['x'] ?? 0) - 4;
-            if (($e['align'] ?? 'left') === 'center') { $css .= 'width:'.min($width, ($el['qr']['size'] ?? 22) + 10).'mm;margin-left:-5mm;'; } else { $css .= 'width:'.$width.'mm;'; }
+            $qr = $el['qr'] ?? null;
+            // Text left of a visible QR code never runs under it.
+            if ($key !== 'code' && $qr && ($qr['visible'] ?? true) && ($e['x'] ?? 0) < $qr['x'] && ($e['y'] ?? 0) < $qr['y'] + $qr['size'] + 2) {
+                $width = $qr['x'] - ($e['x'] ?? 0) - 4;
+            }
+            if (($e['align'] ?? 'left') === 'center') { $css .= 'width:'.min($width, ($el['qr']['size'] ?? 22) + 10).'mm;'; } else { $css .= 'width:'.$width.'mm;'; }
         }
         return $css.implode('', $extra);
     };

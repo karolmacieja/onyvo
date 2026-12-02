@@ -55,7 +55,7 @@
         const q = new URLSearchParams({ amount: label, dedication: shop.querySelector('[name=dedication]').value, recipient: shop.querySelector('[name=recipient_name]').value });
         const r = await fetch('/sklep/wzor/' + design.value + '?' + q); if (r.ok) preview.innerHTML = await r.text();
         const w = preview.firstElementChild ? preview.firstElementChild.getBoundingClientRect().width : 0;
-        const max = preview.parentElement.clientWidth - 20; preview.style.transform = w > max ? 'scale(' + (max / w) + ')' : '';
+        const max = preview.parentElement.clientWidth - 20; preview.style.zoom = w > max ? String(max / (w / (parseFloat(preview.style.zoom) || 1))) : '1';
       }, 300);
     };
     shop.addEventListener('change', () => { syncAmount(); refresh(); });

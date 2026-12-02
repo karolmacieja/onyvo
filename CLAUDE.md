@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+ORYVO: multi-tenant SaaS (vouchers, loyalty, Google reviews, bookings, CRM, marketing) for networks of venues.
+Product docs: `README.md`, `docs/architecture.md`, `docs/deployment.md`, `docs/api.md`, `docs/backlog-status.md`.
+Keep this file and `docs/backlog-status.md` up to date when architecture, conventions or scope change.
+
+## Stack
+- PHP 8.3, Laravel 13, MySQL/MariaDB InnoDB (required: ledger triggers, `SELECT ... FOR UPDATE`).
+- Blade + plain CSS (`public/css/oryvo.css`) + small vanilla JS (`public/js/*.js`). No build step (shared hosting).
+- dompdf (PDF, DejaVu fonts for Polish), openspout (XLSX), chillerlan/php-qrcode, Sanctum (customer API tokens),
+  minishlink/web-push.
+
+## Commands
+```bash
+php artisan migrate:fresh --seed   # demo data (see README)
+php artisan test                   # MariaDB database oryvo_test (phpunit.xml)
+vendor/bin/pint                    # formatting
+php artisan schedule:run           # cron every minute in production (see routes/console.php)
+```
+
+## Hosts and routing (`bootstrap/app.php`)
+- `api.{root}/v1` → `routes/api.php`; `panel.{root}` → `routes/panel.php`; `skaner.{root}` → `routes/scanner.php`;
+  `{root}` → `routes/marketing.php`; any other host → tenant (`ResolveTenant`: `{slug}.{root}` or ACTIVE `Domain`)
+  with `routes/tenant.php` and the same API under `/api/v1`.
+- Domain groups are registered before the catch-all tenant group. Reserved slugs: `config/oryvo.php`.
+- Links between hosts: `App\Support\Hosts::url(Hosts::panel(), '/path')`.
+
+## Core rules
+- Money is integer grosze everywhere (`App\Support\Money`). Never floats.
+- Voucher balances change ONLY through `VoucherLedger::record()` (append-only `voucher_transactions`, DB triggers
+  forbid UPDATE/DELETE, row lock on the voucher, idempotency key unique per company). Corrections are new rows
+  (VOID, REFUND, EXPIRE, receipt corrections in `receipt_corrections`).
+- Loyalty balances change only through `LoyaltyService::record()` (append-only `loyalty_transactions`).
+- Global identity (`users`) vs per-company `company_memberships` (balances, consents, CRM). A company sees a
+  customer only after a membership exists. Consents are per company and channel; history in `consent_logs`.
+- Every interaction is also written to `customer_events` (`EventHistory::record`).
+- Tenant isolation: query tenant data with `Model::forCompany($company)`; panel controllers use
+  `PanelController::company()` and `location()` (managers are limited to their locations). Never find by id alone.
+- Feature flags: `Features::enabled($company, 'module.sub')`. Level 1 = `entitled_modules` (SuperAdmin),
+  level 2 = `disabled_features` (company admin). Use the `feature:` middleware on routes; switching off never deletes data.
+- Business errors: throw `App\Exceptions\DomainException::make(key, polish message, status)`. Rendered as JSON for
+  API, flash error for web.
+- Operations carry an `OperationContext` (company, location, device, staff, panel user, shift, manager escalation);
+  sensitive actions write `Audit::log()`.
+- Scanner rules: waiter void within 15 min, then manager PIN; receipt number mandatory and validated
+  (`ReceiptValidator`); waiter never asks "gift or for you" — only optional `assign_to`.
+- External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
+  refused in production unless `ORYVO_ALLOW_MOCKS=true`.
+- UI text is Polish; code, identifiers and comments in English.
+- Blade gotcha: a directive glued to a word (`zł@endif`) is not parsed — always put a space before `@`.
+
+## Layout
+```
+app/Enums                 Module (feature flags), VoucherStatus, TaxMode, VoucherType, TxType
+app/Models                Eloquent models (BelongsToCompany, AppendOnly traits)
+app/Services/Vouchers     ledger, issuer, redeemer, lifecycle (refund/expire), ownership, deliveries, renderer, importer, clearing
+app/Services/Loyalty      loyalty ledger, dynamic 60 s tokens, missions, contests
+app/Services/...          Customers (identity, OTP), Payments (gateways), Documents (notes/invoices), Reviews,
+                          Notifications, Wallet, Billing (pricing, KPI), Scanner (devices, PINs, shifts), Pos, Bookings, Crm, Marketing, Tenancy
+app/Reports               report framework (3 audiences) + exporter (print/PDF/XLSX/CSV)
+app/Panel/Crud            declarative CRUD resources for simple panel screens
+app/Http/Controllers      Panel, Operator, Scanner, Tenant, Api, Marketing
+resources/views           layouts, panel, operator, scanner, tenant, marketing, reports, vouchers (design), documents, mail
+tests/Feature             engine, loyalty, shop/import, API, smoke (all pages); tests/Support/Fixtures.php
+```
