@@ -51,6 +51,11 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
   sensitive actions write `Audit::log()`.
 - Scanner rules: waiter void within 15 min, then manager PIN; receipt number mandatory and validated
   (`ReceiptValidator`); waiter never asks "gift or for you" — only optional `assign_to`.
+- Redemption follows the voucher's sale rules: SINGLE is always used in full; a rest above the bill becomes
+  `service_amount` added to the bill (no limit, no guest consent/notification; PROMO rests just lapse). MULTI never
+  takes more than the bill; the rest stays on the balance. Several vouchers on one bill (`redeemMany`, scanner
+  `/rachunek`) share `redemption_group`; bill totals live on the group's last row; storno voids the whole group.
+  Fiscal maths in `FiscalHints::settle`.
 - External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
   refused in production unless `OVYLY_ALLOW_MOCKS=true`.
 - UI text is Polish; code, identifiers and comments in English.

@@ -74,7 +74,7 @@
                 <td>{{ $t->location?->name }}</td><td>{{ $t->staffMember?->name }}</td>
                 <td>{{ $t->currentReceiptNumber() }}@if ($t->corrections->isNotEmpty()) <span class="badge warn">korekta</span>@endif</td>
                 <td>{{ \App\Support\Labels::payment($t->payment_method) }}</td>
-                <td>@if ($t->surcharge)dopłata {{ Money::format((int) $t->surcharge) }} @endif @if ($t->fiscal_amount)· fiskalizacja {{ Money::format((int) $t->fiscal_amount) }}@endif {{ $t->note }}</td>
+                <td>@if ($t->surcharge)dopłata {{ Money::format((int) $t->surcharge) }} @endif @if ($t->service_amount)· serwis {{ Money::format((int) $t->service_amount) }} @endif @if ($t->redemption_group)· rachunek z kilkoma voucherami @endif @if ($t->fiscal_amount)· fiskalizacja {{ Money::format((int) $t->fiscal_amount) }}@endif {{ $t->note }}</td>
             </tr>
         @endforeach
         </tbody>

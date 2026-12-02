@@ -36,6 +36,7 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 | POST | `/scanner/session` | `{pin}` → `{staff_token}` (12 h) |
 | POST | `/scanner/preview` | `{code}` → saldo, problemy, baner fiskalny, zakres/wykluczenia |
 | POST | `/scanner/redeem` | `{code, amount?, bill_total?, pos_receipt_number, scope_confirmed?}` |
+| POST | `/scanner/redeem-many` | `{codes[], bill_total, pos_receipt_number, scope_confirmed?}` — jeden rachunek, kilka voucherów (w podanej kolejności); sumy rachunku (dopłata, serwis, fiskalizacja) w odpowiedzi i na ostatniej transakcji |
 | POST | `/scanner/transactions/{id}/void` | `{reason}` (po 15 min `X-Manager-Pin`) |
 | POST | `/scanner/transactions/{id}/receipt` | `{pos_receipt_number, reason}` + `X-Manager-Pin` |
 | POST | `/scanner/sell`, `/scanner/paper/activate` | sprzedaż cyfrowa, aktywacja blankietu |

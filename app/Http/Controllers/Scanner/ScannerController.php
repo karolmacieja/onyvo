@@ -33,6 +33,7 @@ use App\Support\Money;
 use App\Support\Pdf;
 use App\Support\Qr;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Waiter scanner (skaner.{root}): device paired with a location, PIN login, preview -> redeem with fiscal banners,
@@ -186,18 +187,95 @@ class ScannerController extends Controller
         return redirect('/potwierdzenie/'.$tx->id)->with('ok', 'Zrealizowano '.Money::format(-$tx->amount).'.');
     }
 
+    /** One bill paid with several vouchers: the codes collected so far live in this device's session. */
+    public function bill(Request $request, VoucherRedeemer $redeemer)
+    {
+        $this->feature('vouchers');
+        $location = $this->device()->location;
+        $items = [];
+        foreach ($this->billCodes($request) as $code) {
+            try {
+                $items[] = $redeemer->preview($location->company, $location, $code);
+            } catch (DomainException) {
+                // A voucher that vanished (cancelled meanwhile) simply drops off the list.
+            }
+        }
+
+        return view('scanner.bill', ['items' => $items, 'idempotencyKey' => (string) Str::uuid()]);
+    }
+
+    public function billAdd(Request $request, VoucherRedeemer $redeemer)
+    {
+        $this->feature('vouchers');
+        $code = (string) $request->validate(['code' => ['required', 'string', 'max:200']])['code'];
+        $location = $this->device()->location;
+        $p = $redeemer->preview($location->company, $location, $code);
+        if (! $p['redeemable']) {
+            return redirect('/rachunek')->with('error', $p['voucher']->code.': '.implode(' ', $p['problems']));
+        }
+        $codes = $this->billCodes($request);
+        $norm = Voucher::normalizeCode($p['voucher']->code);
+        if (! in_array($norm, $codes, true)) {
+            $codes[] = $norm;
+        }
+        $request->session()->put('bill.codes', array_slice($codes, 0, 20));
+
+        return redirect('/rachunek')->with('ok', 'Dodano voucher '.$p['voucher']->code.'.');
+    }
+
+    public function billRemove(Request $request)
+    {
+        $code = Voucher::normalizeCode((string) $request->validate(['code' => ['required', 'string']])['code']);
+        $request->session()->put('bill.codes', array_values(array_diff($this->billCodes($request), [$code])));
+
+        return redirect('/rachunek');
+    }
+
+    public function billClear(Request $request)
+    {
+        $request->session()->forget('bill.codes');
+
+        return redirect('/skanuj');
+    }
+
+    public function billRedeem(Request $request, VoucherRedeemer $redeemer)
+    {
+        $this->feature('vouchers');
+        $data = $request->validate(['bill_total' => ['required', 'string'], 'pos_receipt_number' => ['required', 'string', 'max:64'],
+            'scope_confirmed' => ['nullable', 'boolean'], 'idempotency_key' => ['required', 'string']]);
+        $txs = $redeemer->redeemMany($this->ctx($request), [
+            'codes' => $this->billCodes($request), 'bill_total' => (int) Money::parse($data['bill_total']),
+            'pos_receipt_number' => $data['pos_receipt_number'], 'scope_confirmed' => (bool) ($data['scope_confirmed'] ?? false),
+            'idempotency_key' => $data['idempotency_key'],
+        ]);
+        $request->session()->forget('bill.codes');
+        $last = end($txs);
+
+        return redirect('/potwierdzenie/'.$last->id)->with('ok', 'Zrealizowano '.count($txs).' voucher(y) na jednym rachunku.');
+    }
+
+    /** @return list<string> */
+    private function billCodes(Request $request): array
+    {
+        return array_values((array) $request->session()->get('bill.codes', []));
+    }
+
     public function confirmation(int $id)
     {
         $tx = $this->tx($id);
 
-        return view('scanner.confirmation', ['tx' => $tx, 'voucher' => $tx->voucher, 'banner' => FiscalHints::forRedemption($tx->voucher, $tx->voucher->company),
+        $group = app(VoucherRedeemer::class)->groupOf($tx);
+        $tx = $group->last();
+
+        return view('scanner.confirmation', ['tx' => $tx, 'group' => $group, 'voucher' => $tx->voucher, 'banner' => FiscalHints::forRedemption($tx->voucher, $tx->voucher->company),
             'reviewQr' => $this->reviewQr()]);
     }
 
     public function confirmationPdf(int $id)
     {
-        $tx = $this->tx($id);
-        $html = view('scanner.receipt', ['tx' => $tx, 'voucher' => $tx->voucher, 'company' => $tx->voucher->company, 'location' => $this->device()->location,
+        $group = app(VoucherRedeemer::class)->groupOf($this->tx($id));
+        $tx = $group->last();
+        $html = view('scanner.receipt', ['tx' => $tx, 'group' => $group, 'voucher' => $tx->voucher, 'company' => $tx->voucher->company, 'location' => $this->device()->location,
             'reviewQr' => $this->reviewQr(true), 'forPdf' => true])->render();
 
         return response(Pdf::render($html, [Pdf::mm(80), Pdf::mm(160)]), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="potwierdzenie-'.$tx->id.'.pdf"']);

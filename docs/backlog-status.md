@@ -18,7 +18,7 @@ Legenda: ⏸️ odłożone na później · (etapy: 1 ✅, 2 ✅, 3 ⏸️ odło�
 | F-12 | MPV / SPV / PROMO + dokumenty | ✅ 🟡 Fakturownia/KSeF wymaga konta | `DocumentService` |
 | F-13 | Dwupoziomowy clearing + noty obciążeniowe | ✅ | `/clearing`, raporty |
 | F-14 | Raport kasowy zamknięcia zmiany | ✅ | `ShiftCashReport`, skaner `/zmiana` |
-| F-15 | Skaner: podgląd/realizacja, banery fiskalne, nr POS, kalkulator, storno, korekty | ✅ | |
+| F-15 | Skaner: podgląd/realizacja, banery fiskalne, nr POS, kalkulator, storno, korekty | ✅ jednorazowy wart więcej niż rachunek: reszta jako serwis dobijany do rachunku (bez limitu, bez zgody gościa; nie dla PROMO); kilka voucherów na jeden rachunek (grupa, wspólne storno) | `VoucherRedeemer::redeemMany`, skaner `/rachunek`, `/v1/scanner/redeem-many` |
 | F-16 | PWA per sieć (manifest, SW, Web Push, instrukcja iOS) | ✅ 🟡 VAPID w `.env` | tenant host |
 | F-17 | Apple Wallet / Google Wallet | ✅ generowanie .pkpass i linków JWT, web service Apple (rejestracja urządzeń, lista zmian, pobieranie nowej wersji), automatyczna aktualizacja salda po każdej operacji (APNs / PATCH Google); karty Google w barwach sieci (logo/ikona, kolor, link do aplikacji), zmiana brandingu aktualizuje klasy w Google 🟡 wymaga certyfikatu Apple i konta Google Wallet | `app/Services/Wallet`, `/v1/wallet/apple/v1/*` |
 | F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |

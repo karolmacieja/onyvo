@@ -5,6 +5,7 @@ namespace App\Reports\Company;
 use App\Reports\Report;
 use App\Reports\ReportContext;
 use App\Reports\ReportResult;
+use App\Support\Labels;
 use Illuminate\Support\Facades\DB;
 
 class SalesReport extends Report
@@ -44,7 +45,7 @@ class SalesReport extends Report
     {
         $byChannel = $this->base($ctx, $ctx->from, $ctx->to)->groupBy('channel', 'tax_mode', 'payment_method')
             ->selectRaw('channel, tax_mode, payment_method, COUNT(*) as count, SUM(amount) as face_value, SUM(paid_amount) as paid')
-            ->orderBy('channel')->get()->map(fn ($r) => ['channel' => \App\Support\Labels::channel($r->channel), 'payment_method' => \App\Support\Labels::payment($r->payment_method)] + (array) $r)->all();
+            ->orderBy('channel')->get()->map(fn ($r) => ['channel' => Labels::channel($r->channel), 'payment_method' => Labels::payment($r->payment_method)] + (array) $r)->all();
         $ranking = $this->base($ctx, $ctx->from, $ctx->to)->join('locations as l', 'l.id', '=', 'voucher_transactions.issuing_location_id')
             ->groupBy('l.name')->selectRaw('l.name as location, COUNT(*) as count, SUM(paid_amount) as paid')
             ->orderByDesc('paid')->get()->map(fn ($r) => (array) $r)->all();

@@ -69,6 +69,7 @@ Route::middleware('throttle:api')->group(function () {
         Route::post('/session', [S::class, 'session']);
         Route::post('/preview', [S::class, 'preview']);
         Route::post('/redeem', [S::class, 'redeem']);
+        Route::post('/redeem-many', [S::class, 'redeemMany']);
         Route::post('/transactions/{id}/void', [S::class, 'void'])->whereNumber('id');
         Route::post('/transactions/{id}/receipt', [S::class, 'correctReceipt'])->whereNumber('id');
         Route::post('/sell', [S::class, 'sell']);

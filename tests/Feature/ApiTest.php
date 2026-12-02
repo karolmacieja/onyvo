@@ -90,6 +90,16 @@ class ApiTest extends TestCase
         $this->assertSame(20000, (int) Voucher::where('code', $code)->value('balance'));
         $this->getJson($this->api('/scanner/shift'), $h)->assertOk()->assertJsonStructure(['shift_id', 'summary', 'sections']);
 
+        // One bill, two vouchers: both used in full, one 201 then a replay.
+        $codes = [];
+        foreach (['bill-a', 'bill-b'] as $k) {
+            $codes[] = $this->postJson($this->api('/scanner/sell'), ['template_id' => $this->mpv->id, 'payment_method' => 'CARD', 'recipient_email' => 'a@example.com'], $h + ['Idempotency-Key' => $k])->json('code');
+        }
+        $bill = ['codes' => $codes, 'bill_total' => 40000, 'pos_receipt_number' => 'R/400'];
+        $this->postJson($this->api('/scanner/redeem-many'), $bill, $h + ['Idempotency-Key' => 'bill-1'])->assertCreated()
+            ->assertJsonCount(2, 'transactions')->assertJsonPath('fiscal_amount', 40000)->assertJsonPath('surcharge', 0);
+        $this->postJson($this->api('/scanner/redeem-many'), $bill, $h + ['Idempotency-Key' => 'bill-1'])->assertOk();
+
         // Revoking the device in the panel cuts access immediately.
         app(DeviceService::class)->revoke($this->ownerCtx(), Device::where('name', 'API tablet')->first());
         $this->postJson($this->api('/scanner/preview'), ['code' => $code], $h)->assertStatus(401);

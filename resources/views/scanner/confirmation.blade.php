@@ -4,9 +4,18 @@
 @section('content')
 <div class="card" style="text-align:center">
     <div class="badge ok">ZREALIZOWANO</div>
-    <div class="amount-big">{{ Money::format(-(int) $tx->amount) }}</div>
-    <div>Pozostałe saldo: <strong>{{ Money::format((int) $tx->balance_after) }}</strong></div>
-    <div class="muted">Rachunek POS: {{ $tx->currentReceiptNumber() }}@if ($tx->surcharge) · dopłata gościa {{ Money::format((int) $tx->surcharge) }}@endif</div>
+    @if ($group->count() > 1)
+        <div class="amount-big">{{ Money::format(-(int) $group->sum('amount')) }}</div>
+        <div class="muted">{{ $group->count() }} vouchery na jednym rachunku</div>
+        <table class="t" style="margin:10px 0;text-align:left">
+            @foreach ($group as $g)<tr><td class="mono">{{ $g->voucher->code }}</td><td>{{ Money::format(-(int) $g->amount) }}</td><td class="muted">saldo {{ Money::format((int) $g->balance_after) }}</td></tr>@endforeach
+        </table>
+    @else
+        <div class="amount-big">{{ Money::format(-(int) $tx->amount) }}</div>
+        <div>Pozostałe saldo: <strong>{{ Money::format((int) $tx->balance_after) }}</strong></div>
+    @endif
+    <div class="muted">Rachunek POS: {{ $tx->currentReceiptNumber() }}@if ($tx->bill_total) · rachunek {{ Money::format((int) $tx->bill_total) }}@endif @if ($tx->surcharge) · dopłata gościa {{ Money::format((int) $tx->surcharge) }}@endif</div>
+    @if ($tx->service_amount)<div class="banner yellow" style="margin-top:10px"><strong>DOBIJ DO RACHUNKU SERWIS: {{ Money::format((int) $tx->service_amount) }}</strong><br>Voucher jednorazowy jest wart więcej niż rachunek — reszta to serwis.</div>@endif
     @if ($tx->fiscal_amount !== null)<div><strong>Do zafiskalizowania: {{ Money::format((int) $tx->fiscal_amount) }}</strong></div>@endif
 </div>
 <x-banner :b="$banner" />
@@ -20,6 +29,7 @@
 </form></details>
 <details class="card"><summary>Storno (VOID)</summary>
 <form method="post" action="/storno/{{ $tx->id }}" style="margin-top:10px">@csrf
+    @if ($group->count() > 1)<p class="muted">Storno anuluje wszystkie vouchery z tego rachunku.</p>@endif
     <x-field name="reason" label="Powód" required />
     <x-field name="manager_pin" label="PIN managera (po 15 minutach)" type="password" attrs='inputmode="numeric"' />
     <button class="btn danger">Anuluj realizację</button>

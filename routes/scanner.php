@@ -23,6 +23,11 @@ Route::middleware('scanner.device')->group(function () {
         Route::get('/skanuj', [S::class, 'scan']);
         Route::post('/podglad', [S::class, 'preview']);
         Route::post('/realizuj', [S::class, 'redeem']);
+        Route::get('/rachunek', [S::class, 'bill']);
+        Route::post('/rachunek/dodaj', [S::class, 'billAdd']);
+        Route::post('/rachunek/usun', [S::class, 'billRemove']);
+        Route::post('/rachunek/wyczysc', [S::class, 'billClear']);
+        Route::post('/rachunek/realizuj', [S::class, 'billRedeem']);
         Route::get('/potwierdzenie/{id}', [S::class, 'confirmation'])->whereNumber('id');
         Route::get('/potwierdzenie/{id}/pdf', [S::class, 'confirmationPdf'])->whereNumber('id');
         Route::post('/storno/{id}', [S::class, 'void'])->whereNumber('id');

@@ -92,6 +92,21 @@ class ScannerApiController extends Controller
         return response()->json($this->txDto($tx), $tx->getAttribute('replayed') ? 200 : 201);
     }
 
+    /** One bill paid with several vouchers (in the given order); bill totals are on the last transaction. */
+    public function redeemMany(Request $r, VoucherRedeemer $redeemer)
+    {
+        $data = $r->validate(['codes' => ['required', 'array', 'min:1', 'max:20'], 'codes.*' => ['required', 'string'], 'bill_total' => ['required', 'integer', 'min:1'],
+            'pos_receipt_number' => ['required', 'string', 'max:64'], 'scope_confirmed' => ['nullable', 'boolean']]);
+        $txs = $redeemer->redeemMany($this->ctx($r), $data + ['idempotency_key' => $this->idempotencyKey($r)]);
+        $last = end($txs);
+
+        return response()->json([
+            'transactions' => array_map(fn ($tx) => $this->txDto($tx), $txs),
+            'bill_total' => (int) $data['bill_total'], 'surcharge' => $last->surcharge, 'service_amount' => $last->service_amount,
+            'fiscal_amount' => $last->fiscal_amount, 'redemption_group' => $last->redemption_group,
+        ], $last->getAttribute('replayed') ? 200 : 201);
+    }
+
     public function void(Request $r, int $id, VoucherRedeemer $redeemer)
     {
         $tx = $redeemer->void($this->ctx($r), $id, (string) $r->validate(['reason' => ['required', 'string', 'max:250']])['reason'], 'void:'.$id);
@@ -204,6 +219,7 @@ class ScannerApiController extends Controller
     private function txDto($tx): array
     {
         return ['transaction_id' => $tx->id, 'type' => $tx->type->value, 'amount' => (int) $tx->amount, 'balance_after' => (int) $tx->balance_after,
-            'surcharge' => $tx->surcharge, 'fiscal_amount' => $tx->fiscal_amount, 'replayed' => (bool) $tx->getAttribute('replayed')];
+            'surcharge' => $tx->surcharge, 'service_amount' => $tx->service_amount, 'fiscal_amount' => $tx->fiscal_amount,
+            'redemption_group' => $tx->redemption_group, 'replayed' => (bool) $tx->getAttribute('replayed')];
     }
 }

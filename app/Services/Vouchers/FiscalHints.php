@@ -63,21 +63,52 @@ final class FiscalHints
     }
 
     /**
-     * Calculator: amount to register on the fiscal printer for a redemption.
-     * MPV: the whole bill. SPV: only the guest's top-up. PROMO: only items outside the reward (top-up).
+     * Calculator for one voucher: amount to register on the fiscal printer.
      *
-     * @return array{surcharge: ?int, fiscal_amount: ?int}
+     * @return array{surcharge: ?int, fiscal_amount: ?int, service: ?int}
      */
-    public static function calculate(TaxMode $mode, int $voucherAmount, ?int $billTotal): array
+    public static function calculate(TaxMode $mode, int $voucherAmount, ?int $billTotal, bool $singleUse = false): array
     {
-        if ($billTotal === null) {
-            return ['surcharge' => null, 'fiscal_amount' => $mode === TaxMode::Mpv ? $voucherAmount : null];
+        return self::settle([['mode' => $mode, 'amount' => $voucherAmount, 'single' => $singleUse]], $billTotal);
+    }
+
+    /**
+     * Calculator for one bill paid with one or more vouchers.
+     *  - surcharge: what the guest pays on top (bill minus vouchers).
+     *  - service: a single-use voucher is always used in full; when it is worth more than the bill, the rest is added
+     *    to the bill as a service line (never for PROMO vouchers: their unused rest simply lapses).
+     *  - fiscal_amount: MPV vouchers are fiscalised at redemption (the whole bill incl. service), SPV and PROMO amounts
+     *    are not, so the printer gets: bill + service - (SPV + PROMO amounts), never below zero.
+     *
+     * @param  list<array{mode: TaxMode, amount: int, single?: bool}>  $parts
+     * @return array{surcharge: ?int, fiscal_amount: ?int, service: ?int}
+     */
+    public static function settle(array $parts, ?int $billTotal): array
+    {
+        $total = $promo = $notFiscalised = 0;
+        foreach ($parts as $p) {
+            $total += $p['amount'];
+            if ($p['mode'] === TaxMode::Promo) {
+                $promo += $p['amount'];
+            }
+            if ($p['mode'] !== TaxMode::Mpv) {
+                $notFiscalised += $p['amount'];
+            }
         }
-        $surcharge = max(0, $billTotal - $voucherAmount);
+        if ($billTotal === null) {
+            $mpv = $total - $notFiscalised;
+
+            return ['surcharge' => null, 'fiscal_amount' => $mpv > 0 ? $mpv : null, 'service' => null];
+        }
+        $hasSingle = (bool) array_filter($parts, fn ($p) => ($p['single'] ?? false) && $p['mode'] !== TaxMode::Promo);
+        // PROMO covers its items first; only the paid vouchers' rest becomes service.
+        $service = $hasSingle ? max(0, ($total - $promo) - max(0, $billTotal - $promo)) : 0;
+        $surcharge = max(0, $billTotal - $total);
 
         return [
             'surcharge' => $surcharge,
-            'fiscal_amount' => $mode === TaxMode::Mpv ? $billTotal : $surcharge,
+            'fiscal_amount' => max(0, $billTotal + $service - $notFiscalised),
+            'service' => $service > 0 ? $service : null,
         ];
     }
 

@@ -18,5 +18,5 @@
     <form method="post" action="/wyloguj" style="display:contents">@csrf<button><x-icon name="log-out" size="22" />Wyloguj</button></form>
 </nav>
 @endisset
-<script src="/js/scanner.js?v=1"></script>
+<script src="/js/scanner.js?v=2"></script>
 @endsection

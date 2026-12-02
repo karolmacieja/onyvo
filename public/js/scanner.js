@@ -44,11 +44,24 @@
     if (code) code.focus();
   }
 
-  // Redemption calculator (fiscal hint)
+  // Redemption calculators (fiscal hint). Same rules as FiscalHints::settle on the server.
+  const toGr = v => { const s = (v || '').replace(/\s|zł/g, '').replace(',', '.'); return s === '' || isNaN(+s) ? null : Math.round(+s * 100); };
+  const fmt = g => (g / 100).toFixed(2).replace('.', ',') + ' zł';
+  const settle = (parts, bill) => {
+    let total = 0, promo = 0, notFiscal = 0, single = false;
+    parts.forEach(p => { total += p.amount; if (p.mode === 'PROMO') promo += p.amount; else if (p.single) single = true; if (p.mode !== 'MPV') notFiscal += p.amount; });
+    const service = single ? Math.max(0, (total - promo) - Math.max(0, bill - promo)) : 0;
+    return { total, surcharge: Math.max(0, bill - total), service, fiscal: Math.max(0, bill + service - notFiscal) };
+  };
+  const render = (out, r, extra) => {
+    out.hidden = false;
+    out.innerHTML = 'Z voucherów: <strong>' + fmt(r.total) + '</strong><br>Dopłata gościa: <strong>' + fmt(r.surcharge) + '</strong>'
+      + (r.service ? '<br><span style="color:#B45309"><strong>Dobij do rachunku serwis: ' + fmt(r.service) + '</strong></span>' : '')
+      + '<br>Do zafiskalizowania na kasie: <strong>' + fmt(r.fiscal) + '</strong>' + (extra || '');
+  };
+
   const rf = document.getElementById('redeemForm');
   if (rf) {
-    const toGr = v => { const s = (v || '').replace(/\s|zł/g, '').replace(',', '.'); return s === '' || isNaN(+s) ? null : Math.round(+s * 100); };
-    const fmt = g => (g / 100).toFixed(2).replace('.', ',') + ' zł';
     const bal = +rf.dataset.balance, mode = rf.dataset.mode, single = rf.dataset.single === '1';
     const bill = rf.querySelector('[name=bill_total]'), amount = rf.querySelector('[name=amount]'), out = document.getElementById('calc');
     const calc = () => {
@@ -56,13 +69,28 @@
       if (amount && b !== null && !amount.dataset.touched) amount.value = (Math.min(b, bal) / 100).toFixed(2).replace('.', ',');
       const a = single ? bal : toGr(amount && amount.value);
       if (b === null || a === null) { out.hidden = true; return; }
-      const sur = Math.max(0, b - a);
-      const fiscal = mode === 'MPV' ? b : sur;
-      out.hidden = false;
-      out.innerHTML = 'Z vouchera: <strong>' + fmt(Math.min(a, bal)) + '</strong><br>Dopłata gościa: <strong>' + fmt(sur) + '</strong><br>Do zafiskalizowania na kasie: <strong>' + fmt(fiscal) + '</strong>' + (a > bal ? '<br><span style="color:#C8384B">Kwota przekracza saldo!</span>' : '');
+      const warn = a > bal ? '<br><span style="color:#C8384B">Kwota przekracza saldo!</span>' : (!single && a > b ? '<br><span style="color:#C8384B">Kwota z vouchera wyższa niż rachunek — reszta zostaje na voucherze.</span>' : '');
+      render(out, settle([{ amount: Math.min(a, bal), mode, single }], b), warn);
     };
     bill.addEventListener('input', calc);
     if (amount) amount.addEventListener('input', () => { amount.dataset.touched = 1; calc(); });
+  }
+
+  const bf = document.getElementById('billForm');
+  if (bf) {
+    const items = JSON.parse(bf.dataset.items || '[]'), bill = bf.querySelector('[name=bill_total]'), out = document.getElementById('calc');
+    bill.addEventListener('input', () => {
+      const b = toGr(bill.value);
+      if (b === null) { out.hidden = true; return; }
+      let rest = b, extra = '';
+      const parts = [];
+      items.forEach((it, i) => {
+        if (rest <= 0) { extra = '<br><span style="color:#C8384B">Rachunek pokryty już wcześniejszymi voucherami — usuń voucher nr ' + (i + 1) + '.</span>'; return; }
+        const a = it.single ? it.balance : Math.min(it.balance, rest);
+        rest -= a; parts.push({ amount: a, mode: it.mode, single: it.single });
+      });
+      render(out, settle(parts, b), extra);
+    });
   }
 
   // Sale form: open amount + SPV receipt field + banner switch
