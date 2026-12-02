@@ -63,4 +63,5 @@ php artisan test
 - `docs/deployment.md` — wdrożenie na SeoHost.pl / DirectAdmin (wildcard DNS/SSL, cron, domeny klientów)
 - `docs/api.md` — REST API v1
 - `docs/backlog-status.md` — status funkcji F-01…F-53 z arkusza wdrożenia
+- `mobile/README.md` — aplikacja natywna ORYVO App (4A) i aplikacje dedykowane (4B)
 - `CLAUDE.md` — konwencje dla dalszego rozwoju

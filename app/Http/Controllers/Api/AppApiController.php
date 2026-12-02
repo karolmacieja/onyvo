@@ -40,7 +40,7 @@ class AppApiController extends Controller
     /** Profile used after scanning a venue QR / deep link (oryvo://c/{slug}). */
     public function company(string $slug)
     {
-        $c = Company::where('slug', $slug)->orWhere('uuid', $slug)->whereIn('status', ['ACTIVE', 'TRIAL'])->firstOrFail();
+        $c = Company::where(fn ($q) => $q->where('slug', $slug)->orWhere('uuid', $slug))->whereIn('status', ['ACTIVE', 'TRIAL'])->firstOrFail();
 
         return $this->profile($c, true);
     }

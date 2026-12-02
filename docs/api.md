@@ -43,3 +43,15 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 | POST | `/scanner/identify` | uniwersalny QR klienta (Etap 4A): członkostwo + dane ważne w lokalu |
 | GET | `/scanner/shift` | podsumowanie bieżącej zmiany |
 | GET/POST | `/scanner/pos/bills/{nr}`, `/scanner/pos/bills/{nr}/voucher` | integracja POS (symulator; Etap 3 iD POS pominięty), walidacja `external_pos_category_ids` |
+
+## Aplikacje natywne (Etap 4A / 4B)
+| Metoda | Ścieżka | Opis |
+| --- | --- | --- |
+| GET | `/discover?q=&industry=&city=` | katalog sieci obecnych we wspólnej ORYVO App |
+| GET | `/companies/{slug lub uuid}` | profil sieci (deep link z QR lokalu): marka, lokale, nagrody, moduły, linki do aplikacji dedykowanej |
+| POST | `/me/memberships` (X-Tenant-ID) | dołączenie do programu ze zgodami tylko tej sieci |
+| GET | `/me/history` (X-Tenant-ID) | historia zdarzeń klienta w sieci |
+| POST | `/me/push-tokens` | `{token: ExponentPushToken[...], platform, tenant_id?}` — bez `tenant_id` = wspólna aplikacja, z `tenant_id` = aplikacja dedykowana |
+| POST | `/me/logout` | wyrejestrowanie tokenu push i tokenu API |
+
+QR na stolikach: `https://{root}/c/{slug}?l={lokal}` (strona otwiera aplikację lub PWA; `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`).

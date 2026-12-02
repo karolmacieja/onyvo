@@ -1,6 +1,6 @@
 # Status backlogu (arkusz „Plan wdrożenia i macierz funkcji”)
 
-Legenda: ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
+Legenda (etapy: 1 ✅, 2 ✅, 3 ⏭️ pominięty, 4A ✅, 4B ✅, 5 ✅ wersje bazowe): ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
 
 | ID | Funkcja | Status | Gdzie |
 | --- | --- | --- | --- |
@@ -25,9 +25,9 @@ Legenda: ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wym
 | F-19 | Katalog nagród z wyborem lokali | ✅ | |
 | F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |
 | F-21 | Integracja iD POS | ⏭️ Etap 3 pominięty decyzją właściciela; system działa niezależnie od POS (ręczna forma płatności + nr rachunku). Zostaje ogólny punkt rozszerzeń `PosProvider` z symulatorem | |
-| F-22 | Wspólna aplikacja natywna | ⛔ osobny projekt (React Native/Flutter); backend gotowy: `/me/wallet`, `X-Tenant-ID`, `in_oryvo_app` | |
-| F-23 | Uniwersalny QR + portfel kart | ✅ backend (`/scanner/identify`, `/me/wallet`) ⛔ UI natywne | |
-| F-24 | Aplikacje white-label Enterprise | ⛔ CI/CD aplikacji natywnych; backend: `/config` + `X-Tenant-ID`, dodatek „enterprise_app” w cenniku | |
+| F-22 | Wspólna aplikacja natywna | ✅ kod `mobile/` (Expo/React Native): deep link z QR lokalu, przełącznik widoku tylko-sieć / katalog, izolacja zgód 🟡 publikacja w sklepach wymaga kont deweloperskich operatora | `mobile/`, `/v1/discover`, `/c/{slug}` |
+| F-23 | Uniwersalny QR + portfel kart | ✅ | `mobile/app/qr.tsx`, `wallet.tsx`, `/scanner/identify` |
+| F-24 | Aplikacje white-label Enterprise | ✅ ten sam kod, warianty przez `app.config.ts` + profile `eas.json`, push tylko danej sieci, linki sklepów w panelu operatora 🟡 build/publikacja przez EAS na kontach klienta | `mobile/`, operator → Sieci |
 | F-25 | Hosting SeoHost / DirectAdmin, wildcard, domeny | ✅ 🟡 konfiguracja serwera wg `docs/deployment.md` | |
 | F-26 | Import legacy (tryb A/B, dry-run, cofanie, migracja w locie) | ✅ | `LegacyImporter`, `/import`, skaner `/migracja` |
 | F-27 | Raporty 3 poziomów + eksporty | ✅ (18 raportów: ekran/druk/PDF/XLSX/CSV) 🟡 cykliczna wysyłka raportów e-mailem do dopisania | `app/Reports` |
@@ -43,7 +43,7 @@ Legenda: ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wym
 | F-37 | Wycena: baza + użytkownicy (+ progi, rabaty, dodatki) | ✅ | `PricingCalculator`, `/abonament` |
 | F-38 | Kreator wzorów (czcionki, grafiki, układ, podgląd, PDF, sezonowość) | ✅ | `/wzory` |
 | F-47 | Wspólna historia zdarzeń, jedna tożsamość | ✅ | `customer_events` |
-| F-48 | Przełącznik obecności we wspólnej ORYVO App | ✅ | ustawienia sieci, `/me/wallet` |
+| F-48 | Przełącznik obecności we wspólnej ORYVO App | ✅ (portfel, katalog, routing powiadomień) | ustawienia sieci, `/me/wallet`, `/discover` |
 | F-49 | Rezerwacje | ✅ (wersja bazowa: zasoby, sloty, panel, PWA) | `BookingService` |
 | F-50 | CRM 360°, RFM, tagi VIP, historia zgód | ✅ | `/klienci`, `Segments` |
 | F-51 | Marketing z poszanowaniem zgód per firma/kanał | ✅ | `CampaignService`, `/kampanie` |

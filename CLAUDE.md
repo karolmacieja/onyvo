@@ -16,6 +16,7 @@ php artisan migrate:fresh --seed   # demo data (see README)
 php artisan test                   # MariaDB database oryvo_test (phpunit.xml)
 vendor/bin/pint                    # formatting
 php artisan schedule:run           # cron every minute in production (see routes/console.php)
+cd mobile && npm run typecheck     # native app
 ```
 
 ## Hosts and routing (`bootstrap/app.php`)
@@ -24,6 +25,10 @@ php artisan schedule:run           # cron every minute in production (see routes
   with `routes/tenant.php` and the same API under `/api/v1`.
 - Domain groups are registered before the catch-all tenant group. Reserved slugs: `config/oryvo.php`.
 - Links between hosts: `App\Support\Hosts::url(Hosts::panel(), '/path')`.
+
+## Roadmap
+Stages 1, 2, 4A, 4B, 5 implemented; Stage 3 (native iD POS integration) skipped by the owner — keep the platform POS-agnostic.
+Payment gateways: mock, Stripe, Przelewy24, Tpay (`app/Services/Payments`).
 
 ## Core rules
 - Money is integer grosze everywhere (`App\Support\Money`). Never floats.
@@ -61,5 +66,6 @@ app/Reports               report framework (3 audiences) + exporter (print/PDF/X
 app/Panel/Crud            declarative CRUD resources for simple panel screens
 app/Http/Controllers      Panel, Operator, Scanner, Tenant, Api, Marketing
 resources/views           layouts, panel, operator, scanner, tenant, marketing, reports, vouchers (design), documents, mail
+mobile/                   Expo / React Native app: shared ORYVO App (4A) + white-label builds (4B) via app.config.ts env / eas.json
 tests/Feature             engine, loyalty, shop/import, API, smoke (all pages); tests/Support/Fixtures.php
 ```
