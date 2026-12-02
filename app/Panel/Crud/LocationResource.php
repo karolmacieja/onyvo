@@ -9,10 +9,25 @@ use Illuminate\Database\Eloquent\Model;
 
 class LocationResource extends CrudResource
 {
-    public function model(): string { return Location::class; }
-    public function title(): string { return 'Lokale'; }
-    public function singular(): string { return 'lokal'; }
-    public function description(): ?string { return 'Lokale fizyczne oraz wirtualny „Sklep Online / Centrala” (sprzedaż WWW, kampanie centralne i konkursy).'; }
+    public function model(): string
+    {
+        return Location::class;
+    }
+
+    public function title(): string
+    {
+        return 'Lokale';
+    }
+
+    public function singular(): string
+    {
+        return 'lokal';
+    }
+
+    public function description(): ?string
+    {
+        return 'Lokale fizyczne oraz wirtualny „Sklep Online / Centrala” (sprzedaż WWW, kampanie centralne i konkursy).';
+    }
 
     public function fields(Company $company): array
     {

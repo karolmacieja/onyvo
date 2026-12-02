@@ -10,11 +10,30 @@ use App\Services\Vouchers\ClearingService;
 
 class LocationBalanceReport extends Report
 {
-    public static function audience(): string { return 'manager'; }
-    public static function key(): string { return 'location-balance'; }
-    public static function title(): string { return 'Bilans lokalowy punktu'; }
-    public static function category(): string { return 'Rozliczenia'; }
-    public static function feature(): ?string { return 'vouchers'; }
+    public static function audience(): string
+    {
+        return 'manager';
+    }
+
+    public static function key(): string
+    {
+        return 'location-balance';
+    }
+
+    public static function title(): string
+    {
+        return 'Bilans lokalowy punktu';
+    }
+
+    public static function category(): string
+    {
+        return 'Rozliczenia';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'vouchers';
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -27,7 +46,7 @@ class LocationBalanceReport extends Report
             $rows[] = ['location' => $loc->name] + $b;
         }
 
-        return (new ReportResult())->section(null, [
+        return (new ReportResult)->section(null, [
             'location' => ['Lokal', 'text'], 'sold_here_redeemed_here' => ['Sprzedane i zrealizowane u nas', 'money'],
             'sold_here_redeemed_elsewhere' => ['Nasze bony zrealizowane gdzie indziej', 'money'],
             'sold_elsewhere_redeemed_here' => ['Bony innych lokali / Sklepu Online zrealizowane u nas', 'money'],

@@ -3,13 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Device;
-use App\Models\LocationStaff;
+use App\Models\CompanyMembership;
 use App\Models\PanelUser;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherDesign;
+use App\Panel\Crud\CrudRegistry;
 use App\Reports\ReportRegistry;
+use App\Services\OperationContext;
 use App\Services\Scanner\DeviceService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,11 +49,11 @@ class SmokeTest extends TestCase
         $pages = ['/', '/vouchery', '/vouchery/'.$voucher->id, '/promo', '/dokumenty', '/zamowienia', '/clearing', '/wzory', '/wzory/nowy', '/wzory/'.$design->id,
             '/serie', '/import', '/klienci', '/lojalnosc', '/konkursy', '/karty', '/opinie', '/rezerwacje', '/kampanie', '/personel', '/urzadzenia',
             '/ustawienia', '/moduly', '/bramki', '/domeny', '/integracje', '/uzytkownicy', '/abonament', '/audyt', '/raporty'];
-        foreach (array_keys(\App\Panel\Crud\CrudRegistry::RESOURCES) as $k) {
+        foreach (array_keys(CrudRegistry::RESOURCES) as $k) {
             $pages[] = '/zasoby/'.$k;
             $pages[] = '/zasoby/'.$k.'/nowy';
         }
-        $customer = \App\Models\CompanyMembership::where('company_id', $owner->company_id)->first();
+        $customer = CompanyMembership::where('company_id', $owner->company_id)->first();
         $pages[] = '/klienci/'.$customer->id;
         foreach ($pages as $p) {
             $this->actingAs($owner, 'panel')->get($this->host('panel').$p)->assertOk();
@@ -106,7 +107,7 @@ class SmokeTest extends TestCase
         $company = Company::where('slug', 'bistro')->first();
         $loc = $company->locations()->where('code', 'LOK-01')->first();
         $svc = app(DeviceService::class);
-        $pair = $svc->createPairing(\App\Services\OperationContext::system($company), $loc, 'Test');
+        $pair = $svc->createPairing(OperationContext::system($company), $loc, 'Test');
         $h = $this->host('skaner');
         $this->get($h.'/parowanie')->assertOk();
         $res = $this->post($h.'/parowanie', ['code' => $pair['code']])->assertRedirect('/pin');

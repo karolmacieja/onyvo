@@ -12,11 +12,30 @@ use App\Services\Tenancy\Features;
 
 class PlatformOverviewReport extends Report
 {
-    public static function audience(): string { return 'superadmin'; }
-    public static function key(): string { return 'platform-overview'; }
-    public static function title(): string { return 'Przegląd sieci i subskrypcji'; }
-    public static function category(): string { return 'Biznes i SaaS'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'superadmin';
+    }
+
+    public static function key(): string
+    {
+        return 'platform-overview';
+    }
+
+    public static function title(): string
+    {
+        return 'Przegląd sieci i subskrypcji';
+    }
+
+    public static function category(): string
+    {
+        return 'Biznes i SaaS';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -32,7 +51,7 @@ class PlatformOverviewReport extends Report
             ];
         }
         $kpi = app(KpiService::class)->all();
-        $r = (new ReportResult())
+        $r = (new ReportResult)
             ->summary('Aktywne sieci', $kpi['active_companies'], 'int')
             ->summary('MRR', $kpi['mrr'], 'money')
             ->summary('Churn (mies.)', $kpi['churn'], 'percent')

@@ -4,6 +4,7 @@ namespace App\Reports;
 
 use App\Support\Money;
 use App\Support\Pdf;
+use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\HttpFoundation\Response;
@@ -51,7 +52,7 @@ final class ReportExporter
     {
         return response()->streamDownload(function () use ($title, $r) {
             $tmp = tempnam(sys_get_temp_dir(), 'rep');
-            $writer = new XlsxWriter();
+            $writer = new XlsxWriter;
             $writer->openToFile($tmp);
             $writer->addRow(Row::fromValues([$title]));
             foreach ($r->summary as $label => [$v, $t]) {
@@ -86,6 +87,6 @@ final class ReportExporter
 
     private function filename(string $title, string $ext): string
     {
-        return \Illuminate\Support\Str::slug($title).'-'.now()->format('Ymd-His').'.'.$ext;
+        return Str::slug($title).'-'.now()->format('Ymd-His').'.'.$ext;
     }
 }

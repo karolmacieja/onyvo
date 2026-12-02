@@ -7,12 +7,14 @@ use App\Enums\TxType;
 use App\Enums\VoucherStatus;
 use App\Exceptions\DomainException;
 use App\Models\Company;
+use App\Models\Location;
 use App\Models\Order;
 use App\Models\PaperSeries;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherDesign;
 use App\Models\VoucherTemplate;
+use App\Models\VoucherTransaction;
 use App\Services\Audit;
 use App\Services\Customers\CustomerDirectory;
 use App\Services\Customers\EventHistory;
@@ -21,6 +23,7 @@ use App\Services\OperationContext;
 use App\Services\Tenancy\Features;
 use App\Support\Codes;
 use App\Support\Money;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -137,7 +140,7 @@ final class VoucherIssuer
             throw DomainException::make('auth.manager_required', 'Aktywacja bonu konkursowego wymaga PIN-u managera.', 403);
         }
         $receipt = $voucher->tax_mode === TaxMode::Spv ? ReceiptValidator::assertValid($location, $data['pos_receipt_number'] ?? null) : null;
-        $expires = ! empty($data['expires_at']) ? \Carbon\Carbon::parse($data['expires_at'])->endOfDay()
+        $expires = ! empty($data['expires_at']) ? Carbon::parse($data['expires_at'])->endOfDay()
             : now()->addDays($voucher->template?->validity_days ?? 365)->endOfDay();
 
         return DB::transaction(function () use ($ctx, $data, $voucher, $location, $faceValue, $method, $receipt, $expires) {
@@ -241,6 +244,7 @@ final class VoucherIssuer
             $key = 'order:'.$order->id.':'.$i;
             if ($existing = $this->voucherForKey($company, $key)) {
                 $vouchers[] = $existing;
+
                 continue;
             }
             $vouchers[] = DB::transaction(function () use ($ctx, $order, $item, $key, $company) {
@@ -438,12 +442,12 @@ final class VoucherIssuer
         if (! $value) {
             return null;
         }
-        $at = \Carbon\Carbon::parse($value, config('app.timezone'));
+        $at = Carbon::parse($value, config('app.timezone'));
 
         return $at->isFuture() ? $at : null;
     }
 
-    private function requirePhysicalLocation(OperationContext $ctx): \App\Models\Location
+    private function requirePhysicalLocation(OperationContext $ctx): Location
     {
         if (! $ctx->location || $ctx->location->is_virtual) {
             throw DomainException::make('location.required', 'Operacja wymaga fizycznego lokalu (sparowanego urządzenia).');
@@ -461,7 +465,7 @@ final class VoucherIssuer
 
     private function voucherForKey(Company $company, string $key): ?Voucher
     {
-        $tx = \App\Models\VoucherTransaction::where('company_id', $company->id)->where('idempotency_key', $key)->first();
+        $tx = VoucherTransaction::where('company_id', $company->id)->where('idempotency_key', $key)->first();
 
         return $tx?->voucher;
     }

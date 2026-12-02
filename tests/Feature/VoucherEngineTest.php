@@ -12,6 +12,7 @@ use App\Services\Vouchers\ClearingService;
 use App\Services\Vouchers\VoucherIssuer;
 use App\Services\Vouchers\VoucherLifecycle;
 use App\Services\Vouchers\VoucherRedeemer;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Fixtures;
@@ -178,7 +179,7 @@ class VoucherEngineTest extends TestCase
     public function test_ledger_is_append_only_in_database(): void
     {
         $v = $this->sell();
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         DB::table('voucher_transactions')->where('voucher_id', $v->id)->update(['amount' => 1]);
     }
 

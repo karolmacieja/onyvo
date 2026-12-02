@@ -13,8 +13,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class PanelUser extends Authenticatable
 {
     public const SUPERADMIN = 'SUPERADMIN';
+
     public const OWNER = 'OWNER';
+
     public const ADMIN = 'ADMIN';
+
     public const MANAGER = 'MANAGER';
 
     protected $hidden = ['password', 'remember_token'];

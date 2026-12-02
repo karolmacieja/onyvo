@@ -9,12 +9,35 @@ use Illuminate\Support\Facades\DB;
 
 class DocumentsReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'documents'; }
-    public static function title(): string { return 'Rejestr dokumentów i powiązań POS'; }
-    public static function category(): string { return 'Podatki'; }
-    public static function feature(): ?string { return 'vouchers'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'documents';
+    }
+
+    public static function title(): string
+    {
+        return 'Rejestr dokumentów i powiązań POS';
+    }
+
+    public static function category(): string
+    {
+        return 'Podatki';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'vouchers';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -26,10 +49,10 @@ class DocumentsReport extends Report
         $pos = DB::table('voucher_transactions as t')->join('vouchers as v', 'v.id', '=', 't.voucher_id')->leftJoin('locations as l', 'l.id', '=', 't.location_id')
             ->where('t.company_id', $ctx->company->id)->whereNotNull('t.pos_receipt_number')->whereBetween('t.created_at', [$ctx->from, $ctx->to])
             ->orderBy('t.created_at')
-            ->selectRaw("t.created_at, t.type, l.name as location, v.code, t.tax_mode, -LEAST(t.amount,0) as redeemed, GREATEST(t.amount,0) as added, COALESCE((SELECT c.new_number FROM receipt_corrections c WHERE c.voucher_transaction_id = t.id ORDER BY c.id DESC LIMIT 1), t.pos_receipt_number) as receipt, t.fiscal_amount")
+            ->selectRaw('t.created_at, t.type, l.name as location, v.code, t.tax_mode, -LEAST(t.amount,0) as redeemed, GREATEST(t.amount,0) as added, COALESCE((SELECT c.new_number FROM receipt_corrections c WHERE c.voucher_transaction_id = t.id ORDER BY c.id DESC LIMIT 1), t.pos_receipt_number) as receipt, t.fiscal_amount')
             ->get()->map(fn ($r) => (array) $r)->all();
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->section('Noty księgowe (MPV), potwierdzenia, faktury (SPV), korekty / zwroty (REFUND)', [
                 'created_at' => ['Data', 'datetime'], 'type' => ['Rodzaj', 'text'], 'number' => ['Numer', 'text'], 'entity' => ['Spółka', 'text'],
                 'buyer_nip' => ['NIP nabywcy', 'text'], 'code' => ['Voucher', 'text'], 'gross_amount' => ['Kwota', 'money'],

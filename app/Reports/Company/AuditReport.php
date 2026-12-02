@@ -9,10 +9,25 @@ use Illuminate\Support\Facades\DB;
 
 class AuditReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'audit'; }
-    public static function title(): string { return 'Audyt i antyfraud'; }
-    public static function category(): string { return 'Bezpieczeństwo'; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'audit';
+    }
+
+    public static function title(): string
+    {
+        return 'Audyt i antyfraud';
+    }
+
+    public static function category(): string
+    {
+        return 'Bezpieczeństwo';
+    }
 
     public const ACTIONS = [
         'voucher.voided' => 'Storno (VOID)',
@@ -52,7 +67,7 @@ class AuditReport extends Report
         foreach ($rows as $r) {
             $counts[$r['action']] = ($counts[$r['action']] ?? 0) + 1;
         }
-        $res = new ReportResult();
+        $res = new ReportResult;
         foreach ($counts as $a => $n) {
             $res->summary($a, $n, 'int');
         }

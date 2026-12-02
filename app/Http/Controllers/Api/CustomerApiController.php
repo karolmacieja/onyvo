@@ -16,6 +16,7 @@ use App\Services\Loyalty\DynamicToken;
 use App\Services\Loyalty\MissionEngine;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\VoucherOwnership;
+use App\Support\Hosts;
 use Illuminate\Http\Request;
 
 /** Customer API (Sanctum token). Tenant-scoped endpoints need Host or X-Tenant-ID; /me/wallet spans companies. */
@@ -144,6 +145,6 @@ class CustomerApiController extends Controller
     {
         return ['id' => $v->id, 'code' => $v->code, 'qr' => 'ORYVO:V:'.$v->code_normalized, 'status' => $v->status->value, 'type' => $v->type->value,
             'balance' => (int) $v->balance, 'initial_value' => (int) $v->initial_value, 'expires_at' => $v->expires_at?->toIso8601String(),
-            'url' => \App\Support\Hosts::url(\App\Support\Hosts::tenant($v->company->slug), 'v/'.$v->public_token)];
+            'url' => Hosts::url(Hosts::tenant($v->company->slug), 'v/'.$v->public_token)];
     }
 }

@@ -9,6 +9,7 @@ use App\Models\ConsentLog;
 use App\Models\Location;
 use App\Models\LoyaltyCard;
 use App\Models\User;
+use App\Services\Loyalty\LoyaltyService;
 use App\Support\Codes;
 use Illuminate\Support\Facades\DB;
 
@@ -76,8 +77,11 @@ final class CustomerDirectory
             if ($card->status === 'BLOCKED') {
                 throw DomainException::make('card.blocked', 'Ta karta jest zablokowana.');
             }
+            if (! $card->membership) {
+                throw DomainException::make('card.unassigned', 'Nowa karta — wpisz numer telefonu klienta, aby ją aktywować.');
+            }
 
-            return $card->membership?->user;
+            return $card->membership->user;
         }
         $phone = Codes::normalizePhone($value);
         $email = Codes::normalizeEmail($value);
@@ -86,6 +90,20 @@ final class CustomerDirectory
         }
 
         return $create ? $this->findOrCreate($phone, $email) : $this->findByPhoneOrEmail($phone, $email);
+    }
+
+    /** Bind a printed, unassigned physical card to a customer (found or created by phone / e-mail). */
+    public function bindCard(Company $company, string $cardNumber, string $phoneOrEmail, ?Location $location = null): User
+    {
+        $card = LoyaltyCard::where('company_id', $company->id)->where('number', strtoupper(trim($cardNumber)))->lockForUpdate()->first();
+        if (! $card || $card->status !== 'UNASSIGNED') {
+            throw DomainException::make('card.invalid', 'Karty nie można przypisać (nieznana, zablokowana lub już przypisana).');
+        }
+        $user = $this->findOrCreate(Codes::normalizePhone($phoneOrEmail), Codes::normalizeEmail($phoneOrEmail));
+        $m = $this->ensureMembership($user, $company, $location, 'physical_card');
+        $card->update(['company_membership_id' => $m->id, 'status' => 'ACTIVE']);
+
+        return $user;
     }
 
     public function ensureMembership(User $user, Company $company, ?Location $location = null, string $source = 'scanner'): CompanyMembership
@@ -98,7 +116,7 @@ final class CustomerDirectory
             EventHistory::record($company, $user->id, 'MEMBERSHIP_JOINED', $location, $m, data: ['source' => $source]);
             $welcome = (int) $company->setting('loyalty.welcome_points', 0);
             if ($welcome > 0) {
-                app(\App\Services\Loyalty\LoyaltyService::class)->grantWelcome($m, $welcome);
+                app(LoyaltyService::class)->grantWelcome($m, $welcome);
             }
         }
         if ($m->status === 'BLOCKED') {

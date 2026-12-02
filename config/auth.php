@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PanelUser;
 use App\Models\User;
 
 return [
@@ -78,7 +79,7 @@ return [
         ],
         'panel_users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\PanelUser::class,
+            'model' => PanelUser::class,
         ],
 
         // 'users' => [

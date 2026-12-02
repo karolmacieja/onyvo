@@ -13,6 +13,7 @@ use App\Support\Codes;
 use App\Support\Hosts;
 use App\Support\Money;
 use App\Support\Qr;
+use Carbon\Carbon;
 
 /** E-mail/SMS delivery of digital vouchers (immediately or on the chosen date) and "change address & resend". */
 final class VoucherDeliveries
@@ -134,7 +135,7 @@ final class VoucherDeliveries
         }
         $issuedAt = $voucher->transactions()->where('type', 'ISSUE')->value('created_at');
         $window = (int) config('oryvo.vouchers.waiter_resend_minutes', 15);
-        if (! $ctx->isManager() && $issuedAt && \Carbon\Carbon::parse($issuedAt)->lt(now()->subMinutes($window))) {
+        if (! $ctx->isManager() && $issuedAt && Carbon::parse($issuedAt)->lt(now()->subMinutes($window))) {
             throw DomainException::make('auth.manager_required', "Po {$window} minutach zmiana adresu wymaga managera.", 403);
         }
         $email = Codes::normalizeEmail($email);

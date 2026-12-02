@@ -10,6 +10,7 @@ use App\Services\Vouchers\VoucherDeliveries;
 use App\Services\Vouchers\VoucherLifecycle;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Minishlink\WebPush\VAPID;
 
 /*
  * Background jobs. On SeoHost / DirectAdmin add ONE cron job:  * * * * * php /path/artisan schedule:run
@@ -56,7 +57,7 @@ Artisan::command('oryvo:superadmin {email} {name} {--password=}', function (stri
 })->purpose('Create or update the platform operator account');
 
 Artisan::command('oryvo:vapid', function () {
-    $keys = \Minishlink\WebPush\VAPID::createVapidKeys();
+    $keys = VAPID::createVapidKeys();
     $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);
     $this->line('VAPID_PRIVATE_KEY='.$keys['privateKey']);
 })->purpose('Generate Web Push VAPID keys for .env');

@@ -9,10 +9,25 @@ use Illuminate\Support\Facades\DB;
 
 class StaffActivityReport extends Report
 {
-    public static function audience(): string { return 'manager'; }
-    public static function key(): string { return 'staff-activity'; }
-    public static function title(): string { return 'Aktywność i rozliczenie personelu'; }
-    public static function category(): string { return 'Personel'; }
+    public static function audience(): string
+    {
+        return 'manager';
+    }
+
+    public static function key(): string
+    {
+        return 'staff-activity';
+    }
+
+    public static function title(): string
+    {
+        return 'Aktywność i rozliczenie personelu';
+    }
+
+    public static function category(): string
+    {
+        return 'Personel';
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -34,7 +49,7 @@ class StaffActivityReport extends Report
         $devices = $ctx->scope(DB::table('devices as d'), 'd.company_id', 'd.location_id')->join('locations as l', 'l.id', '=', 'd.location_id')
             ->get(['l.name as location', 'd.name', 'd.paired_at', 'd.last_seen_at', 'd.revoked_at'])->map(fn ($r) => (array) $r)->all();
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->section('Personel', ['staff' => ['Pracownik', 'text'], 'sales' => ['Sprzedaże', 'int'], 'sales_value' => ['Wartość sprzedaży', 'money'],
                 'redemptions' => ['Realizacje', 'int'], 'voids' => ['Storna', 'int'], 'corrections' => ['Korekty / ponowne wysyłki', 'int'], 'scans' => ['Nabicia lojalnościowe', 'int']], $rows)
             ->section('Sparowane urządzenia', ['location' => ['Lokal', 'text'], 'name' => ['Urządzenie', 'text'], 'paired_at' => ['Sparowano', 'datetime'],

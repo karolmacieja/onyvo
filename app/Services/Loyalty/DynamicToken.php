@@ -17,7 +17,7 @@ final class DynamicToken
     public static function issue(int $userId, int $companyId, string $target = 'P'): array
     {
         $ttl = (int) config('oryvo.loyalty.dynamic_token_seconds', 60);
-        $exp = time() + $ttl;
+        $exp = now()->getTimestamp() + $ttl;
         $payload = implode('-', [$userId, $companyId, $target, $exp, Str::lower(Str::random(10))]);
         $sig = substr(Codes::hmac('dyn:'.$payload), 0, 20);
 
@@ -41,7 +41,7 @@ final class DynamicToken
         if ((int) $cid !== $companyId) {
             throw DomainException::make('token.other_company', 'Kod pochodzi z programu innej sieci.');
         }
-        if ((int) $exp < time()) {
+        if ((int) $exp < now()->getTimestamp()) {
             throw DomainException::make('token.expired', 'Kod QR wygasł (ważny 60 s). Poproś gościa o odświeżenie.');
         }
         $inserted = DB::table('used_tokens')->insertOrIgnore(['jti' => $jti, 'expires_at' => date('Y-m-d H:i:s', (int) $exp + 60)]);

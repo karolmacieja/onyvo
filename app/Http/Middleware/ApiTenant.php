@@ -12,7 +12,7 @@ class ApiTenant
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! app()->bound('tenant')) {
+        if (! $request->attributes->get('tenant_by_host')) {
             $id = $request->header('X-Tenant-ID');
             $company = $id ? Company::where('uuid', $id)->orWhere('slug', $id)->first() : null;
             if (! $company) {

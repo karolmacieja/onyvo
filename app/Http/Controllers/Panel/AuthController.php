@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Mail\BrandedMail;
 use App\Models\PanelUser;
+use App\Services\Notifications\Messenger;
+use App\Support\Hosts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
@@ -47,9 +50,9 @@ class AuthController extends Controller
     {
         $request->validate(['email' => ['required', 'email']]);
         Password::broker('panel_users')->sendResetLink(['email' => strtolower($request->input('email'))], function (PanelUser $user, string $token) {
-            app(\App\Services\Notifications\Messenger::class)->email($user->company, $user->email, new \App\Mail\BrandedMail(
+            app(Messenger::class)->email($user->company, $user->email, new BrandedMail(
                 $user->company, 'Reset hasła ORYVO', 'Ustaw nowe hasło', ['Link jest ważny 60 minut. Jeśli to nie Ty, zignoruj wiadomość.'],
-                \App\Support\Hosts::url(\App\Support\Hosts::panel(), 'reset-hasla/'.$token.'?email='.urlencode($user->email)), 'Ustaw hasło'), 'password_reset');
+                Hosts::url(Hosts::panel(), 'reset-hasla/'.$token.'?email='.urlencode($user->email)), 'Ustaw hasło'), 'password_reset');
         });
 
         return back()->with('ok', 'Jeśli konto istnieje, wysłaliśmy link do zmiany hasła.');

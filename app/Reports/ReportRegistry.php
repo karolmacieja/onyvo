@@ -4,6 +4,24 @@ namespace App\Reports;
 
 use App\Models\Company;
 use App\Models\PanelUser;
+use App\Reports\Company\AuditReport;
+use App\Reports\Company\ClearingEntitiesReport;
+use App\Reports\Company\ClearingLocationsReport;
+use App\Reports\Company\DocumentsReport;
+use App\Reports\Company\GamificationReport;
+use App\Reports\Company\LiabilityReport;
+use App\Reports\Company\LoyaltyReport;
+use App\Reports\Company\ReviewsReport;
+use App\Reports\Company\SalesReport;
+use App\Reports\Location\LocationBalanceReport;
+use App\Reports\Location\LocationLoyaltyReport;
+use App\Reports\Location\RedemptionsReport;
+use App\Reports\Location\ShiftCashReport;
+use App\Reports\Location\StaffActivityReport;
+use App\Reports\Platform\PlatformAdoptionReport;
+use App\Reports\Platform\PlatformGmvReport;
+use App\Reports\Platform\PlatformMonitoringReport;
+use App\Reports\Platform\PlatformOverviewReport;
 use App\Services\Tenancy\Features;
 
 final class ReportRegistry
@@ -13,26 +31,26 @@ final class ReportRegistry
     {
         return [
             // SuperAdmin
-            \App\Reports\Platform\PlatformOverviewReport::class,
-            \App\Reports\Platform\PlatformGmvReport::class,
-            \App\Reports\Platform\PlatformAdoptionReport::class,
-            \App\Reports\Platform\PlatformMonitoringReport::class,
+            PlatformOverviewReport::class,
+            PlatformGmvReport::class,
+            PlatformAdoptionReport::class,
+            PlatformMonitoringReport::class,
             // Company admin
-            \App\Reports\Company\SalesReport::class,
-            \App\Reports\Company\ClearingEntitiesReport::class,
-            \App\Reports\Company\ClearingLocationsReport::class,
-            \App\Reports\Company\LiabilityReport::class,
-            \App\Reports\Company\DocumentsReport::class,
-            \App\Reports\Company\LoyaltyReport::class,
-            \App\Reports\Company\GamificationReport::class,
-            \App\Reports\Company\AuditReport::class,
-            \App\Reports\Company\ReviewsReport::class,
+            SalesReport::class,
+            ClearingEntitiesReport::class,
+            ClearingLocationsReport::class,
+            LiabilityReport::class,
+            DocumentsReport::class,
+            LoyaltyReport::class,
+            GamificationReport::class,
+            AuditReport::class,
+            ReviewsReport::class,
             // Location manager (also visible to admins)
-            \App\Reports\Location\ShiftCashReport::class,
-            \App\Reports\Location\RedemptionsReport::class,
-            \App\Reports\Location\LocationBalanceReport::class,
-            \App\Reports\Location\StaffActivityReport::class,
-            \App\Reports\Location\LocationLoyaltyReport::class,
+            ShiftCashReport::class,
+            RedemptionsReport::class,
+            LocationBalanceReport::class,
+            StaffActivityReport::class,
+            LocationLoyaltyReport::class,
         ];
     }
 

@@ -8,11 +8,30 @@ use App\Models\Reward;
 
 class RewardResource extends CrudResource
 {
-    public function model(): string { return Reward::class; }
-    public function title(): string { return 'Katalog nagród'; }
-    public function singular(): string { return 'nagrodę'; }
-    public function feature(): ?string { return 'rewards'; }
-    public function description(): ?string { return 'Nagrody wymienne za punkty lub pieczątki. Dostępność: cała sieć lub wybrane lokale (czytelna etykieta w katalogu dla gościa).'; }
+    public function model(): string
+    {
+        return Reward::class;
+    }
+
+    public function title(): string
+    {
+        return 'Katalog nagród';
+    }
+
+    public function singular(): string
+    {
+        return 'nagrodę';
+    }
+
+    public function feature(): ?string
+    {
+        return 'rewards';
+    }
+
+    public function description(): ?string
+    {
+        return 'Nagrody wymienne za punkty lub pieczątki. Dostępność: cała sieć lub wybrane lokale (czytelna etykieta w katalogu dla gościa).';
+    }
 
     public function fields(Company $company): array
     {

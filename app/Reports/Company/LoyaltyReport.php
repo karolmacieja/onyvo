@@ -10,12 +10,35 @@ use Illuminate\Support\Facades\DB;
 
 class LoyaltyReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'loyalty'; }
-    public static function title(): string { return 'Analityka programu lojalnościowego'; }
-    public static function category(): string { return 'Lojalność'; }
-    public static function feature(): ?string { return 'rewards'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'loyalty';
+    }
+
+    public static function title(): string
+    {
+        return 'Analityka programu lojalnościowego';
+    }
+
+    public static function category(): string
+    {
+        return 'Lojalność';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'rewards';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -33,7 +56,7 @@ class LoyaltyReport extends Report
             ->selectRaw('c.name, c.status, (SELECT COUNT(*) FROM contest_entries e WHERE e.contest_id = c.id) as entries')
             ->get()->map(fn ($r) => (array) $r)->all();
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->summary('Członkowie programu', DB::table('company_memberships')->where('company_id', $cid)->count(), 'int')
             ->summary('Wskaźnik powracalności', app(KpiService::class)->repeatRate($ctx->company, $ctx->from, $ctx->to), 'percent')
             ->summary('Punkty w obiegu', (int) DB::table('company_memberships')->where('company_id', $cid)->sum('points_balance'), 'int')

@@ -14,10 +14,25 @@ use Illuminate\Support\Facades\DB;
  */
 class ShiftCashReport extends Report
 {
-    public static function audience(): string { return 'manager'; }
-    public static function key(): string { return 'shift-cash'; }
-    public static function title(): string { return 'Podsumowanie dnia / zmiany (kasa, vouchery, lojalność)'; }
-    public static function category(): string { return 'Kasa'; }
+    public static function audience(): string
+    {
+        return 'manager';
+    }
+
+    public static function key(): string
+    {
+        return 'shift-cash';
+    }
+
+    public static function title(): string
+    {
+        return 'Podsumowanie dnia / zmiany (kasa, vouchery, lojalność)';
+    }
+
+    public static function category(): string
+    {
+        return 'Kasa';
+    }
 
     private function tx(ReportContext $ctx)
     {
@@ -66,7 +81,7 @@ class ShiftCashReport extends Report
         }
         $loyalty[] = ['metric' => 'Wydane nagrody', 'value' => $rewardsQ->count()];
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->summary('Gotówka w szufladzie (sprzedaż bonów)', $cash - max(0, 0), 'money')
             ->summary('w tym MPV gotówka', $mpvCash, 'money')
             ->summary('Terminal płatniczy (sprzedaż bonów)', $card, 'money')

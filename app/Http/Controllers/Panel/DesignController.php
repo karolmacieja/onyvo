@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Models\DesignFont;
+use App\Models\Voucher;
 use App\Models\VoucherDesign;
 use App\Models\VoucherTemplate;
 use App\Services\Audit;
 use App\Services\Vouchers\VoucherRenderer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** Library of voucher graphic designs with a visual editor and live preview. */
 class DesignController extends PanelController
@@ -101,7 +103,7 @@ class DesignController extends PanelController
         $data = $request->validate(['family' => ['required', 'string', 'max:60', 'regex:/^[\pL0-9 \-]+$/u'], 'font' => ['required', 'file', 'max:4096']]);
         $ext = strtolower($request->file('font')->getClientOriginalExtension());
         abort_unless(in_array($ext, ['ttf', 'otf', 'woff2'], true), 422, 'Dozwolone formaty: .ttf, .otf, .woff2');
-        $path = $request->file('font')->storeAs('fonts/'.$this->company()->id, \Illuminate\Support\Str::random(20).'.'.$ext, 'local');
+        $path = $request->file('font')->storeAs('fonts/'.$this->company()->id, Str::random(20).'.'.$ext, 'local');
         DesignFont::create(['company_id' => $this->company()->id, 'family' => $data['family'], 'path' => $path, 'format' => $ext]);
 
         return back()->with('ok', 'Czcionka dodana. Sprawdź podgląd polskich znaków: ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ.');
@@ -111,7 +113,7 @@ class DesignController extends PanelController
     {
         $this->requireAdmin();
         $design = VoucherDesign::forCompany($this->company())->findOrFail($id);
-        if (\App\Models\Voucher::where('voucher_design_id', $design->id)->exists()) {
+        if (Voucher::where('voucher_design_id', $design->id)->exists()) {
             $design->update(['active' => false]);
 
             return redirect('/wzory')->with('info', 'Wzór jest użyty w voucherach — został dezaktywowany.');

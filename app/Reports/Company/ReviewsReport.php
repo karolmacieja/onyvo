@@ -9,11 +9,30 @@ use Illuminate\Support\Facades\DB;
 
 class ReviewsReport extends Report
 {
-    public static function audience(): string { return 'manager'; }
-    public static function key(): string { return 'reviews'; }
-    public static function title(): string { return 'Opinie w Google'; }
-    public static function category(): string { return 'Opinie i jakość'; }
-    public static function feature(): ?string { return 'reviews'; }
+    public static function audience(): string
+    {
+        return 'manager';
+    }
+
+    public static function key(): string
+    {
+        return 'reviews';
+    }
+
+    public static function title(): string
+    {
+        return 'Opinie w Google';
+    }
+
+    public static function category(): string
+    {
+        return 'Opinie i jakość';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'reviews';
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -41,7 +60,7 @@ class ReviewsReport extends Report
             ->whereBetween('f.created_at', [$ctx->from, $ctx->to])->orderBy('f.created_at')
             ->get(['f.created_at', 'l.name as location', 'f.contact', 'f.message'])->map(fn ($r) => (array) $r)->all();
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->section('Zaproszenia i kliknięcia (per lokal i kanał)', ['location' => ['Lokal', 'text'], 'channel' => ['Kanał', 'text'], 'sent' => ['Wysłane zaproszenia', 'int'],
                 'google' => ['Przekierowania do Google', 'int'], 'manager' => ['Kontakt z managerem', 'int']], $rows, ReportResult::totals($rows, ['sent', 'google', 'manager'], ['location' => 'Razem']))
             ->section('Kliknięcia wg zmiany / pracownika', ['staff' => ['Pracownik', 'text'], 'clicks' => ['Kliknięcia', 'int']], $byStaff)

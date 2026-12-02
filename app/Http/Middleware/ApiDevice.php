@@ -19,7 +19,7 @@ class ApiDevice
             return response()->json(['error' => 'device.unauthorized', 'message' => 'Urządzenie niesparowane lub odpięte.'], 401);
         }
         app()->instance('scannerDevice', $device);
-        if (! app()->bound('tenant')) {
+        if (! $request->attributes->get('tenant_by_host')) {
             app()->instance('tenant', $device->location->company);
         } elseif (app('tenant')->id !== $device->company_id) {
             return response()->json(['error' => 'device.tenant_mismatch', 'message' => 'Urządzenie należy do innej sieci.'], 403);

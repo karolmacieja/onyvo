@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\PaymentGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /** Przelewy24 REST v1 (credentials: merchant_id, pos_id, crc, api_key). */
@@ -72,7 +73,7 @@ final class Przelewy24Gateway implements PaymentGatewayDriver
         $res = $this->http($gateway)->post($this->base($gateway).'/api/v1/transaction/refund', [
             'requestId' => $order->uuid.'-refund-'.time(),
             'refunds' => [['orderId' => (int) $order->gateway_ref, 'sessionId' => $order->uuid, 'amount' => $amount, 'description' => 'Zwrot vouchera']],
-            'refundsUuid' => (string) \Illuminate\Support\Str::uuid(),
+            'refundsUuid' => (string) Str::uuid(),
         ]);
         if (! $res->successful()) {
             throw new RuntimeException('P24 refund: '.$res->body());

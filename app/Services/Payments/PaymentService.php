@@ -34,9 +34,9 @@ final class PaymentService
         }
 
         return match ($provider) {
-            'mock' => new MockGateway(),
-            'stripe' => new StripeGateway(),
-            'przelewy24' => new Przelewy24Gateway(),
+            'mock' => new MockGateway,
+            'stripe' => new StripeGateway,
+            'przelewy24' => new Przelewy24Gateway,
             default => throw DomainException::make('gateway.unknown', 'Nieobsługiwana bramka płatnicza.'),
         };
     }

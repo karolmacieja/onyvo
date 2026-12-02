@@ -9,18 +9,41 @@ use App\Services\Vouchers\ClearingService;
 
 class ClearingEntitiesReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'clearing-entities'; }
-    public static function title(): string { return 'Clearing spółkowy (między NIP-ami)'; }
-    public static function category(): string { return 'Rozliczenia'; }
-    public static function feature(): ?string { return 'vouchers'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'clearing-entities';
+    }
+
+    public static function title(): string
+    {
+        return 'Clearing spółkowy (między NIP-ami)';
+    }
+
+    public static function category(): string
+    {
+        return 'Rozliczenia';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'vouchers';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
         $m = app(ClearingService::class)->legalEntityMatrix($ctx->company, $ctx->from, $ctx->to);
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->section('Kompensata netto (podstawa not obciążeniowych i przelewów)', [
                 'payer' => ['Płaci (wystawca bonów)', 'text'], 'payer_nip' => ['NIP', 'text'],
                 'payee' => ['Otrzymuje (realizujący)', 'text'], 'payee_nip' => ['NIP', 'text'], 'amount' => ['Kwota', 'money'],

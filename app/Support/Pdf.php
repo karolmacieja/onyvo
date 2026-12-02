@@ -10,7 +10,7 @@ final class Pdf
     /** @param string|array{0: float, 1: float} $paper "A4" or [width_pt, height_pt] */
     public static function render(string $html, string|array $paper = 'A4', string $orientation = 'portrait'): string
     {
-        $options = new Options();
+        $options = new Options;
         $options->setIsRemoteEnabled(false);
         $options->setDefaultFont('DejaVu Sans');
         $options->setChroot([base_path(), storage_path('app')]);

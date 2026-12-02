@@ -10,11 +10,30 @@ use Illuminate\Support\Facades\DB;
 
 class PlatformAdoptionReport extends Report
 {
-    public static function audience(): string { return 'superadmin'; }
-    public static function key(): string { return 'platform-adoption'; }
-    public static function title(): string { return 'Adopcja funkcji i lojalność'; }
-    public static function category(): string { return 'Produkt'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'superadmin';
+    }
+
+    public static function key(): string
+    {
+        return 'platform-adoption';
+    }
+
+    public static function title(): string
+    {
+        return 'Adopcja funkcji i lojalność';
+    }
+
+    public static function category(): string
+    {
+        return 'Produkt';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -30,7 +49,7 @@ class PlatformAdoptionReport extends Report
             ];
         }
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->summary('Globalne konta klientów', DB::table('users')->count(), 'int')
             ->summary('Karty Apple/Google Wallet', DB::table('wallet_passes')->count(), 'int')
             ->section(null, ['name' => ['Sieć', 'text'], 'members' => ['Klienci', 'int'], 'wallet' => ['Karty Wallet', 'int'],

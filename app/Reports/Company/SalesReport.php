@@ -9,11 +9,30 @@ use Illuminate\Support\Facades\DB;
 
 class SalesReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'sales'; }
-    public static function title(): string { return 'Sprzedaż i dynamika'; }
-    public static function category(): string { return 'Sprzedaż'; }
-    public static function feature(): ?string { return 'vouchers'; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'sales';
+    }
+
+    public static function title(): string
+    {
+        return 'Sprzedaż i dynamika';
+    }
+
+    public static function category(): string
+    {
+        return 'Sprzedaż';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'vouchers';
+    }
 
     private function base(ReportContext $ctx, $from, $to)
     {
@@ -39,7 +58,7 @@ class SalesReport extends Report
         $prev = (int) $this->base($ctx, $prevFrom, $prevTo)->sum('paid_amount');
         $yoy = (int) $this->base($ctx, $yoyFrom, $yoyTo)->sum('paid_amount');
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->summary('Sprzedaż (wpłaty)', $now, 'money')
             ->summary('Poprzedni okres (MoM)', $prev, 'money')
             ->summary('Zmiana MoM', $prev ? round(($now - $prev) / $prev * 100, 1) : null, 'percent')

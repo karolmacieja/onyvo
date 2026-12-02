@@ -92,7 +92,7 @@ final class ContestService
         return match ($contest->prize_kind) {
             'POINTS' => tap(['points' => $contest->prize_points], fn () => app(LoyaltyService::class)->record($ctx, $m, 'CONTEST_PRIZE',
                 (int) $contest->prize_points, 0, 'contest:'.$contest->id.':'.$m->id, ['reason' => 'Konkurs: '.$contest->name])),
-            'REWARD' => ['user_reward_id' => UserReward::create([
+            'REWARD' => ['user_reward_id' => UserReward::create(['status' => 'AVAILABLE',
                 'company_id' => $contest->company_id, 'company_membership_id' => $m->id, 'reward_id' => $contest->prize_reward_id,
                 'source' => 'CONTEST', 'reason' => 'Konkurs: '.$contest->name, 'expires_at' => now()->addDays(60),
             ])->id],

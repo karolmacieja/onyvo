@@ -8,7 +8,6 @@ use App\Support\Hosts;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -22,7 +21,7 @@ class ResolveTenant
         $company = self::companyForHost($request->getHost());
         abort_if(! $company, 404);
         app()->instance('tenant', $company);
-        URL::defaults([]);
+        $request->attributes->set('tenant_by_host', true);
 
         if (! $company->isOperational() && ! $request->is('api/*')) {
             return response()->view('tenant.suspended', ['company' => $company], 503);

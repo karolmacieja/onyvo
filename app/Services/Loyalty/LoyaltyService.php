@@ -17,6 +17,7 @@ use App\Services\OperationContext;
 use App\Services\Reviews\ReviewService;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\ReceiptValidator;
+use App\Services\Vouchers\VoucherIssuer;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -53,7 +54,7 @@ final class LoyaltyService
     }
 
     /** Waiter scans the customer's card/QR and enters the bill amount. */
-    public function earn(OperationContext $ctx, string $identifier, int $billAmount, ?string $receipt, string $idempotencyKey): LoyaltyTransaction
+    public function earn(OperationContext $ctx, string $identifier, int $billAmount, ?string $receipt, string $idempotencyKey, ?string $bindPhone = null): LoyaltyTransaction
     {
         $this->requireRewards($ctx->company);
         $location = $ctx->location ?? throw DomainException::make('location.required', 'Brak lokalu.');
@@ -63,7 +64,7 @@ final class LoyaltyService
         if ($receipt !== null && $receipt !== '') {
             $receipt = ReceiptValidator::assertValid($location, $receipt);
         }
-        $user = $this->identify($ctx->company, $identifier);
+        $user = $bindPhone ? $this->customers->bindCard($ctx->company, $identifier, $bindPhone, $location) : $this->identify($ctx->company, $identifier, true);
         $membership = $this->customers->ensureMembership($user, $ctx->company, $location, 'loyalty_scan');
         $calc = $this->calculate($ctx->company, $billAmount);
 
@@ -146,7 +147,7 @@ final class LoyaltyService
                 }
                 $r->decrement('stock');
             }
-            $ur = UserReward::create([
+            $ur = UserReward::create(['status' => 'AVAILABLE',
                 'company_id' => $ctx->company->id,
                 'company_membership_id' => $m->id,
                 'reward_id' => $reward->id,
@@ -189,10 +190,10 @@ final class LoyaltyService
                 } elseif ($kind === 'reward') {
                     $reward = Reward::forCompany($ctx->company)->findOrFail((int) $data['reward_id']);
                     $only = ! empty($data['location_id']) ? (int) $data['location_id'] : null;
-                    if ($only && ! \App\Models\Location::forCompany($ctx->company)->whereKey($only)->exists()) {
+                    if ($only && ! Location::forCompany($ctx->company)->whereKey($only)->exists()) {
                         abort(404);
                     }
-                    $ur = UserReward::create([
+                    $ur = UserReward::create(['status' => 'AVAILABLE',
                         'company_id' => $ctx->company->id, 'company_membership_id' => $m->id, 'reward_id' => $reward->id,
                         'source' => 'MANUAL', 'only_location_id' => $only, 'reason' => $reason,
                         'granted_by_panel_user_id' => $ctx->panelUser?->id,
@@ -200,7 +201,7 @@ final class LoyaltyService
                     ]);
                     EventHistory::record($ctx->company, $m->user_id, 'REWARD_GRANTED', null, $ur, data: ['reason' => $reason]);
                 } elseif ($kind === 'voucher') {
-                    app(\App\Services\Vouchers\VoucherIssuer::class)->issuePromo($ctx, [
+                    app(VoucherIssuer::class)->issuePromo($ctx, [
                         'template_id' => (int) $data['template_id'],
                         'campaign_name' => $data['campaign_name'] ?? $reason,
                         'user_id' => $m->user_id,
@@ -242,14 +243,15 @@ final class LoyaltyService
         return $v;
     }
 
-    public function identify(Company $company, string $identifier): User
+    /** Static card / universal QR / phone / e-mail (a new phone or e-mail joins the program when $create). */
+    public function identify(Company $company, string $identifier, bool $create = false): User
     {
         if (DynamicToken::looksLikeToken($identifier)) {
             $data = DynamicToken::consume($identifier, $company->id);
 
             return User::findOrFail($data['user_id']);
         }
-        $user = $this->customers->resolveIdentifier($company, $identifier);
+        $user = $this->customers->resolveIdentifier($company, $identifier, $create);
         if (! $user) {
             throw DomainException::make('customer.not_found', 'Nie rozpoznano karty / klienta.', 404);
         }

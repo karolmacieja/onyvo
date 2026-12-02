@@ -16,9 +16,13 @@ class Voucher extends Model
     use BelongsToCompany;
 
     public const CHANNEL_ONLINE = 'ONLINE';
+
     public const CHANNEL_STATIONARY = 'STATIONARY';
+
     public const CHANNEL_PAPER = 'PAPER';
+
     public const CHANNEL_LEGACY = 'LEGACY';
+
     public const CHANNEL_PROMO = 'PROMO';
 
     protected function casts(): array

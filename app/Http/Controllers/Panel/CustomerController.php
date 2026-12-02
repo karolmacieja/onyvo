@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Models\CompanyMembership;
+use App\Models\ConsentLog;
 use App\Models\Contest;
 use App\Models\CustomerEvent;
 use App\Models\LoyaltyCard;
@@ -15,6 +16,7 @@ use App\Services\Loyalty\LoyaltyService;
 use App\Services\Loyalty\MissionEngine;
 use App\Services\Tenancy\Features;
 use App\Support\Codes;
+use App\Support\Money;
 use Illuminate\Http\Request;
 
 /** Customers (CRM view of memberships), loyalty rules, manual awards, contests and physical cards. */
@@ -46,7 +48,7 @@ class CustomerController extends PanelController
         $m = CompanyMembership::forCompany($this->company())->with(['user', 'rewards.reward', 'cards'])->findOrFail($id);
         $events = CustomerEvent::forCompany($this->company())->where('user_id', $m->user_id)->with('location')->latest('occurred_at')->limit(100)->get();
         $vouchers = $this->company()->vouchers()->where('owner_user_id', $m->user_id)->latest()->get();
-        $consents = \App\Models\ConsentLog::where('company_membership_id', $m->id)->latest('id')->get();
+        $consents = ConsentLog::where('company_membership_id', $m->id)->latest('id')->get();
 
         return view('panel.customers.show', [
             'm' => $m, 'events' => $events, 'vouchers' => $vouchers, 'consents' => $consents,
@@ -99,7 +101,7 @@ class CustomerController extends PanelController
         $data = $request->validate(['mode' => ['required', 'in:POINTS,STAMPS,BOTH'], 'points_per_pln' => ['required', 'integer', 'min:0', 'max:100'],
             'stamp_threshold' => ['required', 'string', 'max:20'], 'stamps_card_size' => ['required', 'integer', 'min:1', 'max:30'],
             'welcome_points' => ['required', 'integer', 'min:0', 'max:100000'], 'program_name' => ['nullable', 'string', 'max:60']]);
-        $data['stamp_threshold'] = \App\Support\Money::parse($data['stamp_threshold']) ?? 0;
+        $data['stamp_threshold'] = Money::parse($data['stamp_threshold']) ?? 0;
         $settings = $this->company()->settings ?? [];
         $settings['loyalty'] = $data;
         $this->company()->update(['settings' => $settings]);

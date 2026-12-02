@@ -5,14 +5,30 @@ namespace App\Panel\Crud;
 use App\Models\BookingResource;
 use App\Models\Company;
 use App\Models\Location;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Model;
 
 class BookingResourceResource extends CrudResource
 {
-    public function model(): string { return BookingResource::class; }
-    public function title(): string { return 'Stoliki, pokoje i stanowiska'; }
-    public function singular(): string { return 'zasób rezerwacji'; }
-    public function feature(): ?string { return 'bookings'; }
+    public function model(): string
+    {
+        return BookingResource::class;
+    }
+
+    public function title(): string
+    {
+        return 'Stoliki, pokoje i stanowiska';
+    }
+
+    public function singular(): string
+    {
+        return 'zasób rezerwacji';
+    }
+
+    public function feature(): ?string
+    {
+        return 'bookings';
+    }
 
     public function fields(Company $company): array
     {
@@ -39,7 +55,7 @@ class BookingResourceResource extends CrudResource
         foreach ($fields as $name => $f) {
             $v = $data[$name] ?? null;
             $model->{$name} = match ($f['type'] ?? 'text') {
-                'money' => $v ? \App\Support\Money::parse($v) : null,
+                'money' => $v ? Money::parse($v) : null,
                 'checkbox' => (bool) $v,
                 default => $v,
             };

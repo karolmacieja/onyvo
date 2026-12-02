@@ -2,7 +2,6 @@
 
 namespace App\Services\Documents;
 
-use App\Models\DocumentSequence;
 use Illuminate\Support\Facades\DB;
 
 /** Gapless numbering per legal entity, document type and month: NK/12/03/2026 (row lock on the sequence). */

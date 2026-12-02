@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use chillerlan\QRCode\Data\QRMatrix;
 use chillerlan\QRCode\Output\QRGdImagePNG;
 use chillerlan\QRCode\Output\QRMarkupSVG;
 use chillerlan\QRCode\QRCode;
@@ -20,22 +21,22 @@ final class Qr
             'drawLightModules' => true,
             'svgAddXmlHeader' => false,
             'moduleValues' => [
-                \chillerlan\QRCode\Data\QRMatrix::M_DATA_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_TIMING_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_FORMAT_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_VERSION_DARK => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_DARKMODULE => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT => $dark,
-                \chillerlan\QRCode\Data\QRMatrix::M_DATA => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_FINDER => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_TIMING => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_FORMAT => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_VERSION => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE => $light,
-                \chillerlan\QRCode\Data\QRMatrix::M_SEPARATOR => $light,
+                QRMatrix::M_DATA_DARK => $dark,
+                QRMatrix::M_FINDER_DARK => $dark,
+                QRMatrix::M_ALIGNMENT_DARK => $dark,
+                QRMatrix::M_TIMING_DARK => $dark,
+                QRMatrix::M_FORMAT_DARK => $dark,
+                QRMatrix::M_VERSION_DARK => $dark,
+                QRMatrix::M_DARKMODULE => $dark,
+                QRMatrix::M_FINDER_DOT => $dark,
+                QRMatrix::M_DATA => $light,
+                QRMatrix::M_FINDER => $light,
+                QRMatrix::M_ALIGNMENT => $light,
+                QRMatrix::M_TIMING => $light,
+                QRMatrix::M_FORMAT => $light,
+                QRMatrix::M_VERSION => $light,
+                QRMatrix::M_QUIETZONE => $light,
+                QRMatrix::M_SEPARATOR => $light,
             ],
         ]);
 

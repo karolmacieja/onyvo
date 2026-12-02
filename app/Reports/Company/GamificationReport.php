@@ -9,12 +9,35 @@ use Illuminate\Support\Facades\DB;
 
 class GamificationReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'gamification'; }
-    public static function title(): string { return 'Misje, konkursy i ręcznie przyznane nagrody'; }
-    public static function category(): string { return 'Lojalność'; }
-    public static function feature(): ?string { return 'rewards'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'gamification';
+    }
+
+    public static function title(): string
+    {
+        return 'Misje, konkursy i ręcznie przyznane nagrody';
+    }
+
+    public static function category(): string
+    {
+        return 'Lojalność';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'rewards';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -26,7 +49,7 @@ class GamificationReport extends Report
         $winners = DB::table('contest_entries as e')->join('contests as c', 'c.id', '=', 'e.contest_id')
             ->join('company_memberships as m', 'm.id', '=', 'e.company_membership_id')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('c.company_id', $cid)->where('e.is_winner', true)->whereBetween('c.resolved_at', [$ctx->from, $ctx->to])
-            ->selectRaw("c.name as contest, e.rank, COALESCE(u.name, u.email, u.phone) as customer, e.score, e.tickets")
+            ->selectRaw('c.name as contest, e.rank, COALESCE(u.name, u.email, u.phone) as customer, e.score, e.tickets')
             ->orderBy('c.name')->orderBy('e.rank')->get()->map(fn ($r) => (array) $r)->all();
         $manual = DB::table('audit_logs as a')->leftJoin('panel_users as p', function ($j) {
             $j->on('p.id', '=', 'a.actor_id')->where('a.actor_type', '=', 'panel_user');
@@ -42,7 +65,7 @@ class GamificationReport extends Report
                 return $r;
             })->all();
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->section('Misje', ['name' => ['Misja', 'text'], 'kind' => ['Rodzaj', 'text'], 'target' => ['Cel', 'int'], 'participants' => ['Uczestnicy', 'int'], 'completed' => ['Ukończone w okresie', 'int']], $missions)
             ->section('Zwycięzcy konkursów', ['contest' => ['Konkurs', 'text'], 'rank' => ['Miejsce', 'int'], 'customer' => ['Klient', 'text'], 'score' => ['Wynik', 'int'], 'tickets' => ['Losy', 'int']], $winners)
             ->section('Ręcznie przyznane nagrody, punkty i vouchery (audyt)', ['created_at' => ['Data', 'datetime'], 'who' => ['Kto', 'text'], 'what' => ['Co', 'text'], 'to' => ['Komu', 'text'], 'reason' => ['Powód', 'text']], $manual);

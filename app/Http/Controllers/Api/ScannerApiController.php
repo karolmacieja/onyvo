@@ -6,7 +6,6 @@ use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\LocationStaff;
-use App\Models\User;
 use App\Models\Voucher;
 use App\Reports\Location\ShiftCashReport;
 use App\Reports\ReportContext;
@@ -168,7 +167,7 @@ class ScannerApiController extends Controller
     public function shiftSummary(Request $r)
     {
         $ctx = $this->ctx($r);
-        $res = (new ShiftCashReport())->build(new ReportContext($ctx->company, $ctx->shift->opened_at, now(), [$ctx->location->id], $ctx->location->id, $ctx->shift->id));
+        $res = (new ShiftCashReport)->build(new ReportContext($ctx->company, $ctx->shift->opened_at, now(), [$ctx->location->id], $ctx->location->id, $ctx->shift->id));
 
         return ['shift_id' => $ctx->shift->id, 'opened_at' => $ctx->shift->opened_at->toIso8601String(), 'summary' => $res->summary, 'sections' => $res->sections];
     }

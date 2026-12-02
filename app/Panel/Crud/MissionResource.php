@@ -9,11 +9,30 @@ use Illuminate\Database\Eloquent\Model;
 
 class MissionResource extends CrudResource
 {
-    public function model(): string { return Mission::class; }
-    public function title(): string { return 'Misje'; }
-    public function singular(): string { return 'misję'; }
-    public function feature(): ?string { return 'rewards.missions'; }
-    public function description(): ?string { return 'Wyzwania z automatyczną nagrodą. Zgodnie z zasadami Google misje nie mogą dotyczyć wystawiania opinii.'; }
+    public function model(): string
+    {
+        return Mission::class;
+    }
+
+    public function title(): string
+    {
+        return 'Misje';
+    }
+
+    public function singular(): string
+    {
+        return 'misję';
+    }
+
+    public function feature(): ?string
+    {
+        return 'rewards.missions';
+    }
+
+    public function description(): ?string
+    {
+        return 'Wyzwania z automatyczną nagrodą. Zgodnie z zasadami Google misje nie mogą dotyczyć wystawiania opinii.';
+    }
 
     public function fields(Company $company): array
     {

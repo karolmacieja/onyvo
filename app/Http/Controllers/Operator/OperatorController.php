@@ -8,10 +8,10 @@ use App\Models\Addon;
 use App\Models\BillingPeriod;
 use App\Models\Company;
 use App\Models\DemoRequest;
+use App\Models\IntegrationLog;
 use App\Models\LegalEntity;
 use App\Models\Location;
 use App\Models\MessageLog;
-use App\Models\IntegrationLog;
 use App\Models\ModulePrice;
 use App\Models\PanelUser;
 use App\Models\Plan;
@@ -21,8 +21,10 @@ use App\Services\Billing\KpiService;
 use App\Services\Billing\PricingCalculator;
 use App\Services\OperationContext;
 use App\Support\Codes;
+use App\Support\Hosts;
 use App\Support\Money;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -85,7 +87,7 @@ class OperatorController extends Controller
             return $company;
         });
 
-        return redirect('/operator/sieci')->with('ok', "Sieć {$company->name} utworzona: ".\App\Support\Hosts::tenant($company->slug));
+        return redirect('/operator/sieci')->with('ok', "Sieć {$company->name} utworzona: ".Hosts::tenant($company->slug));
     }
 
     public function updateCompany(Request $request, int $id)
@@ -98,7 +100,7 @@ class OperatorController extends Controller
         }
         $company->update($attrs);
         $company->addons()->sync($data['addons'] ?? []);
-        \Illuminate\Support\Facades\Cache::forget('tenant-host:'.\App\Support\Hosts::tenant($company->slug));
+        Cache::forget('tenant-host:'.Hosts::tenant($company->slug));
         Audit::log(OperationContext::panel($request->user('panel'), $company), 'company.updated', $company, null, ['entitled' => $company->entitled_modules]);
 
         return back()->with('ok', 'Zapisano. Uprawnienia pakietowe (poziom 1) obowiązują natychmiast.');

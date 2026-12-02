@@ -27,7 +27,6 @@ use App\Services\Scanner\ShiftService;
 use App\Services\Vouchers\VoucherIssuer;
 use App\Services\Vouchers\VoucherRedeemer;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 /**
  * Demo data: operator, plans/pricing, network "Bistro Demo" (2 legal entities, 3 locations + online shop),

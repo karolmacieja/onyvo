@@ -41,10 +41,10 @@ final class LegacyImporter
     {
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
         if ($ext === 'xlsx') {
-            $reader = new XlsxReader();
+            $reader = new XlsxReader;
         } elseif (in_array($ext, ['csv', 'txt'], true)) {
             $first = (string) file_get_contents($path, false, null, 0, 2000);
-            $options = new CsvOptions();
+            $options = new CsvOptions;
             $options->FIELD_DELIMITER = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
             $reader = new CsvReader($options);
         } else {
@@ -58,6 +58,7 @@ final class LegacyImporter
                 $cells = array_map(fn ($c) => $c instanceof \DateTimeInterface ? $c->format('Y-m-d') : trim((string) $c), $row->toArray());
                 if ($header === null) {
                     $header = array_map(fn ($h) => strtolower(preg_replace('/[^a-z_]/i', '', str_replace(' ', '_', $h))), $cells);
+
                     continue;
                 }
                 if (implode('', $cells) === '') {
@@ -148,6 +149,7 @@ final class LegacyImporter
                 if ($v->status === VoucherStatus::Generated) {
                     $v->status = VoucherStatus::Cancelled;
                     $v->save();
+
                     continue;
                 }
                 $this->ledger->record($ctx, $v->id, TxType::Void, 'import-rollback:'.$v->id, fn (Voucher $locked) => [

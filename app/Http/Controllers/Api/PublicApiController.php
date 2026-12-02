@@ -85,7 +85,7 @@ class PublicApiController extends Controller
 
     public function otpRequest(Request $request, OtpService $otp)
     {
-        $r = $otp->request(app()->bound('tenant') ? $this->company() : null, (string) $request->validate(['identifier' => ['required', 'string', 'max:120']])['identifier']);
+        $r = $otp->request(request()->attributes->get('tenant_by_host') ? $this->company() : null, (string) $request->validate(['identifier' => ['required', 'string', 'max:120']])['identifier']);
 
         return ['sent' => true, 'channel' => $r['channel']];
     }
@@ -94,7 +94,7 @@ class PublicApiController extends Controller
     public function otpVerify(Request $request, OtpService $otp)
     {
         $data = $request->validate(['identifier' => ['required', 'string'], 'code' => ['required', 'digits:6'], 'device_name' => ['nullable', 'string', 'max:60']]);
-        $user = $otp->verify($data['identifier'], $data['code'], app()->bound('tenant') ? $this->company() : null);
+        $user = $otp->verify($data['identifier'], $data['code'], request()->attributes->get('tenant_by_host') ? $this->company() : null);
 
         return ['token' => $user->createToken($data['device_name'] ?? 'app', ['customer'])->plainTextToken, 'user' => ['id' => $user->uuid, 'name' => $user->name,
             'email' => $user->email, 'phone' => $user->phone]];

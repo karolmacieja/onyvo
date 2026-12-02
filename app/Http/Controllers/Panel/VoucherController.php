@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Panel;
 use App\Enums\TaxMode;
 use App\Enums\VoucherStatus;
 use App\Models\AccountingDocument;
+use App\Models\AuditLog;
 use App\Models\Voucher;
 use App\Models\VoucherTemplate;
+use App\Models\VoucherTransaction;
 use App\Services\Audit;
 use App\Services\Customers\CustomerDirectory;
 use App\Services\Documents\DocumentService;
@@ -43,9 +45,9 @@ class VoucherController extends PanelController
     {
         $voucher = Voucher::forCompany($this->company())->with(['transactions.location', 'transactions.staffMember', 'transactions.corrections', 'deliveries', 'owner', 'locations', 'template', 'design'])->findOrFail($id);
         $documents = AccountingDocument::where('voucher_id', $voucher->id)->get();
-        $audit = \App\Models\AuditLog::where('company_id', $this->company()->id)
+        $audit = AuditLog::where('company_id', $this->company()->id)
             ->where(fn ($q) => $q->where(['subject_type' => $voucher->getMorphClass(), 'subject_id' => $voucher->id])
-                ->orWhere(fn ($w) => $w->where('subject_type', (new \App\Models\VoucherTransaction())->getMorphClass())->whereIn('subject_id', $voucher->transactions->pluck('id'))))
+                ->orWhere(fn ($w) => $w->where('subject_type', (new VoucherTransaction)->getMorphClass())->whereIn('subject_id', $voucher->transactions->pluck('id'))))
             ->orderByDesc('id')->get();
 
         return view('panel.vouchers.show', compact('voucher', 'documents', 'audit'));

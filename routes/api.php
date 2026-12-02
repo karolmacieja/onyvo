@@ -16,7 +16,7 @@ Route::middleware('throttle:api')->group(function () {
 
     // Identity (global, works without a tenant too: shared ORYVO App).
     Route::post('/auth/otp', [P::class, 'otpRequest'])->middleware('throttle:otp');
-    Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp');
+    Route::post('/auth/verify', [P::class, 'otpVerify'])->middleware('throttle:otp-verify');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [C::class, 'me']);
         Route::get('/me/wallet', [C::class, 'wallet']);

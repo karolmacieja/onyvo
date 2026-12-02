@@ -145,7 +145,15 @@ class ScannerController extends Controller
             }
         }
         if (Features::enabled($company, 'rewards')) {
-            $user = $customers->resolveIdentifier($company, $value);
+            try {
+                $user = $customers->resolveIdentifier($company, $value);
+            } catch (DomainException $e) {
+                if ($e->key !== 'card.unassigned') {
+                    throw $e;
+                }
+
+                return view('scanner.customer', ['identifier' => $value, 'user' => null, 'membership' => null, 'rewards' => collect(), 'bind' => true]);
+            }
             if ($user) {
                 $m = $user->membershipFor($company);
 
@@ -323,8 +331,8 @@ class ScannerController extends Controller
     {
         $this->feature('rewards');
         $data = $request->validate(['identifier' => ['required', 'string'], 'bill_amount' => ['required', 'string'], 'pos_receipt_number' => ['nullable', 'string', 'max:64'],
-            'idempotency_key' => ['required', 'string']]);
-        $tx = $loyalty->earn($this->ctx($request), $data['identifier'], (int) Money::parse($data['bill_amount']), $data['pos_receipt_number'] ?? null, $data['idempotency_key']);
+            'bind_phone' => ['nullable', 'string', 'max:120'], 'idempotency_key' => ['required', 'string']]);
+        $tx = $loyalty->earn($this->ctx($request), $data['identifier'], (int) Money::parse($data['bill_amount']), $data['pos_receipt_number'] ?? null, $data['idempotency_key'], $data['bind_phone'] ?? null);
 
         return redirect('/lojalnosc/potwierdzenie/'.$tx->id)->with('ok', 'Naliczono: '.$tx->points.' pkt, '.$tx->stamps.' piecz.');
     }
@@ -374,7 +382,7 @@ class ScannerController extends Controller
         $location = $this->device()->location;
         $shift = app(ShiftService::class)->ensureOpen($location, $this->staff()->staff_member_id);
         $ctx = new ReportContext($location->company, $shift->opened_at, now(), [$location->id], $location->id, $shift->id);
-        $result = (new ShiftCashReport())->build($ctx);
+        $result = (new ShiftCashReport)->build($ctx);
         $title = 'Podsumowanie zmiany — '.$location->name;
         $meta = ['company' => $location->company->name, 'from' => $shift->opened_at, 'to' => now(), 'location' => $location->name, 'generated_by' => $this->staff()->staffMember->name];
 

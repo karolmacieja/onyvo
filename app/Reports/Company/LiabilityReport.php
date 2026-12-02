@@ -9,12 +9,35 @@ use Illuminate\Support\Facades\DB;
 
 class LiabilityReport extends Report
 {
-    public static function audience(): string { return 'admin'; }
-    public static function key(): string { return 'liability'; }
-    public static function title(): string { return 'Zobowiązania i wygaśnięcia (Liability & Breakage)'; }
-    public static function category(): string { return 'Finanse'; }
-    public static function feature(): ?string { return 'vouchers'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'admin';
+    }
+
+    public static function key(): string
+    {
+        return 'liability';
+    }
+
+    public static function title(): string
+    {
+        return 'Zobowiązania i wygaśnięcia (Liability & Breakage)';
+    }
+
+    public static function category(): string
+    {
+        return 'Finanse';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'vouchers';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -46,7 +69,7 @@ class LiabilityReport extends Report
         })->where('r.company_id', $cid)->where('r.type', 'REDEEM')->whereBetween('r.created_at', [$ctx->from, $ctx->to])
             ->selectRaw('AVG(DATEDIFF(r.created_at, i.created_at)) as d')->value('d');
 
-        return (new ReportResult())
+        return (new ReportResult)
             ->summary('Wartość voucherów w obiegu', array_sum(array_column($liability, 'balance')), 'money')
             ->summary('Wygasło w okresie (breakage)', array_sum(array_column($breakage, 'expired')), 'money')
             ->summary('Średni czas do realizacji (dni)', $avgDays !== null ? round((float) $avgDays, 1) : null, 'text')

@@ -9,10 +9,25 @@ use Illuminate\Database\Eloquent\Model;
 
 class LegalEntityResource extends CrudResource
 {
-    public function model(): string { return LegalEntity::class; }
-    public function title(): string { return 'Spółki (podmioty prawne)'; }
-    public function singular(): string { return 'spółkę'; }
-    public function description(): ?string { return 'Podmioty z własnym NIP. Każdy lokal należy do jednej spółki — to podstawa clearingu spółkowego i not obciążeniowych.'; }
+    public function model(): string
+    {
+        return LegalEntity::class;
+    }
+
+    public function title(): string
+    {
+        return 'Spółki (podmioty prawne)';
+    }
+
+    public function singular(): string
+    {
+        return 'spółkę';
+    }
+
+    public function description(): ?string
+    {
+        return 'Podmioty z własnym NIP. Każdy lokal należy do jednej spółki — to podstawa clearingu spółkowego i not obciążeniowych.';
+    }
 
     public function fields(Company $company): array
     {

@@ -11,9 +11,13 @@ class AccountingDocument extends Model
     use BelongsToCompany;
 
     public const NOTE = 'NOTE';
+
     public const CONFIRMATION = 'CONFIRMATION';
+
     public const INVOICE = 'INVOICE';
+
     public const CORRECTION = 'CORRECTION';
+
     public const INTERCOMPANY_NOTE = 'INTERCOMPANY_NOTE';
 
     protected function casts(): array

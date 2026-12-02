@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class LocationStaff extends Model
 {
     public const WAITER = 'WAITER';
+
     public const MANAGER = 'MANAGER';
 
     protected $table = 'location_staff';

@@ -31,7 +31,7 @@ Route::post('/rezerwacje', [T::class, 'book'])->middleware('throttle:public-form
 
 Route::get('/logowanie', [T::class, 'loginForm']);
 Route::post('/logowanie', [T::class, 'requestCode'])->middleware('throttle:otp');
-Route::post('/logowanie/kod', [T::class, 'verifyCode'])->middleware('throttle:otp');
+Route::post('/logowanie/kod', [T::class, 'verifyCode'])->middleware('throttle:otp-verify');
 Route::post('/logowanie/od-nowa', [T::class, 'resetLogin']);
 
 Route::middleware('customer')->group(function () {

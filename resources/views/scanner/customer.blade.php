@@ -12,6 +12,7 @@
 <form method="post" action="/lojalnosc/nalicz" class="card">@csrf
     <input type="hidden" name="identifier" value="{{ $identifier }}">
     <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+    @if (! empty($bind))<x-field name="bind_phone" label="Nowa karta — telefon lub e-mail klienta (aktywacja karty)" required attrs='inputmode="tel"' />@endif
     <x-field name="bill_amount" label="Kwota rachunku (zł)" required attrs='inputmode="decimal" autofocus' />
     <x-field name="pos_receipt_number" label="Numer rachunku POS (opcjonalnie)" />
     <button class="btn big block">Nalicz punkty / pieczątki</button>

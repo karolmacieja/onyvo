@@ -13,10 +13,26 @@ use Illuminate\Database\Eloquent\Model;
 
 class VoucherTemplateResource extends CrudResource
 {
-    public function model(): string { return VoucherTemplate::class; }
-    public function title(): string { return 'Rodzaje voucherów'; }
-    public function singular(): string { return 'rodzaj vouchera'; }
-    public function feature(): ?string { return 'vouchers'; }
+    public function model(): string
+    {
+        return VoucherTemplate::class;
+    }
+
+    public function title(): string
+    {
+        return 'Rodzaje voucherów';
+    }
+
+    public function singular(): string
+    {
+        return 'rodzaj vouchera';
+    }
+
+    public function feature(): ?string
+    {
+        return 'vouchers';
+    }
+
     public function description(): ?string
     {
         return 'Definicja produktu: typ (kwotowy, z ograniczeniem, pakietowy), reżim podatkowy MPV / SPV / PROMO, wartość, ważność, zasięg lokali i tryb realizacji.';

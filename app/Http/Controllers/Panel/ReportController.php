@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Panel;
 
+use App\Models\Company;
+use App\Models\Location;
+use App\Models\Shift;
 use App\Reports\ReportContext;
 use App\Reports\ReportExporter;
 use App\Reports\ReportRegistry;
@@ -29,14 +32,14 @@ class ReportController extends PanelController
         $locationId = $request->query('location') ? (int) $request->query('location') : null;
         $shiftId = $request->query('shift') ? (int) $request->query('shift') : null;
         if ($shiftId && $company) {
-            abort_unless(\App\Models\Shift::forCompany($company)->whereKey($shiftId)->exists(), 404);
+            abort_unless(Shift::forCompany($company)->whereKey($shiftId)->exists(), 404);
         }
         $ctx = new ReportContext($company, $from, $to, $company ? $this->user()->locationScope() : null, $locationId, $shiftId,
             $request->only(['staff_id']));
-        $result = (new $class())->build($ctx);
+        $result = (new $class)->build($ctx);
         $title = $class::title();
         $meta = ['company' => $company?->name ?? 'ORYVO — platforma', 'from' => $from, 'to' => $to,
-            'location' => $locationId ? \App\Models\Location::find($locationId)?->name : null, 'generated_by' => $this->user()->name];
+            'location' => $locationId ? Location::find($locationId)?->name : null, 'generated_by' => $this->user()->name];
 
         return match ($request->query('format')) {
             'csv' => $exporter->csv($title, $result),
@@ -58,7 +61,7 @@ class ReportController extends PanelController
         return $this->operatorMode($request) ? '/operator/raporty' : '/raporty';
     }
 
-    protected function company(): \App\Models\Company
+    protected function company(): Company
     {
         return app('panelCompany');
     }

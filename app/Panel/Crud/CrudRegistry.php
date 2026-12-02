@@ -17,6 +17,6 @@ final class CrudRegistry
     {
         $class = self::RESOURCES[$key] ?? abort(404);
 
-        return new $class();
+        return new $class;
     }
 }

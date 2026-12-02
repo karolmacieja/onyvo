@@ -22,24 +22,40 @@ use Illuminate\Support\Str;
 trait Fixtures
 {
     protected Company $company;
+
     protected LegalEntity $entityA;
+
     protected LegalEntity $entityB;
+
     protected Location $loc1;
+
     protected Location $loc2;
+
     protected Location $online;
+
     protected VoucherTemplate $mpv;
+
     protected VoucherTemplate $spv;
+
     protected VoucherTemplate $promo;
+
     protected VoucherTemplate $openMpv;
+
     protected StaffMember $waiter;
+
     protected StaffMember $manager;
+
     protected LocationStaff $waiterRole;
+
     protected LocationStaff $managerRole;
+
     protected Device $device;
+
     protected string $deviceToken;
+
     protected PanelUser $owner;
 
-    protected function makeTenant(string $slug = 'bistro', array $modules = null): Company
+    protected function makeTenant(string $slug = 'bistro', ?array $modules = null): Company
     {
         $this->company = Company::create([
             'name' => 'Bistro '.Str::upper($slug),

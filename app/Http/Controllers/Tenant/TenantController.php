@@ -7,8 +7,10 @@ use App\Models\BookingResource;
 use App\Models\Company;
 use App\Models\CompanyMembership;
 use App\Models\Contest;
+use App\Models\ContestEntry;
 use App\Models\Location;
 use App\Models\Order;
+use App\Models\PushSubscription;
 use App\Models\ReviewInvitation;
 use App\Models\Reward;
 use App\Models\User;
@@ -306,7 +308,7 @@ class TenantController extends Controller
         $m = $this->membership();
 
         return view('tenant.contests', ['contests' => Contest::forCompany($this->company())->whereIn('status', ['ACTIVE', 'FINISHED'])->where('ends_at', '>', now()->subDays(30))->latest('starts_at')->get(),
-            'entries' => \App\Models\ContestEntry::where('company_membership_id', $m->id)->get()->keyBy('contest_id')]);
+            'entries' => ContestEntry::where('company_membership_id', $m->id)->get()->keyBy('contest_id')]);
     }
 
     public function joinContest(int $id, ContestService $contests)
@@ -367,7 +369,7 @@ class TenantController extends Controller
         $m = $this->membership();
         $customers->setConsents($m, ['email' => false, 'sms' => false, 'push' => false], 'pwa', $request->ip());
         $m->update(['status' => 'LEFT', 'tags' => null, 'crm_note' => null, 'birthday' => null]);
-        \App\Models\PushSubscription::where('user_id', $m->user_id)->where('company_id', $m->company_id)->delete();
+        PushSubscription::where('user_id', $m->user_id)->where('company_id', $m->company_id)->delete();
         Auth::guard('customer')->logout();
 
         return redirect('/')->with('ok', 'Opuściłeś program. Twoje dane w innych sieciach pozostają bez zmian.');

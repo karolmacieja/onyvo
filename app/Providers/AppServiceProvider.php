@@ -26,18 +26,18 @@ class AppServiceProvider extends ServiceProvider
     {
         // External integrations sit behind interfaces with mock implementations (no real keys needed locally).
         $this->app->singleton(SmsSender::class, fn () => match (config('oryvo.providers.sms')) {
-            'smsapi' => new SmsApiSender(),
-            default => $this->mock(new MockSmsSender(), 'ORYVO_SMS_PROVIDER'),
+            'smsapi' => new SmsApiSender,
+            default => $this->mock(new MockSmsSender, 'ORYVO_SMS_PROVIDER'),
         });
         $this->app->singleton(PlacesProvider::class, fn () => match (config('oryvo.providers.places')) {
-            'google' => new GooglePlacesProvider(),
-            default => new MockPlacesProvider(),
+            'google' => new GooglePlacesProvider,
+            default => new MockPlacesProvider,
         });
         $this->app->singleton(InvoicingProvider::class, fn () => match (config('oryvo.providers.invoicing')) {
-            'fakturownia' => new FakturowniaProvider(),
-            default => $this->mock(new MockInvoicingProvider(), 'ORYVO_INVOICING_PROVIDER'),
+            'fakturownia' => new FakturowniaProvider,
+            default => $this->mock(new MockInvoicingProvider, 'ORYVO_INVOICING_PROVIDER'),
         });
-        $this->app->singleton(PosProvider::class, fn () => new MockPosProvider());
+        $this->app->singleton(PosProvider::class, fn () => new MockPosProvider);
     }
 
     public function boot(): void
@@ -47,10 +47,13 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(false);
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
+        // Code requests: 3/min per identifier (phone or e-mail) and 20/h per IP. Verification has its own budget;
+        // each code additionally allows only a few attempts (OtpService).
         RateLimiter::for('otp', fn (Request $r) => [
-            Limit::perMinute(3)->by('otp:'.strtolower((string) ($r->input('email') ?? $r->input('phone') ?? ''))),
+            Limit::perMinute(3)->by('otp:'.strtolower(preg_replace('/\s+/', '', (string) $r->input('identifier')))),
             Limit::perHour(20)->by('otp-ip:'.$r->ip()),
         ]);
+        RateLimiter::for('otp-verify', fn (Request $r) => Limit::perMinute(10)->by('otp-verify:'.$r->ip()));
         RateLimiter::for('panel-login', fn (Request $r) => Limit::perMinute(10)->by('panel:'.$r->ip()));
         RateLimiter::for('pairing', fn (Request $r) => Limit::perMinute(10)->by('pair:'.$r->ip()));
         RateLimiter::for('public-forms', fn (Request $r) => Limit::perMinute(5)->by('form:'.$r->ip()));

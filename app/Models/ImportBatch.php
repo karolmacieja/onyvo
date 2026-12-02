@@ -11,6 +11,7 @@ class ImportBatch extends Model
     use BelongsToCompany;
 
     public const IN_CIRCULATION = 'IN_CIRCULATION';
+
     public const BLANK_POOL = 'BLANK_POOL';
 
     protected function casts(): array

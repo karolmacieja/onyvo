@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware;
+use App\Support\Hosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware as MiddlewareConfig;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')->domain('api.'.$root)->prefix('v1')->group(base_path('routes/api.php'));
             Route::middleware('web')->domain('panel.'.$root)->group(base_path('routes/panel.php'));
             Route::middleware('web')->domain('skaner.'.$root)->group(base_path('routes/scanner.php'));
-            Route::middleware('web')->domain('www.'.$root)->get('/{any?}', fn () => redirect()->away(\App\Support\Hosts::url($root)))->where('any', '.*');
+            Route::middleware('web')->domain('www.'.$root)->get('/{any?}', fn () => redirect()->away(Hosts::url($root)))->where('any', '.*');
             Route::middleware('web')->domain($root)->group(base_path('routes/marketing.php'));
 
             // Tenant hosts: {slug}.{root} and connected custom domains. Same-origin API for the PWA under /api/v1.

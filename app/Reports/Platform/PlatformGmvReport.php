@@ -9,11 +9,30 @@ use Illuminate\Support\Facades\DB;
 
 class PlatformGmvReport extends Report
 {
-    public static function audience(): string { return 'superadmin'; }
-    public static function key(): string { return 'platform-gmv'; }
-    public static function title(): string { return 'Globalny wolumen GMV'; }
-    public static function category(): string { return 'Wolumeny'; }
-    public static function usesLocationFilter(): bool { return false; }
+    public static function audience(): string
+    {
+        return 'superadmin';
+    }
+
+    public static function key(): string
+    {
+        return 'platform-gmv';
+    }
+
+    public static function title(): string
+    {
+        return 'Globalny wolumen GMV';
+    }
+
+    public static function category(): string
+    {
+        return 'Wolumeny';
+    }
+
+    public static function usesLocationFilter(): bool
+    {
+        return false;
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -30,7 +49,7 @@ class PlatformGmvReport extends Report
             ->selectRaw("-SUM(CASE WHEN t.type IN ('REDEEM','VOID') THEN t.amount ELSE 0 END) as redeemed")
             ->get()->map(fn ($r) => (array) $r)->all();
 
-        return (new ReportResult())->section(null, [
+        return (new ReportResult)->section(null, [
             'name' => ['Sieć', 'text'], 'www' => ['Sklep WWW', 'money'], 'stationary' => ['Stacjonarne cyfrowe', 'money'],
             'paper' => ['Papierowe', 'money'], 'legacy' => ['Migracja legacy', 'money'], 'promo' => ['Promo (0 zł)', 'money'],
             'sold_count' => ['Liczba emisji', 'int'], 'redeemed' => ['Zrealizowano', 'money'],

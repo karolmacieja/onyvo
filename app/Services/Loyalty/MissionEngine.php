@@ -106,7 +106,7 @@ final class MissionEngine
             app(LoyaltyService::class)->record($ctx, $m, 'MISSION_BONUS', (int) $mission->reward_points, 0, $key, ['reason' => 'Misja: '.$mission->name]);
         }
         if ($mission->reward_id) {
-            UserReward::create([
+            UserReward::create(['status' => 'AVAILABLE',
                 'company_id' => $company->id, 'company_membership_id' => $m->id, 'reward_id' => $mission->reward_id,
                 'source' => 'MISSION', 'reason' => 'Misja: '.$mission->name,
                 'expires_at' => now()->addDays($mission->reward?->valid_days ?: 30),

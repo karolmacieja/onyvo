@@ -9,11 +9,30 @@ use Illuminate\Support\Facades\DB;
 
 class LocationLoyaltyReport extends Report
 {
-    public static function audience(): string { return 'manager'; }
-    public static function key(): string { return 'location-loyalty'; }
-    public static function title(): string { return 'Raport lojalnościowy punktu'; }
-    public static function category(): string { return 'Lojalność'; }
-    public static function feature(): ?string { return 'rewards'; }
+    public static function audience(): string
+    {
+        return 'manager';
+    }
+
+    public static function key(): string
+    {
+        return 'location-loyalty';
+    }
+
+    public static function title(): string
+    {
+        return 'Raport lojalnościowy punktu';
+    }
+
+    public static function category(): string
+    {
+        return 'Lojalność';
+    }
+
+    public static function feature(): ?string
+    {
+        return 'rewards';
+    }
 
     public function build(ReportContext $ctx): ReportResult
     {
@@ -29,7 +48,7 @@ class LocationLoyaltyReport extends Report
         }
         $rows = array_values(array_map(fn ($r) => $r + ['rewards' => 0], $rows));
 
-        return (new ReportResult())->section(null, ['location' => ['Lokal', 'text'], 'scans' => ['Skany kart', 'int'], 'points' => ['Punkty', 'int'],
+        return (new ReportResult)->section(null, ['location' => ['Lokal', 'text'], 'scans' => ['Skany kart', 'int'], 'points' => ['Punkty', 'int'],
             'stamps' => ['Pieczątki', 'int'], 'rewards' => ['Wydane nagrody', 'int']], $rows, ReportResult::totals($rows, ['scans', 'points', 'stamps', 'rewards'], ['location' => 'Razem']));
     }
 }

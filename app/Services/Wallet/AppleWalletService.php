@@ -112,7 +112,7 @@ final class AppleWalletService
         file_put_contents($dir.'/signature', $der);
 
         $zipPath = $dir.'.pkpass';
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         foreach (array_merge(array_keys($files), ['manifest.json', 'signature']) as $name) {
             $zip->addFile($dir.'/'.$name, $name);
