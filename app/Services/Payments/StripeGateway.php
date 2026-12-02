@@ -76,4 +76,9 @@ final class StripeGateway implements PaymentGatewayDriver
             throw new RuntimeException('Invalid Stripe signature');
         }
     }
+
+    public function acknowledgement(): ?string
+    {
+        return null;
+    }
 }

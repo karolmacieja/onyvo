@@ -62,7 +62,6 @@ class DatabaseSeeder extends Seeder
         }
         foreach ([
             [Addon::CUSTOM_DOMAIN, 'Własna domena klienta', 4900, 0],
-            [Addon::IDPOS, 'Integracja API z iD POS', 9900, 49900],
             [Addon::ORYVO_APP, 'Promocja we wspólnej ORYVO App', 0, 0],
             [Addon::ENTERPRISE_APP, 'Dedykowana aplikacja white-label (Enterprise)', 99900, 999900],
         ] as [$slug, $name, $monthly, $setup]) {
@@ -79,7 +78,7 @@ class DatabaseSeeder extends Seeder
             'settings' => ['pos_payment_name' => 'Bon Grupa', 'loyalty' => ['mode' => 'BOTH', 'points_per_pln' => 1, 'stamp_threshold' => 5000, 'stamps_card_size' => 10, 'welcome_points' => 50, 'program_name' => 'Bistro Club'],
                 'reviews' => ['delay_minutes' => 120, 'show_manager_link' => true]],
         ]);
-        $company->addons()->sync(Addon::whereIn('slug', [Addon::CUSTOM_DOMAIN, Addon::IDPOS])->pluck('id'));
+        $company->addons()->sync(Addon::whereIn('slug', [Addon::CUSTOM_DOMAIN])->pluck('id'));
         if ($company->locations()->exists()) {
             return $company;
         }

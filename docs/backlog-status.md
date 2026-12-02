@@ -1,6 +1,6 @@
 # Status backlogu (arkusz „Plan wdrożenia i macierz funkcji”)
 
-Legenda: ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
+Legenda: ⏭️ pominięte · ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umowy zewnętrznej lub poza kodem tego repo · ⛔ poza zakresem repozytorium
 
 | ID | Funkcja | Status | Gdzie |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Legenda: ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umow
 | F-03 | Firma → Spółki (NIP) → Lokale + Sklep Online | ✅ | `legal_entities`, `locations.is_virtual` |
 | F-04 | API-First, separacja users / memberships (RODO) | ✅ | `routes/api.php`, `company_memberships`, `consent_logs` |
 | F-05 | Parowanie urządzeń, PIN-y per lokal, `location_staff`, audyt | ✅ | `DeviceService`, skaner |
-| F-06 | Sklep WWW z własną bramką sieci, wysyłka w dniu prezentu | ✅ (Stripe, Przelewy24, bramka testowa) 🟡 PayU/Tpay do dopisania jako kolejne sterowniki | `PaymentService`, `/sklep` |
+| F-06 | Sklep WWW z własną bramką sieci, wysyłka w dniu prezentu | ✅ (Stripe, Przelewy24, Tpay, bramka testowa) 🟡 PayU do dopisania | `PaymentService`, `/sklep` |
 | F-07 | Vouchery papierowe (GENERATED → ACTIVE, in blanco) | ✅ | serie, `/blankiet` w skanerze |
 | F-08 | Sprzedaż stacjonarna cyfrowa, podgląd QR, „zmień e-mail” (15 min / manager) | ✅ | skaner `/sprzedaz` |
 | F-09 | Typy voucherów, banery zakresu/wykluczeń, checkbox, `external_pos_category_ids` | ✅ | szablony, skaner |
@@ -24,7 +24,7 @@ Legenda: ✅ zrobione i przetestowane · 🟡 zrobione, wymaga konfiguracji/umow
 | F-18 | Karty fizyczne i cyfrowe, punkty/pieczątki | ✅ | `LoyaltyService`, `/karty` |
 | F-19 | Katalog nagród z wyborem lokali | ✅ | |
 | F-20 | Stały QR + dynamiczny token 60 s | ✅ | `DynamicToken` |
-| F-21 | Integracja iD POS | 🟡 interfejs `PosProvider`, API `/scanner/pos/...`, symulator; adapter iD POS po umowie z ID.POS Polska (API niepubliczne) | |
+| F-21 | Integracja iD POS | ⏭️ Etap 3 pominięty decyzją właściciela; system działa niezależnie od POS (ręczna forma płatności + nr rachunku). Zostaje ogólny punkt rozszerzeń `PosProvider` z symulatorem | |
 | F-22 | Wspólna aplikacja natywna | ⛔ osobny projekt (React Native/Flutter); backend gotowy: `/me/wallet`, `X-Tenant-ID`, `in_oryvo_app` | |
 | F-23 | Uniwersalny QR + portfel kart | ✅ backend (`/scanner/identify`, `/me/wallet`) ⛔ UI natywne | |
 | F-24 | Aplikacje white-label Enterprise | ⛔ CI/CD aplikacji natywnych; backend: `/config` + `X-Tenant-ID`, dodatek „enterprise_app” w cenniku | |

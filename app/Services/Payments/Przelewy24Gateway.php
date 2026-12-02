@@ -79,4 +79,9 @@ final class Przelewy24Gateway implements PaymentGatewayDriver
             throw new RuntimeException('P24 refund: '.$res->body());
         }
     }
+
+    public function acknowledgement(): ?string
+    {
+        return null;
+    }
 }

@@ -21,4 +21,9 @@ final class MockGateway implements PaymentGatewayDriver
     }
 
     public function refund(PaymentGateway $gateway, Order $order, int $amount): void {}
+
+    public function acknowledgement(): ?string
+    {
+        return null;
+    }
 }

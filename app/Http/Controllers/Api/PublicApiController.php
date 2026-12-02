@@ -105,7 +105,8 @@ class PublicApiController extends Controller
         $gateway = PaymentGateway::findOrFail($gatewayId);
         abort_if($gateway->provider === 'mock', 404);
         $payments->handleNotification($gateway, $request);
+        $ack = $payments->driver($gateway->provider)->acknowledgement();
 
-        return response()->json(['ok' => true]);
+        return $ack !== null ? response($ack, 200, ['Content-Type' => 'text/plain']) : response()->json(['ok' => true]);
     }
 }

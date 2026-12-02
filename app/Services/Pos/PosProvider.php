@@ -5,8 +5,8 @@ namespace App\Services\Pos;
 use App\Models\Location;
 
 /**
- * POS integration (Stage 3: iD POS via its official Integration Module, other POS later).
- * Stages 1-2 are POS-agnostic: the waiter enters the payment form in POS by hand and the receipt number here.
+ * Generic POS integration extension point (Stage 3 - native iD POS integration - was skipped in the roadmap;
+ * only the simulator is shipped). The platform is POS-agnostic: the waiter enters the payment form in POS by hand and the receipt number here.
  */
 interface PosProvider
 {

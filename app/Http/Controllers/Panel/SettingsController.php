@@ -106,8 +106,20 @@ class SettingsController extends PanelController
             'provider' => ['required', Rule::in(array_keys(PaymentService::PROVIDERS))], 'sandbox' => ['nullable', 'boolean'],
             'secret_key' => ['nullable', 'string', 'max:300'], 'webhook_secret' => ['nullable', 'string', 'max:300'],
             'merchant_id' => ['nullable', 'string', 'max:40'], 'pos_id' => ['nullable', 'string', 'max:40'], 'crc' => ['nullable', 'string', 'max:80'], 'api_key' => ['nullable', 'string', 'max:120'],
+            'client_id' => ['nullable', 'string', 'max:200'], 'client_secret' => ['nullable', 'string', 'max:300'],
+            'security_code' => ['nullable', 'string', 'max:120'], 'tpay_merchant_id' => ['nullable', 'string', 'max:40'],
         ]);
-        $creds = array_filter(array_intersect_key($data, array_flip(['secret_key', 'webhook_secret', 'merchant_id', 'pos_id', 'crc', 'api_key'])));
+        if ($data['provider'] === 'tpay') {
+            $data['merchant_id'] = $data['tpay_merchant_id'] ?? null;
+        }
+        $required = ['stripe' => ['secret_key', 'webhook_secret'], 'przelewy24' => ['merchant_id', 'pos_id', 'crc', 'api_key'],
+            'tpay' => ['client_id', 'client_secret', 'merchant_id', 'security_code']][$data['provider']] ?? [];
+        foreach ($required as $field) {
+            if (empty($data[$field])) {
+                return back()->withInput()->with('error', 'Uzupełnij dane dostępowe bramki: '.$field.'.');
+            }
+        }
+        $creds = array_filter(array_intersect_key($data, array_flip(['secret_key', 'webhook_secret', 'merchant_id', 'pos_id', 'crc', 'api_key', 'client_id', 'client_secret', 'security_code'])));
         PaymentGateway::forCompany($this->company())->update(['active' => false]);
         PaymentGateway::create(['company_id' => $this->company()->id, 'legal_entity_id' => $data['legal_entity_id'], 'provider' => $data['provider'],
             'credentials' => $creds, 'sandbox' => (bool) ($data['sandbox'] ?? false), 'active' => true]);
@@ -159,7 +171,7 @@ class SettingsController extends PanelController
     public function storeIntegration(Request $request)
     {
         $this->requireAdmin();
-        $data = $request->validate(['location_id' => ['required', 'integer'], 'provider' => ['required', 'in:mock,idpos'],
+        $data = $request->validate(['location_id' => ['required', 'integer'], 'provider' => ['required', 'in:mock'],
             'api_url' => ['nullable', 'url'], 'api_key' => ['nullable', 'string', 'max:200']]);
         $loc = $this->location((int) $data['location_id']);
         PosConnection::updateOrCreate(['location_id' => $loc->id, 'provider' => $data['provider']], [

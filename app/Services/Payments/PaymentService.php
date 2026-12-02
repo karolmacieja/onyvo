@@ -25,6 +25,7 @@ final class PaymentService
         'mock' => 'Testowa (bez płatności)',
         'stripe' => 'Stripe',
         'przelewy24' => 'Przelewy24',
+        'tpay' => 'Tpay',
     ];
 
     public function driver(string $provider): PaymentGatewayDriver
@@ -37,6 +38,7 @@ final class PaymentService
             'mock' => new MockGateway,
             'stripe' => new StripeGateway,
             'przelewy24' => new Przelewy24Gateway,
+            'tpay' => new TpayGateway,
             default => throw DomainException::make('gateway.unknown', 'Nieobsługiwana bramka płatnicza.'),
         };
     }
@@ -127,9 +129,16 @@ final class PaymentService
             return null;
         }
         [$uuid, $paid, $ref] = $result;
+        $paidAmount = $result[3] ?? null;
         $order = Order::where('uuid', $uuid)->where('payment_gateway_id', $gateway->id)->first();
         if (! $order) {
             return null;
+        }
+        if ($paid && $paidAmount !== null && $paidAmount !== (int) $order->amount) {
+            IntegrationLog::create(['company_id' => $gateway->company_id, 'integration' => $gateway->provider, 'direction' => 'in',
+                'event' => 'payment.amount_mismatch', 'success' => false, 'message' => "Order {$order->uuid}: paid {$paidAmount}, expected {$order->amount}"]);
+
+            return $this->markFailed($order);
         }
 
         return $paid ? $this->markPaid($order, $ref) : $this->markFailed($order);
