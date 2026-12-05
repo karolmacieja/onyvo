@@ -11,6 +11,7 @@ final class CrudRegistry
         'stanowiska' => BookingResourceResource::class,
         'spolki' => LegalEntityResource::class,
         'lokale' => LocationResource::class,
+        'grupy-pracownicze' => EmployeeGroupResource::class,
     ];
 
     public static function make(string $key): CrudResource

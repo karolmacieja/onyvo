@@ -2,7 +2,7 @@
 @section('title', 'Menu')
 @section('content')
 <div class="hello"><small>{{ $device->location->name }}</small><strong>Cześć, {{ explode(' ', $staffRole->staffMember->name)[0] }}</strong></div>
-<a class="tile primary" href="/skanuj" style="display:flex;min-height:150px;margin-bottom:12px;font-size:1.25rem"><span class="ico"><x-icon name="scan-line" size="24" /></span>Skanuj kod<small>voucher, karta gościa albo nagroda</small></a>
+<a class="tile primary" href="/skanuj" style="display:flex;min-height:150px;margin-bottom:12px;font-size:1.25rem"><span class="ico"><x-icon name="scan-line" size="24" /></span>Skanuj kod<small>voucher, karta gościa{{ $f('staff') ? ', karta pracownicza' : '' }} albo nagroda</small></a>
 <div class="tiles">
     @if ($f('vouchers.stationary'))<a class="tile" href="/sprzedaz"><span class="ico"><x-icon name="gift" size="22" /></span>Sprzedaj voucher<small>gotówka lub karta</small></a>@endif
     @if ($f('vouchers.paper'))<a class="tile" href="/blankiet"><span class="ico"><x-icon name="ticket" size="22" /></span>Voucher papierowy<small>aktywuj przy sprzedaży</small></a>@endif

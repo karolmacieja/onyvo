@@ -43,6 +43,10 @@ final class Labels
         'automation.saved' => 'Zapisano automatyzację', 'campaign.sent' => 'Wysłano kampanię', 'card.toggled' => 'Zmieniono kartę fizyczną',
         'clearing.notes_issued' => 'Wystawiono noty clearingowe', 'contest.resolved' => 'Rozstrzygnięto konkurs', 'crud.deleted' => 'Usunięto pozycję',
         'customer.updated' => 'Zmieniono dane klienta', 'design.saved' => 'Zapisano wzór graficzny', 'device.paired' => 'Sparowano urządzenie',
+        'employee.benefit_applied' => 'Naliczono świadczenie pracownicze', 'employee.benefit_voided' => 'Storno świadczenia pracowniczego',
+        'employee.card_issued' => 'Wydano kartę pracowniczą', 'employee.card_reissued' => 'Wydano nową kartę pracowniczą',
+        'employee.card_revoked' => 'Unieważniono kartę pracowniczą', 'employee.checked_in' => 'Potwierdzono obecność pracownika',
+        'employee.group_assigned' => 'Zmieniono grupę świadczeń pracownika', 'employee.schedule_saved' => 'Zapisano grafik pracy',
         'device.pairing_created' => 'Utworzono kod parowania', 'device.revoked' => 'Odpięto urządzenie', 'feature.toggled' => 'Przełączono moduł',
         'gateway.saved' => 'Zapisano bramkę płatności', 'import.committed' => 'Zatwierdzono import', 'import.on_the_fly' => 'Przeniesiono stary voucher',
         'import.rolled_back' => 'Wycofano import', 'loyalty.manual_award' => 'Ręczne przyznanie punktów', 'loyalty.rules_saved' => 'Zmieniono zasady programu',
@@ -55,6 +59,8 @@ final class Labels
         'voucher.redeemed' => 'Zrealizowano voucher', 'voucher.refunded' => 'Zwrócono voucher', 'voucher.resent' => 'Wysłano voucher ponownie',
         'voucher.sold' => 'Sprzedano voucher', 'voucher.voided' => 'Storno realizacji',
     ];
+
+    public const BENEFIT = ['MEAL' => 'Posiłek pracowniczy', 'DISCOUNT' => 'Rabat pracowniczy', 'VOID' => 'Storno'];
 
     public const CHANNEL = ['ONLINE' => 'Sklep WWW', 'STATIONARY' => 'W lokalu', 'PAPER' => 'Blankiet papierowy', 'PROMO' => 'Konkursowy', 'LEGACY' => 'Stary voucher', 'API' => 'API'];
 
@@ -88,6 +94,11 @@ final class Labels
     public static function channel(?string $code): string
     {
         return $code === null ? '—' : (self::CHANNEL[$code] ?? self::humanize($code));
+    }
+
+    public static function benefit(string $code): string
+    {
+        return self::BENEFIT[$code] ?? self::humanize($code);
     }
 
     public static function payment(?string $code): string

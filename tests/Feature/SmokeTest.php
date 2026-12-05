@@ -6,6 +6,7 @@ use App\Enums\Module;
 use App\Models\Company;
 use App\Models\CompanyMembership;
 use App\Models\PanelUser;
+use App\Models\StaffMember;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherDesign;
@@ -58,7 +59,7 @@ class SmokeTest extends TestCase
         $design = VoucherDesign::where('company_id', $owner->company_id)->first();
         $pages = ['/', '/vouchery', '/vouchery/'.$voucher->id, '/promo', '/dokumenty', '/zamowienia', '/clearing', '/wzory', '/wzory/nowy', '/wzory/'.$design->id,
             '/serie', '/import', '/klienci', '/lojalnosc', '/konkursy', '/karty', '/opinie', '/rezerwacje', '/kampanie', '/personel', '/urzadzenia',
-            '/ustawienia', '/moduly', '/bramki', '/domeny', '/integracje', '/uzytkownicy', '/abonament', '/audyt', '/raporty'];
+            '/ustawienia', '/moduly', '/bramki', '/domeny', '/integracje', '/uzytkownicy', '/abonament', '/audyt', '/raporty', '/pracownicy', '/pracownicy/grafik'];
         foreach (array_keys(CrudRegistry::RESOURCES) as $k) {
             $pages[] = '/zasoby/'.$k;
             $pages[] = '/zasoby/'.$k.'/nowy';
@@ -66,6 +67,7 @@ class SmokeTest extends TestCase
         $customer = CompanyMembership::where('company_id', $owner->company_id)->first();
         $pages[] = '/klienci/'.$customer->id;
         $pages[] = '/automatyzacje';
+        $pages[] = '/pracownicy/'.StaffMember::where('company_id', $owner->company_id)->whereNotNull('card_code')->value('id');
         foreach ($pages as $p) {
             $this->actingAs($owner, 'panel')->get($this->host('panel').$p)->assertOk();
         }

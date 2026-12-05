@@ -8,6 +8,7 @@ use App\Reports\Company\AuditReport;
 use App\Reports\Company\ClearingEntitiesReport;
 use App\Reports\Company\ClearingLocationsReport;
 use App\Reports\Company\DocumentsReport;
+use App\Reports\Company\EmployeeBenefitsReport;
 use App\Reports\Company\GamificationReport;
 use App\Reports\Company\LiabilityReport;
 use App\Reports\Company\LoyaltyReport;
@@ -45,6 +46,7 @@ final class ReportRegistry
             GamificationReport::class,
             AuditReport::class,
             ReviewsReport::class,
+            EmployeeBenefitsReport::class,
             // Location manager (also visible to admins)
             ShiftCashReport::class,
             RedemptionsReport::class,

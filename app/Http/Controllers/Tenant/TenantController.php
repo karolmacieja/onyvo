@@ -14,6 +14,7 @@ use App\Models\Order;
 use App\Models\PushSubscription;
 use App\Models\ReviewInvitation;
 use App\Models\Reward;
+use App\Models\StaffMember;
 use App\Models\User;
 use App\Models\UserReward;
 use App\Models\Voucher;
@@ -29,6 +30,7 @@ use App\Services\Loyalty\MissionEngine;
 use App\Services\Notifications\PushService;
 use App\Services\Payments\PaymentService;
 use App\Services\Reviews\ReviewService;
+use App\Services\Staff\EmployeeBenefits;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\VoucherOwnership;
 use App\Services\Vouchers\VoucherRenderer;
@@ -189,6 +191,16 @@ class TenantController extends Controller
         return view('tenant.voucher', ['v' => $v, 'html' => $renderer->html($this->company(), $v->design, $v),
             'qr' => Qr::svg('OVYLY:V:'.$v->code_normalized), 'canClaim' => $this->user() && ! $v->owner_user_id,
             'wallet' => ['apple' => AppleWalletService::configured(), 'google' => GoogleWalletService::configured()]]);
+    }
+
+    /** Employee card on the phone (secret link from the panel; a new card invalidates it). */
+    public function employeeCard(string $token, EmployeeBenefits $benefits)
+    {
+        abort_unless(Features::enabled($this->company(), 'staff'), 404);
+        $e = StaffMember::forCompany($this->company())->where('card_token', $token)->whereNotNull('card_code')->where('active', true)->with('group')->firstOrFail();
+
+        return response()->view('tenant.employee-card', ['e' => $e, 'qr' => Qr::svg($e->cardQrPayload()), 'duty' => $benefits->dutyToday($e),
+            'discountUsed' => $benefits->discountUsed($e)])->header('X-Robots-Tag', 'noindex')->header('Referrer-Policy', 'no-referrer');
     }
 
     public function voucherPdf(string $token, VoucherRenderer $renderer)

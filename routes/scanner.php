@@ -46,6 +46,11 @@ Route::middleware('scanner.device')->group(function () {
         Route::post('/lojalnosc/nagroda', [S::class, 'redeemReward']);
         Route::get('/lojalnosc/potwierdzenie/{id}', [S::class, 'loyaltyConfirmation'])->whereNumber('id');
         Route::post('/lojalnosc/storno/{id}', [S::class, 'voidLoyalty'])->whereNumber('id');
+        Route::get('/pracownik', [S::class, 'employee']);
+        Route::post('/pracownik/obecnosc', [S::class, 'employeeCheckIn']);
+        Route::post('/pracownik/nalicz', [S::class, 'employeeApply']);
+        Route::get('/pracownik/potwierdzenie/{id}', [S::class, 'employeeConfirmation'])->whereNumber('id');
+        Route::post('/pracownik/storno/{id}', [S::class, 'employeeVoid'])->whereNumber('id');
         Route::get('/historia', [S::class, 'history']);
         Route::get('/zmiana', [S::class, 'shift']);
         Route::post('/zmiana/zamknij', [S::class, 'closeShift']);

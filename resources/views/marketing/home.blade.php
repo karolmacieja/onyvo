@@ -39,6 +39,11 @@
     </div>
     @endforeach
 </div>
+<div class="card feature module" id="m-staff" style="margin-top:16px">
+    <div class="module-head"><div class="ico"><x-icon name="id-card" size="24" /></div><div><h3>Staff <span class="badge">dodatek</span></h3><span class="muted">Karty pracownicze</span></div></div>
+    <p class="muted" style="margin:0">Imienna karta pracownika w telefonie. W dniu pracy posiłek pracowniczy do ustalonej kwoty, poza pracą rabat pracowniczy z miesięcznym limitem. Grafik, raport do rozliczeń płacowych.</p>
+    <div class="module-tags"><span>Posiłki pracownicze</span><span>Rabaty</span><span>Grafik</span></div>
+</div>
 </section>
 <section class="section">
 <h2>Jak to działa razem</h2>

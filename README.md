@@ -46,7 +46,8 @@ Otwórz `http://ovyly.localhost:8000`, `http://panel.ovyly.localhost:8000`, `htt
 
 Konta demo (hasło `Haslo12345!`): `operator@ovyly.pl` (SuperAdmin), `owner@bistro.demo` (właściciel),
 `manager@bistro.demo` (manager Bistro Centrum), `owner@kawiarnia.demo`. PIN-y w skanerze (Bistro Centrum):
-kelner `2580`, manager `7391`. Kod parowania urządzenia generuje panel → Urządzenia. Kod OTP w trybie lokalnym
+kelner `2580`, manager `7391`. Karty pracownicze demo (moduł Staff): Jan Kelner (grupa Sala) i Marek Kucharz
+(grupa Kuchnia, w grafiku na dni robocze tego tygodnia) — kody w panelu → Karty pracownicze. Kod parowania urządzenia generuje panel → Urządzenia. Kod OTP w trybie lokalnym
 jest pokazywany na ekranie logowania aplikacji gościa. Bramka płatnicza demo jest testowa (przycisk „Zapłać”).
 
 ## Testy

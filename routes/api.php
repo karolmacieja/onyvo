@@ -77,6 +77,10 @@ Route::middleware('throttle:api')->group(function () {
         Route::post('/loyalty/earn', [S::class, 'earn']);
         Route::post('/loyalty/reward', [S::class, 'redeemReward']);
         Route::post('/identify', [S::class, 'identify']);
+        Route::post('/employee', [S::class, 'employee']);
+        Route::post('/employee/apply', [S::class, 'employeeApply']);
+        Route::post('/employee/check-in', [S::class, 'employeeCheckIn']);
+        Route::post('/employee/benefits/{id}/void', [S::class, 'employeeVoid'])->whereNumber('id');
         Route::get('/shift', [S::class, 'shiftSummary']);
         Route::get('/pos/bills/{number}', [S::class, 'posBill']);
         Route::post('/pos/bills/{number}/voucher', [S::class, 'posApplyVoucher']);

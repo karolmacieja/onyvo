@@ -93,6 +93,24 @@
     });
   }
 
+  // Employee card: staff meal + discount preview (same rules as EmployeeBenefits::split)
+  const ef = document.getElementById('employeeForm');
+  if (ef && ef.dataset.rules && ef.dataset.rules !== 'null') {
+    const r = JSON.parse(ef.dataset.rules), bill = ef.querySelector('[name=bill_total]'), out = document.getElementById('calc');
+    bill.addEventListener('input', () => {
+      const b = toGr(bill.value);
+      if (b === null) { out.hidden = true; return; }
+      const meal = r.duty && r.allowance > 0 && r.meals_left > 0 ? Math.min(b, r.allowance) : 0;
+      const pct = r.duty ? r.on : r.off;
+      let disc = Math.round((b - meal) * pct / 100);
+      if (r.left !== null) disc = Math.min(disc, r.left);
+      out.hidden = false;
+      out.innerHTML = (meal ? 'Posiłek pracowniczy: <strong>' + fmt(meal) + '</strong><br>' : '')
+        + (disc ? 'Rabat pracowniczy ' + pct + '%: <strong>' + fmt(disc) + '</strong><br>' : '')
+        + 'Pracownik płaci: <strong>' + fmt(b - meal - disc) + '</strong>';
+    });
+  }
+
   // Sale form: open amount + SPV receipt field + banner switch
   const sf = document.getElementById('sellForm');
   if (sf) {

@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The nine OVYLY modules plus switchable submodules (feature flags).
+ * The nine core OVYLY modules, the Staff add-on module (employee cards) plus switchable submodules (feature flags).
  * Level 1 (SuperAdmin) entitles modules; level 2 (company admin) switches modules/submodules off and on.
  */
 enum Module: string
@@ -17,6 +17,7 @@ enum Module: string
     case Analytics = 'analytics';
     case Payments = 'payments';
     case Integrations = 'integrations';
+    case Staff = 'staff';
 
     public function label(): string
     {
@@ -30,6 +31,7 @@ enum Module: string
             self::Analytics => 'Analytics — raporty',
             self::Payments => 'Payments — płatności online',
             self::Integrations => 'Integrations — POS i integracje',
+            self::Staff => 'Staff — karty pracownicze (rabaty i posiłki)',
         };
     }
 

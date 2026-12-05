@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
+use App\Models\EmployeeBenefit;
 use App\Models\LocationStaff;
 use App\Models\Voucher;
 use App\Reports\Location\ShiftCashReport;
@@ -15,6 +16,7 @@ use App\Services\OperationContext;
 use App\Services\Pos\PosProvider;
 use App\Services\Scanner\DeviceService;
 use App\Services\Scanner\ShiftService;
+use App\Services\Staff\EmployeeBenefits;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\VoucherIssuer;
 use App\Services\Vouchers\VoucherRedeemer;
@@ -47,6 +49,9 @@ class ScannerApiController extends Controller
         $ls = $svc->authenticatePin($this->device(), (string) $r->validate(['pin' => ['required', 'digits_between:4,6']])['pin']);
         $token = Codes::token(48);
         Cache::put('staff-token:'.Codes::hmac($token), ['ls' => $ls->id, 'device' => $this->device()->id], now()->addHours(12));
+        if (Features::enabled($this->device()->location->company, 'staff')) {
+            app(EmployeeBenefits::class)->recordPinLogin($ls);
+        }
 
         return ['staff_token' => $token, 'expires_in' => 43200, 'staff' => ['name' => $ls->staffMember->name, 'role' => $ls->role]];
     }
@@ -214,6 +219,66 @@ class ScannerApiController extends Controller
         $pos->applyVoucherPayment($ctx->location, $number, -$tx->amount, $voucher->tax_mode->value, $voucher->code);
 
         return $this->txDto($tx);
+    }
+
+    // --- employee cards (module "staff") ------------------------------------------------------------------------
+
+    private function staffModule(): void
+    {
+        if (! Features::enabled($this->device()->location->company, 'staff')) {
+            throw DomainException::make('feature.disabled', 'Moduł kart pracowniczych jest wyłączony.', 403);
+        }
+    }
+
+    public function employee(Request $r, EmployeeBenefits $benefits)
+    {
+        $this->staffModule();
+        $ctx = $this->ctx($r);
+        $e = $benefits->findByCard($ctx->company, (string) $r->validate(['code' => ['required', 'string', 'max:100']])['code']);
+        $s = $benefits->status($e, $ctx->location);
+        $bill = $r->integer('bill_total');
+
+        return [
+            'employee' => ['id' => $e->id, 'name' => $e->name, 'card_code' => $e->card_code, 'group' => $s['group']?->name, 'rules' => $s['group']?->summary()],
+            'on_duty' => $s['duty'] !== null, 'duty_source' => $s['duty']?->source, 'meals_left_today' => $s['meals_left'],
+            'discount_used_month' => $s['discount_used'], 'discount_left_month' => $s['discount_left'],
+            'eligible' => $s['problems'] === [], 'problems' => $s['problems'],
+            'quote' => $bill > 0 && $s['group'] && ! $s['problems'] ? EmployeeBenefits::split($s['group'], $s['duty'] !== null, $s['meals_left'], $s['discount_left'], $bill) : null,
+        ];
+    }
+
+    public function employeeApply(Request $r, EmployeeBenefits $benefits)
+    {
+        $this->staffModule();
+        $data = $r->validate(['code' => ['required', 'string', 'max:100'], 'bill_total' => ['required', 'integer', 'min:1'], 'pos_receipt_number' => ['required', 'string', 'max:64']]);
+        $b = $benefits->apply($this->ctx($r), $data + ['idempotency_key' => $this->idempotencyKey($r)]);
+
+        return response()->json($this->benefitDto($b) + ['banner' => EmployeeBenefits::banner($this->device()->location->company, $b->only(['meal_amount', 'discount_amount', 'discount_percent', 'payable']))],
+            $b->getAttribute('replayed') ? 200 : 201);
+    }
+
+    public function employeeCheckIn(Request $r, EmployeeBenefits $benefits)
+    {
+        $this->staffModule();
+        $ctx = $this->ctx($r);
+        $a = $benefits->checkIn($ctx, $benefits->findByCard($ctx->company, (string) $r->validate(['code' => ['required', 'string', 'max:100']])['code']));
+
+        return ['on_duty' => true, 'work_date' => $a->work_date->toDateString(), 'source' => $a->source];
+    }
+
+    public function employeeVoid(Request $r, int $id, EmployeeBenefits $benefits)
+    {
+        $this->staffModule();
+        $b = $benefits->void($this->ctx($r), $id, (string) $r->validate(['reason' => ['required', 'string', 'max:250']])['reason'], 'void:'.$id);
+
+        return $this->benefitDto($b);
+    }
+
+    private function benefitDto(EmployeeBenefit $b): array
+    {
+        return ['benefit_id' => $b->id, 'type' => $b->type, 'on_duty' => $b->on_duty, 'bill_total' => (int) $b->bill_total, 'meal_amount' => (int) $b->meal_amount,
+            'discount_amount' => (int) $b->discount_amount, 'discount_percent' => (int) $b->discount_percent, 'payable' => (int) $b->payable,
+            'pos_receipt_number' => $b->pos_receipt_number, 'replayed' => (bool) $b->getAttribute('replayed'), 'created_at' => $b->created_at?->toIso8601String()];
     }
 
     private function txDto($tx): array

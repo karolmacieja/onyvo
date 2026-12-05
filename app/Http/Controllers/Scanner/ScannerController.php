@@ -6,6 +6,7 @@ use App\Enums\TaxMode;
 use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
+use App\Models\EmployeeBenefit;
 use App\Models\LocationStaff;
 use App\Models\LoyaltyTransaction;
 use App\Models\Voucher;
@@ -22,6 +23,7 @@ use App\Services\OperationContext;
 use App\Services\Reviews\ReviewService;
 use App\Services\Scanner\DeviceService;
 use App\Services\Scanner\ShiftService;
+use App\Services\Staff\EmployeeBenefits;
 use App\Services\Tenancy\Features;
 use App\Services\Vouchers\FiscalHints;
 use App\Services\Vouchers\LegacyImporter;
@@ -70,6 +72,62 @@ class ScannerController extends Controller
         abort_unless(Features::enabled($this->device()->location->company, $f), 404);
     }
 
+    // --- employee cards ------------------------------------------------------------------------------------------
+
+    public function employee(Request $request, EmployeeBenefits $benefits)
+    {
+        $this->feature('staff');
+        $employee = $benefits->findByCard($this->device()->location->company, (string) $request->query('karta', ''));
+        $status = $benefits->status($employee, $this->device()->location);
+        $group = $status['group'];
+
+        return view('scanner.employee', $status + [
+            'self' => $employee->id === $this->staff()->staff_member_id,
+            'rules' => $group ? ['allowance' => (int) $group->meal_allowance, 'meals_left' => $status['meals_left'], 'on' => (int) $group->on_duty_discount_percent,
+                'off' => (int) $group->off_duty_discount_percent, 'left' => $status['discount_left'], 'duty' => $status['duty'] !== null] : null,
+            'idempotencyKey' => (string) Str::uuid(),
+        ]);
+    }
+
+    public function employeeCheckIn(Request $request, EmployeeBenefits $benefits)
+    {
+        $this->feature('staff');
+        $code = (string) $request->validate(['code' => ['required', 'string']])['code'];
+        $ctx = $this->ctx($request, true);
+        $benefits->checkIn($ctx, $benefits->findByCard($ctx->company, $code));
+
+        return redirect('/pracownik?karta='.urlencode($code))->with('ok', 'Obecność w pracy potwierdzona na dziś.');
+    }
+
+    public function employeeApply(Request $request, EmployeeBenefits $benefits)
+    {
+        $this->feature('staff');
+        $data = $request->validate(['code' => ['required', 'string'], 'bill_total' => ['required', 'string'], 'pos_receipt_number' => ['required', 'string', 'max:64'],
+            'idempotency_key' => ['required', 'string', 'max:80'], 'manager_pin' => ['nullable', 'string']]);
+        $b = $benefits->apply($this->ctx($request, true), ['code' => $data['code'], 'bill_total' => Money::parse($data['bill_total']),
+            'pos_receipt_number' => $data['pos_receipt_number'], 'idempotency_key' => $data['idempotency_key']]);
+
+        return redirect('/pracownik/potwierdzenie/'.$b->id);
+    }
+
+    public function employeeConfirmation(int $id)
+    {
+        $this->feature('staff');
+        $b = EmployeeBenefit::forCompany($this->device()->location->company)->with(['employee', 'group', 'servedBy'])->findOrFail($id);
+
+        return view('scanner.employee-confirmation', ['b' => $b, 'banner' => EmployeeBenefits::banner($this->device()->location->company, $b->only(['meal_amount', 'discount_amount', 'discount_percent', 'payable'])),
+            'voided' => $b->voided()]);
+    }
+
+    public function employeeVoid(Request $request, int $id, EmployeeBenefits $benefits)
+    {
+        $this->feature('staff');
+        $reason = (string) $request->validate(['reason' => ['required', 'string', 'max:250']])['reason'];
+        $benefits->void($this->ctx($request, true), $id, $reason, 'void:'.$id);
+
+        return redirect('/pracownik/potwierdzenie/'.$id)->with('ok', 'Świadczenie anulowane. Cofnij rabat / posiłek także w POS.');
+    }
+
     // --- pairing & PIN ----------------------------------------------------------------------------------------
 
     public function pairForm(Request $request)
@@ -95,6 +153,9 @@ class ScannerController extends Controller
         $ls = $svc->authenticatePin($this->device(), (string) $request->validate(['pin' => ['required', 'digits_between:4,6']])['pin']);
         $request->session()->regenerate();
         $request->session()->put(['scanner_staff_id' => $ls->id, 'scanner_staff_seen' => time()]);
+        if (Features::enabled($this->device()->location->company, 'staff')) {
+            app(EmployeeBenefits::class)->recordPinLogin($ls);
+        }
 
         return redirect('/');
     }
@@ -128,6 +189,11 @@ class ScannerController extends Controller
         $company = $this->device()->location->company;
         $location = $this->device()->location;
 
+        if (EmployeeBenefits::looksLikeCard($value)) {
+            $this->feature('staff');
+
+            return redirect('/pracownik?karta='.urlencode(EmployeeBenefits::normalize($value)));
+        }
         if (DynamicToken::looksLikeToken($value)) {
             $this->feature('rewards');
 

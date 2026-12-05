@@ -27,7 +27,7 @@ cd mobile && npm run typecheck     # native app
 - Links between hosts: `App\Support\Hosts::url(Hosts::panel(), '/path')`.
 
 ## Roadmap
-Stages 1, 2, 4A, 4B, 5 implemented. Stage 3 (native iD POS integration) is POSTPONED, not dropped: the owner will come back to it.
+Stages 1, 2, 4A, 4B, 5 and the Staff add-on module implemented. Stage 3 (native iD POS integration) is POSTPONED, not dropped: the owner will come back to it.
 Keep the platform POS-agnostic and build iD POS later as a `PosProvider` implementation (interface, `/v1/scanner/pos/*`
 endpoints, `pos_connections`, `external_pos_category_ids` and the simulator are already in place).
 Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`).
@@ -56,6 +56,13 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
   takes more than the bill; the rest stays on the balance. Several vouchers on one bill (`redeemMany`, scanner
   `/rachunek`) share `redemption_group`; bill totals live on the group's last row; storno voids the whole group.
   Fiscal maths in `FiscalHints::settle`.
+- Staff add-on module (`Module::Staff`, feature `staff`): employee cards on `staff_members` (group + `card_code`
+  `P-XXXX-XXXX`, QR `OVYLY:E:{code}`, secret phone link `/karta-pracownicza/{token}` on the tenant host). Rules per
+  `EmployeeGroup`; "at work today" = `employee_attendance` row (SCHEDULE from the panel grid, PIN on scanner/API login,
+  MANAGER check-in). `EmployeeBenefits::apply` (row lock on the employee): meal up to the allowance while meals are
+  left today, then the on-duty discount on the rest; off duty the off-duty discount; the monthly limit caps discounts
+  only. Append-only `employee_benefits` (DB triggers, VOID rows). Nobody serves their own card without another
+  manager's PIN.
 - External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
   refused in production unless `OVYLY_ALLOW_MOCKS=true`.
 - UI text is Polish; code, identifiers and comments in English.
@@ -67,6 +74,7 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
   in the middle).
 - Marketing site and decks present the platform through all nine modules under their English names (Vouchers, Rewards,
   Reviews, Bookings, CRM, Marketing, Analytics, Payments, Integrations); tagline "Every interaction creates value.".
+  Staff is shown separately as an add-on (landing card `#m-staff` under the module grid).
 - Blade gotcha: a directive glued to a word (`zł@endif`) is not parsed — always put a space before `@`.
 
 ## Layout
@@ -74,6 +82,7 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
 app/Enums                 Module (feature flags), VoucherStatus, TaxMode, VoucherType, TxType
 app/Models                Eloquent models (BelongsToCompany, AppendOnly traits)
 app/Services/Vouchers     ledger, issuer, redeemer, lifecycle (refund/expire), ownership, deliveries, renderer, importer, clearing
+app/Services/Staff        employee cards: benefits, attendance, schedule (module Staff)
 app/Services/Loyalty      loyalty ledger, dynamic 60 s tokens, missions, contests
 app/Services/...          Customers (identity, OTP), Payments (gateways), Documents (notes/invoices), Reviews,
                           Notifications, Wallet, Billing (pricing, KPI), Scanner (devices, PINs, shifts), Pos, Bookings, Crm, Marketing, Tenancy

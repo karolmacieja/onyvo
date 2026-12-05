@@ -133,6 +133,17 @@ Route::middleware('panel.auth')->group(function () {
         Route::post('/personel/{id}/pin', [Panel\StructureController::class, 'setPin'])->whereNumber('id');
         Route::post('/personel/{id}/blokada', [Panel\StructureController::class, 'toggleStaff'])->whereNumber('id');
         Route::post('/personel/przypisanie/{id}', [Panel\StructureController::class, 'toggleAssignment'])->whereNumber('id');
+        Route::middleware('feature:staff')->group(function () {
+            Route::get('/pracownicy', [Panel\EmployeeController::class, 'index']);
+            Route::post('/pracownicy', [Panel\EmployeeController::class, 'store']);
+            Route::get('/pracownicy/grafik', [Panel\EmployeeController::class, 'schedule']);
+            Route::post('/pracownicy/grafik', [Panel\EmployeeController::class, 'saveSchedule']);
+            Route::get('/pracownicy/{id}', [Panel\EmployeeController::class, 'show'])->whereNumber('id');
+            Route::post('/pracownicy/{id}/grupa', [Panel\EmployeeController::class, 'assignGroup'])->whereNumber('id');
+            Route::post('/pracownicy/{id}/karta', [Panel\EmployeeController::class, 'issueCard'])->whereNumber('id');
+            Route::post('/pracownicy/{id}/karta/uniewaznij', [Panel\EmployeeController::class, 'revokeCard'])->whereNumber('id');
+            Route::post('/pracownicy/swiadczenia/{id}/storno', [Panel\EmployeeController::class, 'voidBenefit'])->whereNumber('id');
+        });
         Route::get('/urzadzenia', [Panel\StructureController::class, 'devices']);
         Route::post('/urzadzenia', [Panel\StructureController::class, 'createPairing']);
         Route::post('/urzadzenia/{id}/odepnij', [Panel\StructureController::class, 'revoke'])->whereNumber('id');

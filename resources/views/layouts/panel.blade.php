@@ -70,6 +70,11 @@
                     <a class="{{ $is('/zasoby/lokale') }}" href="/zasoby/lokale"><x-icon name="map-pin" size="18" />Lokale</a>
                 @endif
                 <a class="{{ $is('/personel') }}" href="/personel"><x-icon name="user-round" size="18" />Zespół</a>
+                @if ($f('staff'))
+                    <a class="{{ request()->is('pracownicy/grafik') ? '' : $is('/pracownicy') }}" href="/pracownicy"><x-icon name="id-card" size="18" />Karty pracownicze</a>
+                    <a class="{{ $is('/pracownicy/grafik') }}" href="/pracownicy/grafik"><x-icon name="calendar-days" size="18" />Grafik pracy</a>
+                    @if ($admin)<a class="{{ $is('/zasoby/grupy-pracownicze') }}" href="/zasoby/grupy-pracownicze"><x-icon name="badge-percent" size="18" />Grupy świadczeń</a>@endif
+                @endif
                 <a class="{{ $is('/urzadzenia') }}" href="/urzadzenia"><x-icon name="tablet-smartphone" size="18" />Urządzenia</a>
                 @if ($admin)
                     <div class="group">Ustawienia</div>

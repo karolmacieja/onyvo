@@ -21,6 +21,7 @@ Route::post('/sklep/platnosc-testowa/{uuid}', [T::class, 'mockPaymentSubmit']);
 
 Route::get('/v/{token}', [T::class, 'voucher']);
 Route::get('/v/{token}/pdf', [T::class, 'voucherPdf']);
+Route::get('/karta-pracownicza/{token}', [T::class, 'employeeCard']);
 
 Route::get('/opinia/lokal/{id}', [T::class, 'reviewLocation'])->whereNumber('id');
 Route::get('/opinia/{token}', [T::class, 'reviewInvitation']);

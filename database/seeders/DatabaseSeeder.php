@@ -7,6 +7,7 @@ use App\Models\Addon;
 use App\Models\BookingResource;
 use App\Models\Company;
 use App\Models\Contest;
+use App\Models\EmployeeGroup;
 use App\Models\LegalEntity;
 use App\Models\Location;
 use App\Models\LocationStaff;
@@ -24,6 +25,7 @@ use App\Services\Loyalty\LoyaltyService;
 use App\Services\OperationContext;
 use App\Services\Scanner\DeviceService;
 use App\Services\Scanner\ShiftService;
+use App\Services\Staff\EmployeeBenefits;
 use App\Services\Vouchers\VoucherIssuer;
 use App\Services\Vouchers\VoucherRedeemer;
 use Illuminate\Database\Seeder;
@@ -57,7 +59,7 @@ class DatabaseSeeder extends Seeder
             Plan::updateOrCreate(['slug' => $slug], ['name' => $name, 'description' => $desc, 'modules' => array_values(array_unique(array_merge($modules, Module::standard()))),
                 'base_fee' => $base, 'per_user_fee' => $perUser, 'included_users' => $included, 'is_custom' => $slug === 'custom', 'position' => $pos, 'active' => true]);
         }
-        foreach (['vouchers' => 14900, 'rewards' => 14900, 'bookings' => 9900, 'crm' => 7900, 'marketing' => 7900, 'payments' => 4900, 'integrations' => 9900] as $m => $fee) {
+        foreach (['vouchers' => 14900, 'rewards' => 14900, 'bookings' => 9900, 'crm' => 7900, 'marketing' => 7900, 'payments' => 4900, 'integrations' => 9900, 'staff' => 4900] as $m => $fee) {
             ModulePrice::updateOrCreate(['module' => $m], ['base_fee' => $fee]);
         }
         foreach ([
@@ -102,6 +104,18 @@ class DatabaseSeeder extends Seeder
         $devices->setStaffPin($ctx, $ewa, $l1, LocationStaff::MANAGER, '7391');
         $devices->setStaffPin($ctx, $jan, $l3, LocationStaff::WAITER, '2580');
         $devices->setStaffPin($ctx, $ewa, $l3, LocationStaff::MANAGER, '7391');
+        // Staff module: benefit groups and employee cards (cook works today by the schedule).
+        $sala = EmployeeGroup::create(['company_id' => $company->id, 'name' => 'Sala', 'meal_allowance' => 2500, 'meals_per_day' => 1, 'on_duty_discount_percent' => 20, 'off_duty_discount_percent' => 30, 'monthly_discount_limit' => 30000]);
+        $kuchnia = EmployeeGroup::create(['company_id' => $company->id, 'name' => 'Kuchnia', 'meal_allowance' => 3000, 'meals_per_day' => 2, 'on_duty_discount_percent' => 20, 'off_duty_discount_percent' => 30, 'monthly_discount_limit' => 30000]);
+        EmployeeGroup::create(['company_id' => $company->id, 'name' => 'Biuro', 'off_duty_discount_percent' => 20, 'monthly_discount_limit' => 20000]);
+        $marek = StaffMember::create(['company_id' => $company->id, 'name' => 'Marek Kucharz', 'phone' => '600700800', 'employee_group_id' => $kuchnia->id]);
+        $jan->forceFill(['employee_group_id' => $sala->id])->save();
+        $benefits = app(EmployeeBenefits::class);
+        $benefits->issueCard($ctx, $jan);
+        $benefits->issueCard($ctx, $marek);
+        $benefits->saveSchedule($ctx, [$marek->id], today()->startOfWeek(), today()->endOfWeek(),
+            [$marek->id => collect(range(0, 4))->map(fn ($i) => today()->startOfWeek()->addDays($i)->toDateString())->push(today()->toDateString())->all()]);
+
         $pair = $devices->createPairing($ctx, $l1, 'Tablet bar (demo)');
         $device = $devices->pair($pair['code'], 'seeder')['device'];
 
