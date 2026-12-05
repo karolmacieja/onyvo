@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\CustomerEvent;
 use App\Models\Location;
 use App\Models\NativePushToken;
 use App\Models\Reward;
+use App\Models\StaffMember;
 use App\Services\Customers\CustomerDirectory;
 use App\Services\Notifications\PushService;
+use App\Services\Staff\EmployeeBenefits;
 use App\Services\Tenancy\Features;
 use App\Support\Hosts;
 use Illuminate\Http\Request;
@@ -79,6 +82,20 @@ class AppApiController extends Controller
         $r->user('sanctum')->currentAccessToken()?->delete();
 
         return ['ok' => true];
+    }
+
+    /**
+     * Employee card for the native app. The secret token comes from the card link / QR in the panel; a new card
+     * or a revoked one makes it 404. Card data is personal, so it never goes through discovery.
+     */
+    public function employeeCard(string $token, EmployeeBenefits $benefits)
+    {
+        $e = StaffMember::where('card_token', $token)->whereNotNull('card_code')->where('active', true)->with(['group', 'company.locations'])->first();
+        if (! $e || ! Features::enabled($e->company, 'staff')) {
+            throw DomainException::make('employee.card_not_found', 'Ta karta pracownicza jest nieaktywna. Poproś managera o nową.', 404);
+        }
+
+        return response()->json(['company' => $this->profile($e->company, false), 'card' => $benefits->cardSummary($e)])->header('Cache-Control', 'no-store');
     }
 
     private function profile(Company $c, bool $full): array

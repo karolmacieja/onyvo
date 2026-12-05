@@ -15,6 +15,7 @@
     <h3>Twoje świadczenia</h3>
     <p>{{ $e->group->summary() }}</p>
     <p class="muted">Rabaty w tym miesiącu: {{ Money::format($discountUsed) }}@if ($e->group->monthly_discount_limit) z {{ Money::format((int) $e->group->monthly_discount_limit) }}@endif</p>
+    <p class="muted">Masz aplikację OVYLY? Dodaj kartę: Konto → Karta pracownicza → Dodaj kartę i wklej link tej strony.</p>
     <p class="muted">Karta jest imienna — nie udostępniaj jej innym osobom. Zgubiony telefon lub wydruk zgłoś managerowi, wyda nową kartę.</p>
 </div>
 @endif

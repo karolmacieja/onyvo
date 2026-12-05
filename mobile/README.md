@@ -12,6 +12,12 @@ Funkcje: logowanie OTP (SMS / e-mail, jedno konto OVYLY), karta lojalnościowa (
 nagrody z dynamicznym kodem 60 s, vouchery (przypisanie kodem, QR, „podaruj znajomemu”), misje, dołączanie do
 programu z osobnymi zgodami per firma, natywne powiadomienia (Expo push → `/v1/me/push-tokens`).
 
+Karta pracownicza (moduł Staff): Konto → Karta pracownicza (w aplikacji dedykowanej: karta sieci → Konto). Pracownik
+skanuje kod „Dodaj do aplikacji” z panelu (albo wkleja link `/karta-pracownicza/{token}`; ogólny skaner też go
+rozpoznaje). Aplikacja trzyma w SecureStore tylko token i kod karty (QR działa bez internetu), status dnia
+(w pracy, posiłki, limit rabatów) pobiera z `GET /v1/employee-cards/{token}`; po wydaniu nowej karty stara znika.
+Aplikacja dedykowana przyjmuje tylko karty swojej sieci.
+
 ## Uruchomienie
 
 ```bash

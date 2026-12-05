@@ -20,6 +20,8 @@ export default function RootLayout() {
           <Stack.Screen name="scan" options={{ title: 'Skanuj kod lokalu' }} />
           <Stack.Screen name="settings" options={{ title: 'Konto', headerBackVisible: false, animation: 'none' }} />
           <Stack.Screen name="c/[slug]" options={{ title: '' }} />
+          <Stack.Screen name="employee/index" options={{ title: 'Karta pracownicza' }} />
+          <Stack.Screen name="employee/add" options={{ title: 'Dodaj kartę pracowniczą' }} />
         </Stack>
       </SessionProvider>
     </SafeAreaProvider>

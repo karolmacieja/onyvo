@@ -32,6 +32,7 @@ Route::middleware('throttle:api')->group(function () {
     // Stage 4A/4B native apps: discovery, deep-link profiles, push tokens.
     Route::get('/discover', [A::class, 'discover']);
     Route::get('/companies/{slug}', [A::class, 'company']);
+    Route::get('/employee-cards/{token}', [A::class, 'employeeCard'])->where('token', '[A-Za-z0-9]{40}');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [C::class, 'me']);
         Route::get('/me/wallet', [C::class, 'wallet']);

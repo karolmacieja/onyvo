@@ -62,7 +62,8 @@ Payment gateways: mock, Stripe, Przelewy24, Tpay, PayU (`app/Services/Payments`)
   MANAGER check-in). `EmployeeBenefits::apply` (row lock on the employee): meal up to the allowance while meals are
   left today, then the on-duty discount on the rest; off duty the off-duty discount; the monthly limit caps discounts
   only. Append-only `employee_benefits` (DB triggers, VOID rows). Nobody serves their own card without another
-  manager's PIN.
+  manager's PIN. Native app: `mobile/app/employee/*` + `src/employee.ts` (stores token + code, reads
+  `GET /v1/employee-cards/{token}`); entry from Konto (shared app) / the company Konto tab (white-label).
 - External integrations behind interfaces with mocks (SMS, invoicing, Places, POS, payment gateways); mocks are
   refused in production unless `OVYLY_ALLOW_MOCKS=true`.
 - UI text is Polish; code, identifiers and comments in English.

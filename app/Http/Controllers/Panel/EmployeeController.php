@@ -67,6 +67,7 @@ class EmployeeController extends PanelController
         return view('panel.employees.show', [
             'e' => $e, 'groups' => $this->groups(), 'link' => $link,
             'qr' => $e->hasCard() ? Qr::svg($e->cardQrPayload()) : null,
+            'linkQr' => $link ? Qr::svg($link) : null,
             'duty' => $benefits->dutyToday($e),
             'discountUsed' => $benefits->discountUsed($e),
             'benefits' => EmployeeBenefit::forCompany($this->company())->where('staff_member_id', $e->id)->with(['location', 'servedBy'])->orderByDesc('id')->limit(50)->get(),

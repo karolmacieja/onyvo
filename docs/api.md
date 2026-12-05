@@ -54,6 +54,7 @@ Nagłówki: `X-Device-Token` (z `/scanner/pair`), `X-Staff-Token` (z `/scanner/s
 | --- | --- | --- |
 | GET | `/discover?q=&industry=&city=` | katalog sieci obecnych we wspólnej OVYLY App |
 | GET | `/companies/{slug lub uuid}` | profil sieci (deep link z QR lokalu): marka, lokale, nagrody, moduły, linki do aplikacji dedykowanej |
+| GET | `/employee-cards/{token}` | karta pracownicza w aplikacji (token z linku / QR w panelu → Karty pracownicze): profil sieci, kod QR karty, w pracy dziś, posiłki pozostałe dziś, limit rabatów; 404 po wydaniu nowej karty lub unieważnieniu |
 | POST | `/me/memberships` (X-Tenant-ID) | dołączenie do programu ze zgodami tylko tej sieci |
 | GET | `/me/history` (X-Tenant-ID) | historia zdarzeń klienta w sieci |
 | POST | `/me/push-tokens` | `{token: ExponentPushToken[...], platform, tenant_id?}` — bez `tenant_id` = wspólna aplikacja, z `tenant_id` = aplikacja dedykowana |

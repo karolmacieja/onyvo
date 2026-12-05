@@ -21,6 +21,10 @@
         <div class="mono" style="font-size:1.1rem">{{ $e->card_code }}</div>
         <p class="muted">Wydana {{ $e->card_issued_at?->format('d.m.Y') }}. Link do karty w telefonie (pracownik może dodać go do ekranu głównego):</p>
         <input value="{{ $link }}" readonly onclick="this.select()" style="width:100%">
+        <details style="margin-top:10px;text-align:left"><summary><strong>Dodaj do aplikacji OVYLY</strong></summary>
+            <p class="muted">Pracownik otwiera w aplikacji: Konto → Karta pracownicza → Dodaj kartę i skanuje ten kod (albo wkleja link powyżej). Kod jest poufny — pokazuj go tylko temu pracownikowi.</p>
+            <div style="width:160px;margin:0 auto">{!! $linkQr !!}</div>
+        </details>
         <div class="row" style="justify-content:center;margin-top:10px">
             <button class="btn small ghost" onclick="window.print()">Drukuj kartę</button>
             <form method="post" action="/pracownicy/{{ $e->id }}/karta" onsubmit="return confirm('Wydać nową kartę? Obecny kod i link przestaną działać.')">@csrf<button class="btn small ghost">Wydaj nową (zgubiona)</button></form>

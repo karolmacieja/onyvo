@@ -183,6 +183,28 @@ class EmployeeBenefitsTest extends TestCase
         $this->get($tenant.'/karta-pracownicza/nieprawidlowy')->assertNotFound();
     }
 
+    public function test_native_app_reads_the_card_by_its_secret_token(): void
+    {
+        $api = 'http://api.'.config('ovyly.root_domain').'/v1';
+        $token = $this->cook->fresh()->card_token;
+        $this->scheduleToday();
+        $this->apply(5000);
+        $this->getJson($api.'/employee-cards/'.$token)->assertOk()
+            ->assertJsonPath('company.tenant_id', $this->company->uuid)
+            ->assertJsonPath('card.name', 'Marek Kucharz')
+            ->assertJsonPath('card.qr', 'OVYLY:E:'.$this->cook->fresh()->card_code)
+            ->assertJsonPath('card.on_duty', true)
+            ->assertJsonPath('card.meals_left_today', 0)
+            ->assertJsonPath('card.discount_used_month', 400)
+            ->assertJsonPath('card.discount_left_month', 9600);
+
+        $this->svc->issueCard($this->ownerCtx(), $this->cook);
+        $this->getJson($api.'/employee-cards/'.$token)->assertNotFound()->assertJsonPath('error', 'employee.card_not_found');
+        $this->getJson($api.'/employee-cards/'.$this->cook->fresh()->card_token)->assertOk();
+        $this->svc->revokeCard($this->ownerCtx(), $this->cook);
+        $this->getJson($api.'/employee-cards/'.str_repeat('a', 40))->assertNotFound();
+    }
+
     public function test_module_switched_off_hides_everything(): void
     {
         $this->company->update(['entitled_modules' => ['vouchers', 'reviews']]);

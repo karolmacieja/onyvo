@@ -295,6 +295,29 @@ final class EmployeeBenefits
         return $void;
     }
 
+    /** What the employee sees on their phone (no location context: the waiter's scanner checks the location). */
+    public function cardSummary(StaffMember $employee): array
+    {
+        $group = $employee->group;
+        $duty = $this->dutyToday($employee);
+        $mealsToday = $this->netCount($employee, 'MEAL', today()->startOfDay(), now()->endOfDay());
+        $used = $this->discountUsed($employee);
+        $limit = $group?->monthly_discount_limit !== null ? (int) $group->monthly_discount_limit : null;
+
+        return [
+            'name' => $employee->name, 'card_code' => $employee->card_code, 'qr' => $employee->cardQrPayload(),
+            'group' => $group?->name, 'rules' => $group?->summary(), 'locations' => $group?->locationLabel(),
+            'on_duty' => $duty !== null, 'duty_source' => $duty?->source,
+            'meals_per_day' => $group && $group->hasMeals() ? (int) $group->meals_per_day : 0,
+            'meals_left_today' => $group && $group->hasMeals() ? max(0, (int) $group->meals_per_day - $mealsToday) : 0,
+            'meal_allowance' => (int) ($group?->meal_allowance ?? 0),
+            'on_duty_discount_percent' => (int) ($group?->on_duty_discount_percent ?? 0),
+            'off_duty_discount_percent' => (int) ($group?->off_duty_discount_percent ?? 0),
+            'discount_used_month' => $used, 'discount_limit_month' => $limit,
+            'discount_left_month' => $limit === null ? null : max(0, $limit - $used),
+        ];
+    }
+
     /** Discounts granted this month (net of voids). */
     public function discountUsed(StaffMember $employee, ?Carbon $month = null): int
     {

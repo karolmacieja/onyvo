@@ -134,6 +134,7 @@ export default function CompanyScreen() {
                 </View>
               ))}
               {!isWhiteLabel && <Button title={pinned === tenant ? 'Odepnij tę sieć' : 'Przypnij jako główną'} kind="ghost" onPress={() => setPinned(pinned === tenant ? null : tenant)} />}
+              {isWhiteLabel && <Button title="Karta pracownicza" kind="ghost" onPress={() => router.push('/employee')} />}
               {isWhiteLabel && <Button title="Wyloguj" kind="ghost" onPress={async () => { await signOut(); router.replace('/login'); }} />}
             </Card>
           )}

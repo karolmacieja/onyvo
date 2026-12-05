@@ -20,6 +20,11 @@ export default function Settings() {
         {pinned && <Button title="Odepnij przypiętą sieć" kind="ghost" onPress={() => setPinned(null)} />}
       </Card>
       <Card>
+        <Text style={s.h2}>Karta pracownicza</Text>
+        <Muted>Pracujesz w lokalu z OVYLY? Trzymaj tu kartę pracowniczą: posiłki w dniu pracy i rabaty pracownicze.</Muted>
+        <Button title="Otwórz kartę pracowniczą" kind="ghost" onPress={() => router.push('/employee')} />
+      </Card>
+      <Card>
         <Text style={s.h2}>Konto</Text>
         <Muted>{me?.phone ?? ''} {me?.email ?? ''}</Muted>
         <Muted>Zgody marketingowe ustawiasz osobno dla każdej firmy (zakładka „Zgody” na karcie sieci).</Muted>
